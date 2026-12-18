@@ -131,12 +131,21 @@ export default function ContactPage() {
                 </div>
                 <div>
                   <span className="text-xs font-medium text-stone-500 block">Mail</span>
-                  <a
-                    href="mailto:care@kurmaluxury.com"
-                    className="text-stone-900 font-semibold text-sm sm:text-base hover:text-[#C5A45B] transition-colors"
-                  >
-                    care@kurmaluxury.com
-                  </a>
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                    <a
+                      href="mailto:info@kurmaluxury.com"
+                      className="text-stone-900 font-semibold text-sm sm:text-base hover:text-[#C5A45B] transition-colors"
+                    >
+                      info@kurmaluxury.com
+                    </a>
+                    <span className="text-stone-400">•</span>
+                    <a
+                      href="mailto:support@kurmaluxury.com"
+                      className="text-stone-900 font-semibold text-sm sm:text-base hover:text-[#C5A45B] transition-colors"
+                    >
+                      support@kurmaluxury.com
+                    </a>
+                  </div>
                 </div>
               </div>
 
@@ -147,29 +156,25 @@ export default function ContactPage() {
                 </div>
                 <div>
                   <span className="text-xs font-medium text-stone-500 block">Phone</span>
-                  <a
-                    href="tel:+919212422000"
-                    className="text-stone-900 font-semibold text-sm sm:text-base hover:text-[#C5A45B] transition-colors"
-                  >
-                    +91 92124 22000
-                  </a>
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                    <a
+                      href="tel:+919211897118"
+                      className="text-stone-900 font-semibold text-sm sm:text-base hover:text-[#C5A45B] transition-colors"
+                    >
+                      +91 9211897118
+                    </a>
+                    <span className="text-stone-400">,</span>
+                    <a
+                      href="tel:+919211883118"
+                      className="text-stone-900 font-semibold text-sm sm:text-base hover:text-[#C5A45B] transition-colors"
+                    >
+                      +91 9211883118
+                    </a>
+                  </div>
                 </div>
               </div>
 
-              {/* 3. Fax */}
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-2xl bg-[#F6F0FF] border border-[#E9DCFF] text-[#864BD8] flex items-center justify-center shrink-0 shadow-2xs">
-                  <Printer className="w-5 h-5 stroke-[2.2]" />
-                </div>
-                <div>
-                  <span className="text-xs font-medium text-stone-500 block">Fax</span>
-                  <span className="text-stone-900 font-semibold text-sm sm:text-base block">
-                    (011) 2680-2680
-                  </span>
-                </div>
-              </div>
-
-              {/* 4. Office */}
+              {/* 3. Office */}
               <div className="flex items-center gap-4">
                 <div className="w-12 h-12 rounded-2xl bg-[#EDFBF4] border border-[#D1F5E1] text-[#249B60] flex items-center justify-center shrink-0 shadow-2xs">
                   <MapPin className="w-5 h-5 stroke-[2.2]" />
@@ -177,7 +182,7 @@ export default function ContactPage() {
                 <div>
                   <span className="text-xs font-medium text-stone-500 block">Office</span>
                   <span className="text-stone-900 font-semibold text-sm sm:text-base block leading-snug">
-                    Plot No. 75P, Sector-44, Gurugram, Haryana — 122003
+                    House No. 224, Gali No.1, G-block, Ashok Vihar Phase-3, Gurugram, Haryana-122001
                   </span>
                 </div>
               </div>

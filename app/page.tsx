@@ -33,7 +33,7 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen w-full max-w-full flex flex-col bg-[#FAF7F2] text-[#1C1B18] font-sans selection:bg-[#C5A45B]/20 selection:text-[#092B20]">
+    <div className="min-h-screen w-full max-w-full flex flex-col bg-[#EFE8DC] text-[#1C1B18] font-sans selection:bg-[#C5A45B]/20 selection:text-[#092B20]">
       <ScrollProgress />
       <Navbar
         cartCount={cartCount}

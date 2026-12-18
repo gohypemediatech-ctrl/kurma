@@ -680,7 +680,7 @@ export function KurmaFAQSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   return (
-    <section id="faq" className="w-full bg-[#FAF7F2] py-16 sm:py-20 lg:py-28 px-6 sm:px-10 lg:px-16">
+    <section id="faq" className="w-full bg-[#EFE8DC] py-16 sm:py-20 lg:py-28 px-6 sm:px-10 lg:px-16">
       <div className="mx-auto max-w-[800px]">
         <h2 className="font-serif font-normal text-[#092B20] text-[clamp(1.75rem,4vw,2.75rem)] leading-[1.1] tracking-tight mb-10 text-center">
           Frequently Asked<br />Questions

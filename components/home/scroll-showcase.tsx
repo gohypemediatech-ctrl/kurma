@@ -28,10 +28,9 @@ export function ScrollShowcase() {
     <section id="five-elements" className={styles.section} aria-labelledby="elements-heading">
       <div className={styles.header}>
         <div>
-          <span className={styles.label}>The Five Elements</span>
           <h2 id="elements-heading" className={styles.heading}>
-            Find your{" "}
-            <span className={styles.headingAccent}>element</span>
+            The Five{" "}
+            <span className={styles.headingAccent}>Elements</span>
           </h2>
         </div>
         <Link

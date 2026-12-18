@@ -90,7 +90,7 @@ export function ReviewsSection({}: ReviewsSectionProps) {
   return (
     <section
       id="reviews"
-      className="relative bg-[#FAF7F2] py-16 sm:py-20 lg:py-28 overflow-hidden"
+      className="relative bg-[#EFE8DC] py-16 sm:py-20 lg:py-28 overflow-hidden"
     >
       <div className="mx-auto max-w-[1400px] px-6 sm:px-10 lg:px-16">
         {/* Display headline — thin serif */}
@@ -112,7 +112,7 @@ export function ReviewsSection({}: ReviewsSectionProps) {
           {marqueeItems.map((rev, idx) => (
             <div
               key={`${rev.id}-${idx}`}
-              className="w-[320px] sm:w-[380px] shrink-0 flex flex-col justify-between p-[30px] rounded-[25px] bg-[#F0EBE3]"
+              className="w-[320px] sm:w-[380px] shrink-0 flex flex-col justify-between p-[30px] rounded-[25px] bg-[#E4DACA]"
             >
               <div>
                 {/* Stars */}

@@ -206,9 +206,9 @@ export function Footer() {
               Office Address
             </h4>
             <p className="text-xs sm:text-[15px] text-[#c9c0ab] leading-relaxed font-normal">
-              Shop No. 3, DLF Galleria,<br />
-              Sector 28, Golf Course Road,<br />
-              Gurugram, Haryana 122009
+              House No. 224, Gali No.1, G-block,<br />
+              Ashok Vihar Phase-3,<br />
+              Gurugram, Haryana-122001
             </p>
           </div>
 
