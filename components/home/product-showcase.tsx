@@ -167,9 +167,8 @@ export function ProductCardItem({
     >
       {/* Modern Image Canvas */}
       <div
-        className={`relative w-full ${containerAspect || "aspect-[3/4]"} overflow-hidden rounded-xl flex items-center justify-center ${
-          cardBg || (isDark ? "bg-[#E3E5EA] border border-[#28513B]/50 shadow-md" : "bg-[#E3E5EA] border border-[#DDD3C2] shadow-sm hover:shadow-md transition-shadow")
-        }`}
+        className={`relative w-full ${containerAspect || "aspect-[3/4]"} overflow-hidden rounded-xl flex items-center justify-center ${cardBg || (isDark ? "bg-[#E3E5EA] border border-[#28513B]/50 shadow-md" : "bg-[#E3E5EA] border border-[#DDD3C2] shadow-sm hover:shadow-md transition-shadow")
+          }`}
       >
         <Image
           src={currentDisplayImg}
@@ -262,28 +261,17 @@ export function ProductCardItem({
       </div>
 
       {/* Minimalist Info Row Directly Beneath Image */}
-      <div className="mt-2.5 flex items-start justify-between gap-2 px-0.5">
+      <div className="mt-2.5 flex items-start justify-between gap-2 px-3 py-2.5 rounded-lg bg-[#092B20] text-[#C5A45B]">
         <div className="space-y-0.5 min-w-0 flex-1">
-          <h3
-            className={`font-serif text-xs sm:text-[13px] font-medium tracking-tight leading-snug truncate transition-colors ${isDark
-              ? "text-[#fdfcf9] group-hover:text-[#C5A45B]"
-              : "text-stone-900 group-hover:text-stone-600"
-              }`}
-          >
+          <h3 className="font-serif text-xs sm:text-[13px] font-medium tracking-tight leading-snug truncate transition-colors text-[#C5A45B] group-hover:text-[#E8D9AE]">
             {cleanTitle}
           </h3>
           <div className="flex items-center gap-1.5 font-sans">
-            <span
-              className={`text-xs sm:text-[12.5px] font-medium ${isDark ? "text-[#C5A45B]" : "text-stone-700"
-                }`}
-            >
+            <span className="text-xs sm:text-[12.5px] font-medium text-[#C5A45B]">
               {formatRegionalPrice(product.price, product.id, product.name)}
             </span>
             {product.originalPrice && product.originalPrice > product.price && (
-              <span
-                className={`text-[11px] line-through ${isDark ? "text-[#E8D9AE]/60" : "text-stone-400"
-                  }`}
-              >
+              <span className="text-[11px] line-through text-[#C5A45B]/60">
                 {formatAmount(getOriginalPrice(product.originalPrice, product.id, product.name) || product.originalPrice)}
               </span>
             )}
@@ -299,10 +287,7 @@ export function ProductCardItem({
             }}
             title={`Quick add ${product.name} to cart`}
             aria-label={`Quick add ${product.name} to cart`}
-            className={`p-1.5 sm:p-1 min-w-[28px] min-h-[28px] flex items-center justify-center rounded-md transition-all duration-200 hover:scale-110 active:scale-95 cursor-pointer touch-manipulation ${isDark
-              ? "text-[#E8D9AE] hover:text-[#C5A45B] hover:bg-[#28513B]/30"
-              : "text-stone-800 hover:text-black hover:bg-stone-100"
-              }`}
+            className="p-1.5 sm:p-1 min-w-[28px] min-h-[28px] flex items-center justify-center rounded-md transition-all duration-200 hover:scale-110 active:scale-95 cursor-pointer touch-manipulation text-[#C5A45B] hover:text-[#E8D9AE] hover:bg-[#C5A45B]/15"
           >
             {addedId === product.id ? (
               <Check
@@ -348,8 +333,8 @@ export function ProductShowcase({
       },
       {
         id: "fragrance-earth",
-        img: "/uploads/product-1796625590279-lxg18z0.jpg",
-        gal: ["/uploads/product-1796625590279-lxg18z0.jpg", "/uploads/product-1796625590279-lxg18z0.jpg"],
+        img: "/images/product/9B25FC60-9BE1-4476-8AD1-5906F99EFBC1.png",
+        gal: ["/images/product/9B25FC60-9BE1-4476-8AD1-5906F99EFBC1.png", "/images/product/9B25FC60-9BE1-4476-8AD1-5906F99EFBC1.png"],
       },
     ];
 

@@ -99,10 +99,9 @@ export function ReviewsSection({}: ReviewsSectionProps) {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.3 }}
           transition={{ duration: 0.7, ease: LUXURY_EASE }}
-          className="font-serif font-normal text-[#092B20] leading-[1.0] tracking-tight text-[clamp(2rem,5vw,4rem)] mb-14 sm:mb-20"
+          className="font-['Playfair_Display',Georgia,serif] font-normal text-[#092B20] leading-[1.0] tracking-tight text-[clamp(28px,3.8vw,48px)] mb-14 sm:mb-20"
         >
-          What our<br />
-          <span className="text-[#C5A45B]">patrons say</span>
+          What Our <span className="text-[#C5A45B]">Patrons Say</span>
         </motion.h2>
       </div>
 

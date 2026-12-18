@@ -51,19 +51,24 @@ export function CategoryShowcase({ onAddToCart }: CategoryShowcaseProps) {
       <div className={styles.container}>
         <div className={styles.header}>
           <div>
-            <h2 id="collections-heading" className={styles.heading}>Discover all products</h2>
+            <h2 id="collections-heading" className={styles.heading}>Featured <span className="text-[#c5a45b]">Products</span></h2>
             <p className={styles.description}>Thoughtful gifts, elemental scents, and pieces for your daily rituals.</p>
           </div>
           <p className={styles.count}>{products.length} products</p>
         </div>
 
         <div id="collection-products" className={styles.grid}>
-          {products.map((product) => {
+          {products.slice(0, 4).map((product) => {
             const original = getOriginalPrice(product.originalPrice, product.id, product.name);
             const price = getUnitPrice(product.price, product.id, product.name);
             const isAdded = addedId === product.id;
             const isSaved = isInWishlist(product.id);
-            const displayImage = productCutouts[product.image] ?? product.image;
+            const featuredImages: Record<string, string> = {
+              "fragrance-earth": "/images/featured/earth.jpg",
+              "fragrance-water": "/images/featured/water.jpg",
+              "fragrance-fire": "/images/featured/fire.jpg",
+            };
+            const displayImage = featuredImages[product.id] ?? productCutouts[product.image] ?? product.image;
             const soldOut = product.stock !== undefined && product.stock <= 0;
 
             return (
@@ -102,6 +107,14 @@ export function CategoryShowcase({ onAddToCart }: CategoryShowcaseProps) {
               </article>
             );
           })}
+        </div>
+        <div className="mt-10 flex justify-center">
+          <Link
+            href="/shop"
+            className="inline-flex items-center justify-center rounded-full bg-white border border-[#092B20] px-8 py-3 text-sm font-medium tracking-wider uppercase text-[#092B20] transition-all duration-200 hover:bg-[#092B20] hover:text-white"
+          >
+            Show More
+          </Link>
         </div>
         <span className={styles.status} role="status">{addedId ? "Product added to bag" : ""}</span>
       </div>

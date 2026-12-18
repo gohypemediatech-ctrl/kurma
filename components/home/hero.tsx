@@ -29,7 +29,7 @@ export const Hero: FC<HeroProps> = () => {
           <div className={styles.shade} />
           <div className={styles.content}>
             <h1 id="hero-heading" className={styles.heading}>
-              Elements in Harmony<br />Higher Consciousness
+              Elements in<br />Harmony<br />Higher<br />Consciousness
             </h1>
             <Link href="/shop" className={styles.primary}>Shop</Link>
           </div>
