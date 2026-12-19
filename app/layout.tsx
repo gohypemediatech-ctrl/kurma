@@ -8,6 +8,7 @@ import { WishlistProvider } from "@/lib/wishlist-context";
 import { ProductsProvider } from "@/lib/products-context";
 import { CurrencyProvider } from "@/lib/currency";
 import { SmoothScrollProvider } from "@/components/providers/smooth-scroll-provider";
+import { Preloader } from "@/components/preloader";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -59,6 +60,7 @@ export default function RootLayout({
       )}
     >
       <body className="min-h-screen w-full max-w-full overflow-x-clip relative flex flex-col bg-[#FAF7F2] text-[#1C1B18] selection:bg-[#C5A45B]/20 selection:text-[#092B20]">
+        <Preloader />
         <SmoothScrollProvider>
           <CurrencyProvider>
             <ProductsProvider>

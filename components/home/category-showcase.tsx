@@ -90,12 +90,9 @@ export function CategoryShowcase({ onAddToCart }: CategoryShowcaseProps) {
             const price = getUnitPrice(product.price, product.id, product.name);
             const isAdded = addedId === product.id;
             const isSaved = isInWishlist(product.id);
-            const featuredImages: Record<string, string> = {
-              "fragrance-earth": "/images/featured/earth.jpg",
-              "fragrance-water": "/images/featured/water.jpg",
-              "fragrance-fire": "/images/featured/fire.jpg",
-            };
-            const displayImage = featuredImages[product.id] ?? productCutouts[product.image] ?? product.image;
+            // featured lifestyle images now come directly from product.image in the database
+            const displayImage = product.image.startsWith("/images/featured/") ? product.image : (productCutouts[product.image] ?? product.image);
+            const hoverImage = product.gallery?.find((img) => img && img !== product.image && img !== displayImage) ?? null;
             const soldOut = product.stock !== undefined && product.stock <= 0;
 
             return (
@@ -108,9 +105,13 @@ export function CategoryShowcase({ onAddToCart }: CategoryShowcaseProps) {
                   })}>
                   <Heart size={21} strokeWidth={1.5} fill={isSaved ? "currentColor" : "none"} aria-hidden="true" />
                 </button>
-                <Link href={`/products/${product.id}`} className={styles.imageLink}>
+                <Link href={`/products/${product.id}`} className={`${styles.imageLink} ${hoverImage ? styles.hasHoverImage : ""}`}>
                   <Image src={displayImage} alt={product.name} fill className={styles.image}
                     sizes="(max-width: 380px) 90vw, (max-width: 800px) 45vw, (max-width: 1100px) 30vw, 23vw" />
+                  {hoverImage && (
+                    <Image src={hoverImage} alt="" aria-hidden="true" fill className={styles.hoverImage}
+                      sizes="(max-width: 380px) 90vw, (max-width: 800px) 45vw, (max-width: 1100px) 30vw, 23vw" />
+                  )}
                 </Link>
                 <div className={styles.details}>
                   <Link href={`/products/${product.id}`} className={styles.nameLink}>

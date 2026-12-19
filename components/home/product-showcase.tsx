@@ -153,6 +153,22 @@ export function ProductCardItem({
     router.push(`/products/${product.id}`);
   };
 
+  const [isHovered, setIsHovered] = useState(false);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [isVisible, setIsVisible] = useState(false);
+
+  useEffect(() => {
+    const el = cardRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => { if (entry.isIntersecting) { setIsVisible(true); observer.unobserve(el); } },
+      { rootMargin: "0px 0px -60px 0px", threshold: 0.1 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const hoverImg = images.length > 1 ? images[1] : null;
   const currentDisplayImg = images[activeImgIdx] || primarySrc;
   const isLightCard =
     Boolean(cardBg?.includes("bg-white")) ||
@@ -162,22 +178,31 @@ export function ProductCardItem({
 
   return (
     <div
+      ref={cardRef}
       onClick={handleCardClick}
-      className="group relative flex flex-col cursor-pointer select-none transition-transform duration-300"
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => { setIsHovered(false); setActiveImgIdx(0); }}
+      className="group relative flex flex-col cursor-pointer select-none"
+      style={{
+        opacity: isVisible ? 1 : 0,
+        transform: isVisible ? "translateY(0)" : "translateY(40px)",
+        transition: "opacity 0.7s cubic-bezier(0.16,1,0.3,1), transform 0.7s cubic-bezier(0.16,1,0.3,1)",
+      }}
     >
       {/* Modern Image Canvas */}
       <div
         className={`relative w-full ${containerAspect || "aspect-[3/4]"} overflow-hidden rounded-xl flex items-center justify-center ${cardBg || (isDark ? "bg-[#E3E5EA] border border-[#28513B]/50 shadow-md" : "bg-[#E3E5EA] border border-[#DDD3C2] shadow-sm hover:shadow-md transition-shadow")
           }`}
       >
+        {/* Primary image */}
         <Image
           src={currentDisplayImg}
           alt={product.name}
           fill
           loading="lazy"
           className={`absolute inset-0 w-full h-full ${objectFit || "object-contain object-center"
-            } transition-transform duration-500 ease-out ${imagePadding !== undefined ? imagePadding : "p-2 sm:p-2.5"
-            } ${imageScale || "group-hover:scale-100"
+            } transition-all duration-500 ease-out ${imagePadding !== undefined ? imagePadding : "p-2 sm:p-2.5"
+            } ${hoverImg && isHovered ? "opacity-0 scale-105" : "opacity-100 scale-100"
             }`}
           style={{
             objectFit: (objectFit?.includes("cover") ? "cover" : "contain") as any,
@@ -185,6 +210,24 @@ export function ProductCardItem({
           }}
           sizes="(max-width: 640px) 48vw, (max-width: 1024px) 33vw, 25vw"
         />
+        {/* Hover image (2nd gallery image) */}
+        {hoverImg && (
+          <Image
+            src={hoverImg}
+            alt={`${product.name} alternate view`}
+            fill
+            loading="lazy"
+            className={`absolute inset-0 w-full h-full ${objectFit || "object-contain object-center"
+              } transition-all duration-500 ease-out ${imagePadding !== undefined ? imagePadding : "p-2 sm:p-2.5"
+              } ${isHovered ? "opacity-100 scale-100" : "opacity-0 scale-95"
+              }`}
+            style={{
+              objectFit: (objectFit?.includes("cover") ? "cover" : "contain") as any,
+              objectPosition: "center",
+            }}
+            sizes="(max-width: 640px) 48vw, (max-width: 1024px) 33vw, 25vw"
+          />
+        )}
 
         {/* Wishlist Heart Button on Upper Right */}
         <button
@@ -316,40 +359,16 @@ export function ProductShowcase({
   // 1. The Four Initial Flagship Products (Gift Boxes & Complete Suites) with Live DB Sync
   const initialGiftBoxes = useMemo(() => {
     const defaultIds = [
-      {
-        id: "marble-gift-box",
-        img: "/uploads/product-1796625730918-ex50rwp.png",
-        gal: ["/uploads/product-1796625730918-ex50rwp.png", "/images/product/image8.png"],
-      },
-      {
-        id: "fragrance-fire",
-        img: "/uploads/product-1796624817091-hufpa6m.jpg",
-        gal: ["/uploads/product-1796624817091-hufpa6m.jpg", "/uploads/product-1796624817091-hufpa6m.jpg"],
-      },
-      {
-        id: "5-elements-suite",
-        img: "/uploads/product-1796625801794-x573mb8.png",
-        gal: ["/uploads/product-1796625801794-x573mb8.png", "/images/product/image7.png"],
-      },
-      {
-        id: "fragrance-earth",
-        img: "/images/product/9B25FC60-9BE1-4476-8AD1-5906F99EFBC1.png",
-        gal: ["/images/product/9B25FC60-9BE1-4476-8AD1-5906F99EFBC1.png", "/images/product/9B25FC60-9BE1-4476-8AD1-5906F99EFBC1.png"],
-      },
+      "marble-gift-box",
+      "fragrance-fire",
+      "5-elements-suite",
+      "fragrance-earth",
     ];
 
     const list: ProductSKU[] = [];
-    for (const item of defaultIds) {
-      const live = getProduct(item.id) || PRODUCTS.find((p) => p.id === item.id);
-      if (live) {
-        list.push({
-          ...live,
-          image: live.image || item.img,
-          gallery: live.gallery && live.gallery.length > 0
-            ? live.gallery
-            : item.gal,
-        });
-      }
+    for (const id of defaultIds) {
+      const live = getProduct(id) || PRODUCTS.find((p) => p.id === id);
+      if (live) list.push(live);
     }
     return list;
   }, [products, getProduct]);

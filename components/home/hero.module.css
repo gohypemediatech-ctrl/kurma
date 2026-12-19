@@ -19,6 +19,13 @@
   background: #382317;
 }
 
+.bgWrap {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+  transition: transform 0.1s linear;
+}
+
 .background {
   object-fit: cover;
   object-position: center;

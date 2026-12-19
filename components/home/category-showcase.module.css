@@ -11,7 +11,10 @@
 .wishlist:hover { background: rgba(9, 43, 32, 0.05); }
 .wishlist:hover, .wishlist[aria-pressed="true"] { color: #a27c2f; }
 .imageLink { display: block; position: relative; aspect-ratio: 3 / 4; max-height: 340px; overflow: hidden; background: #F5F0E6; border-bottom: 1px solid #E8DFD0; }
-.image { object-fit: cover; padding: 0; transition: transform .25s; }
+.image { object-fit: cover; padding: 0; transition: transform .35s ease, opacity .35s ease; }
+.hoverImage { object-fit: cover; padding: 0; opacity: 0; transition: transform .35s ease, opacity .35s ease; }
+.hasHoverImage:hover .image, .hasHoverImage:focus-visible .image { opacity: 0; }
+.hasHoverImage:hover .hoverImage, .hasHoverImage:focus-visible .hoverImage { opacity: 1; transform: scale(1.03); }
 .imageLink:hover .image { transform: scale(1.03); }
 .details { position: relative; display: flex; flex: 1; flex-direction: column; padding: 16px 18px 18px; background-color: #FAF7F2; color: #1C1B18; }
 .nameLink { display: block; padding-right: 40px; }
@@ -43,4 +46,4 @@
   .addButton { top: 6px; right: 2px; }
 }
 @media (max-width: 380px) { .grid { grid-template-columns: 1fr; } .imageLink { max-height: 320px; } }
-@media (prefers-reduced-motion: reduce) { .card, .image { transition: none; } .card:hover { transform: none; } .imageLink:hover .image { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .card, .image, .hoverImage { transition: none; } .card:hover { transform: none; } .imageLink:hover .image, .hasHoverImage:hover .hoverImage { transform: none; } }

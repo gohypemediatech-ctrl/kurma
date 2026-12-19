@@ -29,17 +29,19 @@
     ]
   },
   "fragrance-earth": {
-    "image": "/images/product/9B25FC60-9BE1-4476-8AD1-5906F99EFBC1.png",
+    "image": "/images/featured/earth.jpg",
     "gallery": [
-      "/images/product/9B25FC60-9BE1-4476-8AD1-5906F99EFBC1.png",
+      "/images/featured/earth.jpg",
       "/uploads/product-1796625598563-g3tvt9w.jpg",
       "/uploads/product-1796625603634-6ig3gbw.jpg",
-      "/uploads/product-1796625608709-8fhr3sa.jpg"
+      "/uploads/product-1796625608709-8fhr3sa.jpg",
+      "/images/product/9B25FC60-9BE1-4476-8AD1-5906F99EFBC1.png"
     ]
   },
   "fragrance-water": {
-    "image": "/uploads/product-1796624894941-ekaafdi.jpg",
+    "image": "/images/featured/water.jpg",
     "gallery": [
+      "/images/featured/water.jpg",
       "/uploads/product-1796624894941-ekaafdi.jpg",
       "/uploads/product-1796625487751-f8rq8rf.jpg",
       "/uploads/product-1796625495080-54iqfvx.jpg",
@@ -48,8 +50,9 @@
     ]
   },
   "fragrance-fire": {
-    "image": "/uploads/product-1796624817091-hufpa6m.jpg",
+    "image": "/images/featured/fire.jpg",
     "gallery": [
+      "/images/featured/fire.jpg",
       "/uploads/product-1796624817091-hufpa6m.jpg",
       "/uploads/product-1796624825199-vr2ofqf.jpg",
       "/uploads/product-1796624829864-kairmvy.jpg",

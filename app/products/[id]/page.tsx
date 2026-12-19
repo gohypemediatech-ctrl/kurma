@@ -57,7 +57,7 @@ const ELEMENT_FRAGRANCES = [
     name: "Prithvi (Earth)",
     icon: Mountain,
     notes: "Sacred Vetiver (Khus), Sandalwood & Forest Moss",
-    image: "/uploads/product-1796625590279-lxg18z0.jpg",
+    image: "/images/featured/earth.jpg",
     price: 399,
     accent: "text-amber-800 bg-amber-50 border-amber-200",
   },
@@ -66,7 +66,7 @@ const ELEMENT_FRAGRANCES = [
     name: "Jal (Water)",
     icon: Droplets,
     notes: "Blue Lotus, Crisp Rain & Himalayan Amber",
-    image: "/uploads/product-1796624894941-ekaafdi.jpg",
+    image: "/images/featured/water.jpg",
     price: 399,
     accent: "text-sky-800 bg-sky-50 border-sky-200",
   },
@@ -75,7 +75,7 @@ const ELEMENT_FRAGRANCES = [
     name: "Agni (Fire)",
     icon: Flame,
     notes: "Golden Ceylon Clove, Cassia & Smoked Dammar",
-    image: "/uploads/product-1796624817091-hufpa6m.jpg",
+    image: "/images/featured/fire.jpg",
     price: 399,
     accent: "text-orange-800 bg-orange-50 border-orange-200",
   },
@@ -904,65 +904,177 @@ export default function ProductDetailPage() {
         )}
 
         {/* Why Kurma - Trust Strip */}
-        <section className="mt-14 sm:mt-20 pt-10 sm:pt-12 border-t border-stone-200">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
+        <section className="mt-14 sm:mt-20 border-t border-b border-[#E5DCCB] bg-[#FAF7F2]/60 rounded-2xl px-4 sm:px-8 py-8 sm:py-10">
+          <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[#E5DCCB]/80">
             {[
-              { icon: Leaf, title: "100% Natural", desc: "Pure botanicals, charcoal-free, no synthetic fragrances" },
-              { icon: ShieldCheck, title: "Authenticity Guaranteed", desc: "Each product comes with a certificate of authenticity" },
-              { icon: Truck, title: "Free Shipping", desc: "Complimentary shipping on all orders above ₹999" },
+              { icon: Leaf, title: "100% Natural", desc: "Pure botanicals, charcoal-free & zero synthetic scent" },
+              { icon: ShieldCheck, title: "Authenticity Guaranteed", desc: "Crafted with verified certificate of authenticity" },
+              { icon: Truck, title: "Free Shipping", desc: "Complimentary delivery on all orders above ₹999" },
               { icon: RotateCcw, title: "Easy Returns", desc: "Hassle-free returns within 7 days of delivery" },
-            ].map((item) => (
-              <div key={item.title} className="flex flex-col items-center text-center gap-3">
-                <div className="w-12 h-12 rounded-full bg-[#092B20] flex items-center justify-center">
-                  <item.icon className="w-5 h-5 text-[#C5A45B]" />
+            ].map((item, idx) => (
+              <div
+                key={item.title}
+                className={`flex flex-col items-center text-center gap-3 px-3 sm:px-6 ${
+                  idx >= 2 ? "pt-6 lg:pt-0" : "pb-6 lg:pb-0"
+                }`}
+              >
+                <div className="w-11 h-11 rounded-full bg-white border border-[#C5A45B]/60 shadow-xs flex items-center justify-center">
+                  <item.icon className="w-[18px] h-[18px] text-[#092B20]" strokeWidth={1.6} />
                 </div>
                 <div>
-                  <h3 className="text-sm font-semibold text-stone-900">{item.title}</h3>
-                  <p className="text-xs text-stone-500 mt-1 leading-relaxed max-w-[200px] mx-auto">{item.desc}</p>
+                  <h3 className="text-[12px] sm:text-[13px] font-semibold uppercase tracking-[0.08em] text-[#092B20]">
+                    {item.title}
+                  </h3>
+                  <p className="text-xs text-[#6B665C] mt-1.5 leading-relaxed max-w-[190px] mx-auto">
+                    {item.desc}
+                  </p>
                 </div>
               </div>
             ))}
           </div>
         </section>
 
-        {/* Craftsmanship Banner */}
-        <section className="mt-14 sm:mt-20 rounded-2xl bg-[#092B20] text-white overflow-hidden">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-0">
-            <div className="p-8 sm:p-12 lg:p-16 flex flex-col justify-center">
-              <span className="text-[11px] uppercase tracking-[0.2em] text-[#C5A45B] font-medium mb-3">The Kurma Promise</span>
-              <h2 className="text-2xl sm:text-3xl font-serif font-medium leading-tight mb-4">
-                Handcrafted with sacred intention
-              </h2>
-              <p className="text-sm text-stone-300 leading-relaxed mb-6">
-                Every Kurma product is crafted by artisan families in Mysore using centuries-old Vedic formulations.
-                We source only the finest botanicals — pure Mysore sandalwood, wild agarwood, temple flower resins —
-                and hand-roll each incense stick with devotion.
-              </p>
-              <div className="grid grid-cols-3 gap-4">
+        {/* Key Features / The Kurma Promise — 3-Column Circular Detail Showcase */}
+        {(() => {
+          const heroSrc = galleryImages[0]?.src || product.image;
+          const leftTopSrc = galleryImages[0]?.src || product.image;
+          const leftBottomSrc = galleryImages[1]?.src || heroSrc;
+          const rightTopSrc = galleryImages[2]?.src || galleryImages[1]?.src || heroSrc;
+          const rightBottomSrc = galleryImages[3]?.src || galleryImages[1]?.src || heroSrc;
+
+          const leftFeatures = [
+            {
+              src: leftTopSrc,
+              pos: "object-[50%_22%]",
+              scale: "scale-[1.35]",
+              alt: `${product.name} botanical craft detail`,
+              text: "Pure Mysore botanicals, charcoal-free & hand-rolled with natural resins",
+            },
+            {
+              src: leftBottomSrc,
+              pos: "object-[50%_75%]",
+              scale: "scale-[1.25]",
+              alt: `${product.name} artisanal finish detail`,
+              text: "Heirloom gold-foil & brass finishing crafted by 5th-gen artisan families",
+            },
+          ];
+
+          const rightFeatures = [
+            {
+              src: rightTopSrc,
+              pos: "object-[50%_30%]",
+              scale: "scale-[1.28]",
+              alt: `${product.name} authentic packaging detail`,
+              text: "Clean, meditative slow burn with zero toxic smoke or synthetic additives",
+            },
+            {
+              src: rightBottomSrc,
+              pos: "object-[50%_60%]",
+              scale: "scale-[1.22]",
+              alt: `${product.name} keepsake presentation detail`,
+              text: "Presentation-ready keepsake packaging backed by authenticity guarantee",
+            },
+          ];
+
+          return (
+            <section className="mt-16 sm:mt-24 py-12 sm:py-16 px-4 sm:px-8 rounded-3xl bg-[#FAF7F2] border border-[#E5DCCB]">
+              {/* Centered Header */}
+              <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
+                <span className="text-[11px] uppercase tracking-[0.24em] text-[#A6833B] font-semibold">
+                  The Kurma Promise
+                </span>
+                <h2 className="text-2xl sm:text-4xl font-serif font-medium text-[#092B20] mt-2 tracking-tight">
+                  Key Features
+                </h2>
+                <p className="text-xs sm:text-sm text-[#6B665C] mt-2.5 leading-relaxed max-w-lg mx-auto">
+                  Every Kurma creation honors centuries-old Vedic formulations — uniting pure botanicals, solid brasswork, and quiet ritual.
+                </p>
+              </div>
+
+              {/* 3-Column Feature Layout: 2 circles | tall hero image | 2 circles */}
+              <div className="grid grid-cols-1 md:grid-cols-[1fr_minmax(280px,420px)_1fr] gap-10 md:gap-8 lg:gap-12 items-center max-w-6xl mx-auto">
+                {/* Left Callouts (order-2 on mobile so hero leads) */}
+                <div className="order-2 md:order-1 grid grid-cols-2 md:grid-cols-1 gap-8 md:gap-12">
+                  {leftFeatures.map((feat, idx) => (
+                    <div key={idx} className="flex flex-col items-center text-center group">
+                      <div className="relative w-28 h-28 sm:w-32 sm:h-32 rounded-full p-1 border border-[#C5A45B] bg-white shadow-sm overflow-hidden transition-transform duration-300 group-hover:scale-105">
+                        <div className="relative w-full h-full rounded-full overflow-hidden bg-[#F5F0E6]">
+                          <Image
+                            src={feat.src}
+                            alt={feat.alt}
+                            fill
+                            unoptimized
+                            className={`object-cover ${feat.pos} ${feat.scale}`}
+                            sizes="140px"
+                          />
+                        </div>
+                      </div>
+                      <p className="text-xs sm:text-[13px] text-[#3F3B33] leading-relaxed mt-4 max-w-[230px]">
+                        {feat.text}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Center Tall Portrait Hero */}
+                <div className="order-1 md:order-2 flex justify-center">
+                  <div className="relative w-full max-w-[420px] aspect-[3/4] rounded-2xl overflow-hidden bg-[#F5F0E6] border border-[#E5DCCB] shadow-md">
+                    <Image
+                      src={heroSrc}
+                      alt={`${product.name} craftsmanship showcase`}
+                      fill
+                      unoptimized
+                      className="object-cover object-center"
+                      sizes="(max-width: 768px) 90vw, 420px"
+                    />
+                  </div>
+                </div>
+
+                {/* Right Callouts */}
+                <div className="order-3 grid grid-cols-2 md:grid-cols-1 gap-8 md:gap-12">
+                  {rightFeatures.map((feat, idx) => (
+                    <div key={idx} className="flex flex-col items-center text-center group">
+                      <div className="relative w-28 h-28 sm:w-32 sm:h-32 rounded-full p-1 border border-[#C5A45B] bg-white shadow-sm overflow-hidden transition-transform duration-300 group-hover:scale-105">
+                        <div className="relative w-full h-full rounded-full overflow-hidden bg-[#F5F0E6]">
+                          <Image
+                            src={feat.src}
+                            alt={feat.alt}
+                            fill
+                            unoptimized
+                            className={`object-cover ${feat.pos} ${feat.scale}`}
+                            sizes="140px"
+                          />
+                        </div>
+                      </div>
+                      <p className="text-xs sm:text-[13px] text-[#3F3B33] leading-relaxed mt-4 max-w-[230px]">
+                        {feat.text}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Subtle Stats Bar */}
+              <div className="mt-12 sm:mt-14 pt-8 border-t border-[#E5DCCB] max-w-2xl mx-auto grid grid-cols-3 gap-4 text-center">
                 {[
                   { value: "135+", label: "Sticks per suite" },
                   { value: "100%", label: "Charcoal free" },
                   { value: "5th Gen", label: "Artisan families" },
                 ].map((stat) => (
                   <div key={stat.label}>
-                    <p className="text-xl sm:text-2xl font-serif font-medium text-[#C5A45B]">{stat.value}</p>
-                    <p className="text-[11px] text-stone-400 mt-0.5">{stat.label}</p>
+                    <p className="text-xl sm:text-2xl font-serif font-medium text-[#092B20]">
+                      {stat.value}
+                    </p>
+                    <p className="text-[11px] uppercase tracking-[0.12em] text-[#6B665C] mt-1">
+                      {stat.label}
+                    </p>
                   </div>
                 ))}
               </div>
-            </div>
-            <div className="relative min-h-[280px] lg:min-h-0">
-              <Image
-                src={product.image}
-                alt="Kurma craftsmanship"
-                fill
-                className="object-cover"
-                sizes="(max-width: 1024px) 100vw, 50vw"
-              />
-              <div className="absolute inset-0 bg-gradient-to-r from-[#092B20] via-[#092B20]/30 to-transparent lg:block hidden" />
-            </div>
-          </div>
-        </section>
+            </section>
+          );
+        })()}
+
 
         {/* How to Use */}
         <section className="mt-14 sm:mt-20 pt-10 sm:pt-12 border-t border-stone-200">
