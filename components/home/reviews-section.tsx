@@ -90,7 +90,7 @@ export function ReviewsSection({}: ReviewsSectionProps) {
   return (
     <section
       id="reviews"
-      className="relative bg-[#EFE8DC] py-16 sm:py-20 lg:py-28 overflow-hidden"
+      className="relative bg-[#092B20] py-16 sm:py-20 lg:py-28 overflow-hidden"
     >
       <div className="mx-auto max-w-[1400px] px-6 sm:px-10 lg:px-16">
         {/* Display headline — thin serif */}
@@ -99,7 +99,7 @@ export function ReviewsSection({}: ReviewsSectionProps) {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.3 }}
           transition={{ duration: 0.7, ease: LUXURY_EASE }}
-          className="font-['Playfair_Display',Georgia,serif] font-normal text-[#092B20] leading-[1.0] tracking-tight text-[clamp(28px,3.8vw,48px)] mb-14 sm:mb-20"
+          className="font-['Playfair_Display',Georgia,serif] font-normal text-[#E8D9AE] leading-[1.0] tracking-tight text-[clamp(28px,3.8vw,48px)] mb-14 sm:mb-20"
         >
           What Our <span className="text-[#C5A45B]">Patrons Say</span>
         </motion.h2>
@@ -111,7 +111,7 @@ export function ReviewsSection({}: ReviewsSectionProps) {
           {marqueeItems.map((rev, idx) => (
             <div
               key={`${rev.id}-${idx}`}
-              className="w-[320px] sm:w-[380px] shrink-0 flex flex-col justify-between p-[30px] rounded-[25px] bg-[#E4DACA]"
+              className="w-[320px] sm:w-[380px] shrink-0 flex flex-col justify-between p-[30px] rounded-[25px] bg-[#0e3a2b]"
             >
               <div>
                 {/* Stars */}
@@ -125,13 +125,13 @@ export function ReviewsSection({}: ReviewsSectionProps) {
                 </div>
 
                 {/* Quote — tracked sans body */}
-                <p className="text-[13px] sm:text-[15px] text-[#1C1B18]/60 leading-[1.5] tracking-[0.013em] font-normal">
+                <p className="text-[13px] sm:text-[15px] text-[#E8D9AE]/70 leading-[1.5] tracking-[0.013em] font-normal">
                   &ldquo;{rev.quote}&rdquo;
                 </p>
               </div>
 
               {/* Author — separated by hairline */}
-              <div className="flex items-center gap-3.5 mt-7 pt-5 border-t border-[#1C1B18]/8">
+              <div className="flex items-center gap-3.5 mt-7 pt-5 border-t border-[#E8D9AE]/15">
                 <div className="relative w-10 h-10 rounded-full overflow-hidden bg-[#E0D8CC] shrink-0">
                   <Image
                     src={rev.avatar}
@@ -142,10 +142,10 @@ export function ReviewsSection({}: ReviewsSectionProps) {
                   />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[13px] font-normal text-[#1C1B18] tracking-[0.013em] truncate">
+                  <p className="text-[13px] font-normal text-[#E8D9AE] tracking-[0.013em] truncate">
                     {rev.name}
                   </p>
-                  <p className="text-[10px] tracking-[0.06em] uppercase text-[#1C1B18]/35 font-normal truncate">
+                  <p className="text-[10px] tracking-[0.06em] uppercase text-[#E8D9AE]/45 font-normal truncate">
                     {rev.reviewsCount}
                   </p>
                 </div>

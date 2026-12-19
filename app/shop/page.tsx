@@ -226,7 +226,7 @@ export default function ShopPage() {
                     className={`w-8 h-8 rounded-full flex items-center justify-center transition-all cursor-pointer ${
                       addedId === product.id
                         ? "bg-emerald-600 text-white scale-110"
-                        : "bg-[#1C1B18] text-white hover:bg-[#333]"
+                        : "bg-[#092B20] text-white hover:bg-[#123D2D]"
                     }`}
                   >
                     {addedId === product.id ? (

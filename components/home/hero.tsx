@@ -60,6 +60,12 @@ export const Hero: FC<HeroProps> = () => {
             alt="Kurma five elements luxury incense collection with singing bowl and sacred accessories"
             fill priority sizes="(max-width: 1800px) 100vw, 1800px" className={styles.background} />
           </div>
+          {/* Animated smoke wisps */}
+          <div className={styles.smokeLayer} aria-hidden="true">
+            <div className={`${styles.smoke} ${styles.smoke1}`} />
+            <div className={`${styles.smoke} ${styles.smoke2}`} />
+            <div className={`${styles.smoke} ${styles.smoke3}`} />
+          </div>
           <div className={styles.shade} />
           <div className={styles.content}>
             <h1 id="hero-heading" className={styles.heading}>
