@@ -75,7 +75,7 @@ function CheckoutGiftContent() {
     recipientPhone: "",
     address: "",
     city: "",
-    state: "Karnataka",
+    state: "",
     pincode: "",
     deliveryDate: "immediate",
     senderName: "",
@@ -450,7 +450,7 @@ function CheckoutGiftContent() {
                         type="text"
                         value={shippingDetails.state}
                         onChange={(e) => setShippingDetails({ ...shippingDetails, state: e.target.value })}
-                        placeholder="Karnataka"
+                        placeholder="e.g. Karnataka"
                         className="w-full px-3.5 py-2.5 bg-[#FAF8F5] border border-stone-200 rounded-xl text-xs sm:text-sm focus:border-[#8b5f10] focus:outline-hidden font-sans"
                       />
                     </div>
@@ -531,11 +531,48 @@ function CheckoutGiftContent() {
                 </div>
               </div>
 
-              {/* CARD 3: PAYMENT METHOD SELECTION */}
+              {/* CARD 3: HANDWRITTEN NOTE */}
               <div className="bg-white rounded-2xl sm:rounded-3xl border border-stone-200/90 p-4 sm:p-7 shadow-xs space-y-5">
                 <div className="flex items-center gap-3 border-b border-stone-100 pb-3">
                   <div className="w-8 h-8 rounded-full bg-[#1E1E1C] text-white flex items-center justify-center font-bold text-xs">
                     3
+                  </div>
+                  <div className="flex-1">
+                    <h2 className="font-serif text-base sm:text-lg font-semibold text-stone-900 leading-tight">
+                      Handwritten Note
+                    </h2>
+                  </div>
+                  <span className="text-xs font-semibold text-emerald-600 uppercase tracking-wider">Free</span>
+                </div>
+
+                <div className="space-y-4 pt-1">
+                  <div>
+                    <label className="block text-xs font-semibold text-stone-700 mb-1.5">
+                      Personal Message
+                    </label>
+                    <textarea
+                      rows={3}
+                      value={hamper?.personalization.giftNote || ""}
+                      onChange={(e) => {
+                        if (hamper) {
+                          setHamper({
+                            ...hamper,
+                            personalization: { ...hamper.personalization, giftNote: e.target.value },
+                          });
+                        }
+                      }}
+                      placeholder="Write a few warm words for the recipient..."
+                      className="w-full px-4 py-3 bg-[#FAF8F5] border border-stone-200 rounded-xl text-sm focus:border-[#8b5f10] focus:outline-hidden font-sans resize-none"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* CARD 4: PAYMENT METHOD SELECTION */}
+              <div className="bg-white rounded-2xl sm:rounded-3xl border border-stone-200/90 p-4 sm:p-7 shadow-xs space-y-5">
+                <div className="flex items-center gap-3 border-b border-stone-100 pb-3">
+                  <div className="w-8 h-8 rounded-full bg-[#1E1E1C] text-white flex items-center justify-center font-bold text-xs">
+                    4
                   </div>
                   <div>
                     <h2 className="font-serif text-base sm:text-lg font-semibold text-stone-900 leading-tight">
@@ -618,196 +655,153 @@ function CheckoutGiftContent() {
             </form>
           </div>
 
-          {/* RIGHT COLUMN: GIFT HAMPER SUMMARY & TOTALS (4-5 Cols) */}
-          <div className="lg:col-span-5 xl:col-span-4 space-y-6 lg:sticky lg:top-24">
-            <div className="bg-white rounded-2xl sm:rounded-3xl border border-stone-200/90 p-4 sm:p-6 shadow-sm space-y-5">
-              <h3 className="font-serif text-lg font-bold text-[#1C1B18] pb-3 border-b border-stone-100">
-                <span>Gift Hamper Summary</span>
-              </h3>
+          {/* RIGHT COLUMN: ORDER SUMMARY (Sticky Sidebar) */}
+          <div className="lg:col-span-5 xl:col-span-4">
+            <div className="lg:sticky lg:top-24 space-y-4">
+              <div className="bg-white rounded-2xl border border-stone-200 p-5 sm:p-6 shadow-sm">
+                <h3 className="font-serif text-lg font-semibold text-[#1C1B18] pb-4 border-b border-stone-100">
+                  Your Order
+                </h3>
 
-              {/* Box Thumbnail */}
-              {hamper && (
-                <div className="flex items-center gap-3.5 p-3 rounded-2xl bg-[#FAF8F5] border border-stone-200/80">
-                  <div className="relative w-16 h-16 rounded-xl bg-white border border-stone-200 overflow-hidden shrink-0 p-1">
-                    <Image
-                      src={hamper.box.image}
-                      alt={hamper.box.title}
-                      fill
-                      unoptimized
-                      className="object-contain"
-                    />
+                {/* Box */}
+                {hamper && (
+                  <div className="flex items-center gap-4 py-4 border-b border-stone-100">
+                    <div className="relative w-20 h-20 rounded-xl bg-[#f5f3ee] overflow-hidden shrink-0">
+                      <Image
+                        src={hamper.box.image}
+                        alt={hamper.box.title}
+                        fill
+                        unoptimized
+                        className="object-contain p-2"
+                      />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <h4 className="font-serif text-sm font-semibold text-stone-900">
+                        {hamper.box.title}
+                      </h4>
+                      <p className="text-xs text-stone-500 mt-0.5">Size: {hamper.box.size}</p>
+                      <p className="text-sm font-semibold text-[#1C1B18] mt-1">
+                        ₹{hamper.box.price.toLocaleString("en-IN")}
+                      </p>
+                    </div>
                   </div>
-                  <div className="min-w-0 flex-1">
-                    <h4 className="font-serif text-sm font-bold text-stone-900 truncate">
-                      {hamper.box.title}
-                    </h4>
-                    <p className="text-[11px] text-stone-500 font-sans">
-                      Size: {hamper.box.size}
-                    </p>
-                    <p className="text-xs font-bold text-[#1C1B18] font-serif mt-0.5">
-                      ₹{hamper.box.price.toLocaleString("en-IN")}
-                    </p>
-                  </div>
-                </div>
-              )}
+                )}
 
-              {/* Goodies List */}
-              {hamper && hamper.goodies.length > 0 && (
-                <div className="space-y-2">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-stone-400 block font-sans">
-                    Included Creations ({hamper.goodies.reduce((s, g) => s + g.quantity, 0)})
-                  </span>
-                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
-                    {hamper.goodies.map((goody) => (
-                      <div
-                        key={goody.id}
-                        className="flex items-center justify-between gap-3 p-2 rounded-xl bg-stone-50 border border-stone-200/60 text-xs"
-                      >
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="relative w-9 h-9 rounded-lg bg-white border border-stone-200 shrink-0 p-0.5">
-                            <Image src={goody.image} alt={goody.name} fill className="object-contain" />
-                          </div>
-                          <div className="min-w-0">
-                            <h5 className="font-medium text-stone-900 truncate text-[11px]">
-                              {goody.name}
-                            </h5>
-                            <span className="text-[10px] text-stone-500">
-                              Qty: {goody.quantity}
-                            </span>
-                          </div>
-                        </div>
-                        <span className="font-serif font-bold text-stone-900 shrink-0">
-                          ₹{(goody.price * goody.quantity).toLocaleString("en-IN")}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Personalization Note Preview */}
-              {hamper?.personalization.giftNote && (
-                <div className="p-3.5 rounded-2xl bg-[#fbf6ea] border border-[#eed08e]/60 space-y-1.5">
-                  <div className="flex items-center justify-between text-[10px] uppercase tracking-wider font-bold text-[#8b5f10]">
-                    <span>Handwritten Note Card</span>
-                    <span>FREE</span>
-                  </div>
-                  <p className="text-xs text-stone-700 leading-relaxed line-clamp-3">
-                    &ldquo;{hamper.personalization.giftNote}&rdquo;
-                  </p>
-                  {hamper.personalization.recipientName && (
-                    <p className="text-[10px] text-stone-500 font-sans">
-                      To: <strong>{hamper.personalization.recipientName}</strong>
-                      {hamper.personalization.senderName && ` • From: ${hamper.personalization.senderName}`}
-                    </p>
-                  )}
-                </div>
-              )}
-
-              {/* Coupon Form */}
-              <form onSubmit={handleApplyCoupon} className="space-y-1.5 pt-2 border-t border-stone-100">
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    value={couponCode}
-                    onChange={(e) => setCouponCode(e.target.value)}
-                    placeholder="Coupon code (e.g. SACRED10)"
-                    className="flex-1 text-xs px-3 py-2 border border-stone-200 rounded-xl uppercase tracking-wider bg-white placeholder:normal-case focus:border-[#8b5f10] focus:outline-hidden"
-                  />
-                  <button
-                    type="submit"
-                    className="px-4 py-2 bg-[#1E1E1C] hover:bg-[#33312D] text-white text-xs font-semibold rounded-xl cursor-pointer transition-colors"
-                  >
-                    Apply
-                  </button>
-                </div>
-                {appliedCoupon && (
-                  <div className="flex items-center justify-between text-[11px] text-emerald-800 bg-emerald-50 px-2.5 py-1.5 rounded-xl border border-emerald-200/80 font-medium">
-                    <span className="flex items-center gap-1.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
-                      <span>
-                        Code <strong>{appliedCoupon}</strong> Applied (
-                        {appliedCoupon === "DIWALI2026"
-                          ? "15% Festive Privilege"
-                          : appliedCoupon === "SOVEREIGN20"
-                          ? "20% Royal Patron Concession"
-                          : appliedCoupon === "ATELIERVIP"
-                          ? "18% Private Sanctuary Tier"
-                          : appliedCoupon === "KURMAWELCOME"
-                          ? "₹300 Welcome Gift"
-                          : appliedCoupon === "WEDDINGBLESSINGS"
-                          ? "₹1,000 Wedding Concession"
-                          : appliedCoupon === "ROYALSHIP"
-                          ? "Free Express Delivery"
-                          : "10% Sacred Blessing"}
-                        )
-                      </span>
+                {/* Items */}
+                {hamper && hamper.goodies.length > 0 && (
+                  <div className="py-4 border-b border-stone-100">
+                    <span className="text-[10px] uppercase tracking-widest text-stone-400 font-medium block mb-3">
+                      Items ({hamper.goodies.reduce((s, g) => s + g.quantity, 0)})
                     </span>
+                    <div className="space-y-3">
+                      {hamper.goodies.map((goody) => (
+                        <div key={goody.id} className="flex items-center gap-3">
+                          <div className="relative w-14 h-14 rounded-lg bg-[#f5f3ee] overflow-hidden shrink-0">
+                            <Image src={goody.image} alt={goody.name} fill unoptimized className="object-contain p-1.5" />
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <h5 className="text-sm font-medium text-stone-900 truncate">{goody.name}</h5>
+                            <span className="text-xs text-stone-500">Qty: {goody.quantity}</span>
+                          </div>
+                          <span className="text-sm font-semibold text-stone-900 shrink-0">
+                            ₹{(goody.price * goody.quantity).toLocaleString("en-IN")}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Gift Note */}
+                {hamper?.personalization.giftNote && (
+                  <div className="py-4 border-b border-stone-100">
+                    <div className="flex items-center justify-between text-[10px] uppercase tracking-widest text-stone-400 font-medium mb-2">
+                      <span>Gift Note</span>
+                      <span className="text-emerald-600 font-semibold">FREE</span>
+                    </div>
+                    <p className="text-xs text-stone-600 leading-relaxed line-clamp-3 italic">
+                      &ldquo;{hamper.personalization.giftNote}&rdquo;
+                    </p>
+                    {hamper.personalization.recipientName && (
+                      <p className="text-[10px] text-stone-400 mt-1">
+                        To: {hamper.personalization.recipientName}
+                        {hamper.personalization.senderName && ` · From: ${hamper.personalization.senderName}`}
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                {/* Coupon */}
+                <form onSubmit={handleApplyCoupon} className="py-4 border-b border-stone-100 space-y-2">
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={couponCode}
+                      onChange={(e) => setCouponCode(e.target.value)}
+                      placeholder="Coupon code"
+                      className="flex-1 text-sm px-4 py-2.5 border border-stone-200 rounded-lg bg-white uppercase tracking-wider placeholder:normal-case placeholder:tracking-normal focus:border-stone-400 focus:outline-hidden"
+                    />
                     <button
-                      type="button"
-                      onClick={() => setAppliedCoupon(null)}
-                      className="text-stone-400 hover:text-stone-700 font-bold ml-2 cursor-pointer text-xs"
-                      title="Remove coupon"
+                      type="submit"
+                      className="px-5 py-2.5 bg-[#1C1B18] hover:bg-[#333] text-white text-sm font-medium rounded-lg cursor-pointer transition-colors"
                     >
-                      ✕
+                      Apply
                     </button>
                   </div>
-                )}
-                {couponError && <p className="text-[11px] text-rose-600">{couponError}</p>}
-              </form>
+                  {appliedCoupon && (
+                    <div className="flex items-center justify-between text-xs text-emerald-700 bg-emerald-50 px-3 py-2 rounded-lg border border-emerald-200">
+                      <span>
+                        <strong>{appliedCoupon}</strong> applied
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setAppliedCoupon(null)}
+                        className="text-stone-400 hover:text-stone-700 cursor-pointer text-xs ml-2"
+                      >
+                        ✕
+                      </button>
+                    </div>
+                  )}
+                  {couponError && <p className="text-xs text-rose-600">{couponError}</p>}
+                </form>
 
-              {/* Calculations */}
-              <div className="space-y-2 text-xs text-stone-600 pt-2 border-t border-stone-100 font-sans">
-                <div className="flex justify-between">
-                  <span>Box &amp; Goodies Subtotal</span>
-                  <span className="font-semibold text-stone-900">₹{subtotal.toLocaleString("en-IN")}</span>
-                </div>
-
-                {appliedCoupon && discountAmount > 0 && (
-                  <div className="flex justify-between text-emerald-700 font-medium">
-                    <span>
-                      Sacred Privilege Discount (
-                      {appliedCoupon === "DIWALI2026"
-                        ? "15%"
-                        : appliedCoupon === "SOVEREIGN20"
-                        ? "20%"
-                        : appliedCoupon === "ATELIERVIP"
-                        ? "18%"
-                        : appliedCoupon === "KURMAWELCOME"
-                        ? "₹300"
-                        : appliedCoupon === "WEDDINGBLESSINGS"
-                        ? "₹1,000"
-                        : "10%"}
-                      )
-                    </span>
-                    <span>-₹{discountAmount.toLocaleString("en-IN")}</span>
+                {/* Totals */}
+                <div className="pt-4 space-y-2 text-sm">
+                  <div className="flex justify-between text-stone-600">
+                    <span>Subtotal</span>
+                    <span>₹{subtotal.toLocaleString("en-IN")}</span>
                   </div>
-                )}
-
-                <div className="flex justify-between text-base font-bold text-stone-900 pt-3 border-t border-stone-200">
-                  <span className="font-serif">Total Payable</span>
-                  <span className="text-xl font-serif text-[#1C1B18]">
-                    ₹{finalTotal.toLocaleString("en-IN")}
-                  </span>
+                  <div className="flex justify-between text-stone-600">
+                    <span>Shipping</span>
+                    <span className={isFreeShipping ? "text-emerald-600 font-medium" : ""}>
+                      {isFreeShipping ? "FREE" : `₹${shippingFee}`}
+                    </span>
+                  </div>
+                  {appliedCoupon && discountAmount > 0 && (
+                    <div className="flex justify-between text-emerald-600 font-medium">
+                      <span>Discount</span>
+                      <span>−₹{discountAmount.toLocaleString("en-IN")}</span>
+                    </div>
+                  )}
+                  <div className="flex justify-between pt-3 border-t border-stone-200 text-lg font-semibold text-[#1C1B18]">
+                    <span>Total</span>
+                    <span>₹{finalTotal.toLocaleString("en-IN")}</span>
+                  </div>
                 </div>
-              </div>
 
-              {/* Submit CTA */}
-              <button
-                type="submit"
-                form="checkout-gift-form"
-                className="w-full py-3.5 sm:py-4 px-6 rounded-full bg-[#1E1E1C] hover:bg-[#33312D] text-white text-xs sm:text-sm font-bold uppercase tracking-[0.15em] shadow-lg hover:shadow-xl transition-all cursor-pointer flex items-center justify-center gap-2 active:scale-[0.99] whitespace-nowrap"
-              >
-                <span>Place Order</span>
-              </button>
+                {/* Place Order */}
+                <button
+                  type="submit"
+                  form="checkout-gift-form"
+                  className="w-full mt-5 py-4 bg-[#1C1B18] hover:bg-[#333] text-white text-sm font-semibold uppercase tracking-wider rounded-lg shadow-md transition-colors cursor-pointer active:scale-[0.99]"
+                >
+                  PLACE ORDER
+                </button>
 
-              <div className="flex items-center justify-center gap-3 text-[10.5px] text-stone-500 pt-1">
-                <span className="flex items-center gap-1">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-                  100% Quality Assured
-                </span>
-                <span>•</span>
-                <span>Direct Doorstep Handover</span>
+                <p className="text-center text-[10px] text-stone-400 mt-3 flex items-center justify-center gap-1.5">
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
+                  100% Quality Assured · Free Doorstep Delivery
+                </p>
               </div>
             </div>
           </div>

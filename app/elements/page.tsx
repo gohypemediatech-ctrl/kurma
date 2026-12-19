@@ -100,7 +100,7 @@ const BOX_OPTIONS: BoxOption[] = [
     size: "8 x 6 x 2 cm",
     capacity: 4,
     price: 350,
-    image: "/products/orher-product-creative/case/6f8d0d02-7de9-4431-ba8d-84c43872e94d-rE3QGc.webp",
+    image: "/products/other-products-white-background/case/dsc09736-dsEBnZ.webp",
     description: "Premium green leather case with gold-embossed Kurma turtle emblem and brass clasp.",
   },
   {
@@ -160,7 +160,7 @@ const GOODIES_OPTIONS: GoodyOption[] = [
     name: "Brass Turtle Incense Stand",
     category: "Accessories",
     price: 899,
-    image: "/products/other-products-white-background/bag/aa4145be-9dca-48c7-9061-19b158d9f652-YnOwzK.webp",
+    image: "/products/other-products-white-background/kurma-stands/dsc09562-opVOhT.webp",
     description: "Handcrafted solid brass turtle burner with sacred Kurma design.",
   },
   {
@@ -168,7 +168,7 @@ const GOODIES_OPTIONS: GoodyOption[] = [
     name: "Keepsake Brass Medallion",
     category: "Accessories",
     price: 649,
-    image: "/products/orher-product-creative/book-mark/dsc00078-c8SH-P.webp",
+    image: "/products/other-products-white-background/medal/1d1a5410-f205-449e-a5fc-e7b41b31b6ff-e7j4IX.webp",
     description: "The five sacred elements embodied in a collectible brass coin.",
   },
   {
@@ -176,8 +176,40 @@ const GOODIES_OPTIONS: GoodyOption[] = [
     name: "Silk Tassel Bookmark",
     category: "Accessories",
     price: 249,
-    image: "/products/orher-product-creative/book-mark/dsc00087-sI6VtZ.webp",
+    image: "/products/other-products-white-background/book-mark/dsc09818-P1PClU.webp",
     description: "Premium textured paper bookmark with silk tassel.",
+  },
+  {
+    id: "kurma-gift-bag",
+    name: "Kurma Gift Bag",
+    category: "Accessories",
+    price: 150,
+    image: "/products/other-products-white-background/bag/aa4145be-9dca-48c7-9061-19b158d9f652-YnOwzK.webp",
+    description: "Premium green paper gift bag with gold Kurma turtle emblem and rope handles.",
+  },
+  {
+    id: "kurma-leather-case",
+    name: "Kurma Leather Case",
+    category: "Accessories",
+    price: 350,
+    image: "/products/other-products-white-background/case/dsc09736-dsEBnZ.webp",
+    description: "Premium green leather case with gold-embossed Kurma turtle emblem and brass clasp.",
+  },
+  {
+    id: "kurma-clothe",
+    name: "Kurma Signature Cloth",
+    category: "Accessories",
+    price: 299,
+    image: "/products/other-products-white-background/clothe/dsc09726-H1ujcR.webp",
+    description: "Luxurious branded cloth wrap with the Kurma emblem.",
+  },
+  {
+    id: "thank-you-card",
+    name: "Thank You Card",
+    category: "Accessories",
+    price: 49,
+    image: "/products/other-products-white-background/thank-you-card/dsc09714-uyaAA0.webp",
+    description: "Handcrafted thank you card with Kurma branding.",
   },
 ];
 
@@ -197,7 +229,26 @@ function CustomiseContent() {
 
   // Dynamic Boxes & Goodies (syncing with admin customize configurations)
   const [boxes, setBoxes] = useState<BoxOption[]>(BOX_OPTIONS);
+  const dynamicGoodies = useMemo<GoodyOption[]>(() => {
+    const fromStore: GoodyOption[] = allProducts
+      .filter((p) => p.category !== "Gift Boxes")
+      .map((p) => ({
+        id: p.id,
+        name: p.name,
+        category: (p.category === "Fragrances" ? "Fragrances" : "Accessories") as GoodyOption["category"],
+        price: p.price,
+        image: p.image,
+        description: p.description,
+      }));
+    return fromStore.length > 0 ? fromStore : GOODIES_OPTIONS;
+  }, [allProducts]);
   const [goodiesList, setGoodiesList] = useState<GoodyOption[]>(GOODIES_OPTIONS);
+
+  useEffect(() => {
+    if (dynamicGoodies.length > 0) {
+      setGoodiesList(dynamicGoodies);
+    }
+  }, [dynamicGoodies]);
 
   // Hydrate from kurma_custom_boxes and kurma_custom_goodies (administered exclusively by admin)
   useEffect(() => {
@@ -654,53 +705,34 @@ function CustomiseContent() {
                 </div>
 
 
-                {/* Dynamically Revealed Summary Card Inside Step 1 (Matching User Screenshot 100%) */}
                 {selectedBox ? (
-                  <div className="pt-6 border-t border-stone-200/80 space-y-4 animate-in fade-in slide-in-from-bottom-3 duration-300">
-                    <div className="bg-white rounded-3xl border border-stone-200/90 p-5 sm:p-7 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-5">
-                      {/* Left: Thumbnail & Box Details */}
-                      <div className="flex items-center gap-4 sm:gap-5 min-w-0 w-full sm:w-auto">
-                        <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden bg-[#F5F3EC] border border-stone-200 shrink-0">
+                  <div className="mt-8 animate-in fade-in slide-in-from-bottom-2 duration-300">
+                    <div className="flex items-center justify-between gap-4 py-4 px-1 border-t border-stone-200">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="relative w-12 h-12 rounded-lg overflow-hidden bg-white shrink-0">
                           <Image
                             src={selectedBox.image}
                             alt={selectedBox.title}
                             fill
                             unoptimized
-                            className="object-cover"
+                            className="object-contain p-1"
                           />
                         </div>
                         <div className="min-w-0">
-                          <h4 className="font-serif text-lg sm:text-xl font-bold text-[#1C1B18] truncate">
+                          <h4 className="font-serif text-sm font-semibold text-[#1C1B18] truncate">
                             {selectedBox.title}
                           </h4>
-                          <p className="text-sm sm:text-base font-sans font-semibold text-stone-800 mt-1">
+                          <p className="text-xs text-stone-500 mt-0.5">
                             ₹{selectedBox.price.toLocaleString("en-IN")}
                           </p>
                         </div>
                       </div>
-
-                      {/* Right: Vertical Separator & Total Price */}
-                      <div className="flex items-center justify-between sm:justify-end gap-6 w-full sm:w-auto pt-2 sm:pt-0 border-t sm:border-t-0 border-stone-100">
-                        <div className="hidden sm:block h-12 w-[1px] bg-stone-200" />
-                        <div className="text-left sm:text-right">
-                          <span className="text-xs text-stone-500 uppercase tracking-widest block font-sans font-semibold mb-1">
-                            TOTAL
-                          </span>
-                          <span className="font-sans text-2xl sm:text-3xl lg:text-[34px] font-bold text-stone-900 tracking-tight leading-none">
-                            ₹{grandTotal.toLocaleString("en-IN")}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Next Step Action Button */}
-                    <div className="flex justify-end pt-2">
                       <button
                         onClick={() => handleStepChange(2)}
-                        className="bg-[#121829] hover:bg-[#33312D] text-white px-8 sm:px-10 py-3 rounded-full text-sm font-semibold tracking-wider uppercase transition-all shadow-md hover:shadow-lg cursor-pointer flex items-center gap-2"
+                        className="bg-[#092B20] hover:bg-[#0d3a2b] text-[#c5a45b] px-6 py-2.5 rounded-full text-xs font-medium tracking-wide transition-colors cursor-pointer flex items-center gap-1.5 shrink-0"
                       >
-                        <span>Continue to goodies</span>
-                        <ChevronRight className="w-4 h-4 stroke-[2.5]" />
+                        Next
+                        <ChevronRight className="w-3.5 h-3.5 stroke-[2]" />
                       </button>
                     </div>
                   </div>
@@ -828,13 +860,13 @@ function CustomiseContent() {
                     <div className="bg-white rounded-3xl border border-stone-200/90 p-5 sm:p-7 shadow-sm flex flex-col gap-5">
                       {/* Top: Selected Box Info Header */}
                       <div className="flex items-center gap-4 sm:gap-4.5 min-w-0 pb-4 border-b border-stone-100">
-                        <div className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-2xl overflow-hidden bg-[#F5F3EC] border border-stone-200 shrink-0">
+                        <div className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-2xl overflow-hidden bg-white border border-stone-200 shrink-0">
                           <Image
                             src={selectedBox.image}
                             alt={selectedBox.title}
                             fill
                             unoptimized
-                            className="object-cover"
+                            className="object-contain p-1"
                           />
                         </div>
                         <div className="min-w-0 flex-1">
@@ -968,7 +1000,7 @@ function CustomiseContent() {
                       </label>
                       <input
                         type="text"
-                        placeholder="e.g. Riya"
+                        placeholder="Recipient name"
                         value={personalization.recipientName}
                         onChange={(e) => setPersonalization({ ...personalization, recipientName: e.target.value })}
                         className="w-full px-5 py-3.5 rounded-2xl bg-[#FAF5E9] border-none text-stone-900 placeholder:text-stone-400 font-sans focus:outline-none focus:ring-2 focus:ring-[#1C1B18]/20 text-sm sm:text-base shadow-2xs"
@@ -1003,108 +1035,7 @@ function CustomiseContent() {
                   </div>
                 </div>
 
-                {/* Selected Box Summary Card */}
-                {selectedBox && (
-                  <div className="pt-5">
-                    <div className="bg-white rounded-3xl border border-stone-200/90 p-5 sm:p-7 shadow-sm flex flex-col gap-5">
-                      {/* Top: Selected Box Info Header */}
-                      <div className="flex items-center gap-4 sm:gap-4.5 min-w-0 pb-4 border-b border-stone-100">
-                        <div className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-2xl overflow-hidden bg-[#F5F3EC] border border-stone-200 shrink-0">
-                          <Image
-                            src={selectedBox.image}
-                            alt={selectedBox.title}
-                            fill
-                            unoptimized
-                            className="object-cover"
-                          />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <span className="text-[11px] uppercase tracking-wider text-stone-500 font-semibold block font-sans">
-                            Selected Gift Box
-                          </span>
-                          <h4 className="font-serif text-lg sm:text-xl font-bold text-[#1C1B18] truncate">
-                            {selectedBox.title}
-                          </h4>
-                        </div>
-                      </div>
-
-                      {/* Middle: Added Goodies Item List (Underneath Title) */}
-                      {totalItemsSelected > 0 && (
-                        <div className="w-full">
-                          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
-                            {Object.entries(selectedGoodies).map(([goodyId, qty]) => {
-                              const goody = getGoodyById(goodyId);
-                              if (!goody || qty === 0) return null;
-                              return (
-                                <div
-                                  key={goodyId}
-                                  className="relative bg-stone-50 border border-stone-200/90 rounded-2xl p-2.5 sm:p-3 flex items-center gap-3 min-w-0"
-                                >
-                                  <div className="relative w-12 h-12 sm:w-14 sm:h-14 rounded-xl overflow-hidden bg-white border border-stone-200 shrink-0 p-1">
-                                    <Image src={goody.image} alt={goody.name} fill className="object-contain" />
-                                  </div>
-
-                                  <div className="min-w-0 flex-1">
-                                    <h5 className="font-serif text-sm sm:text-[15px] font-semibold text-[#1C1B18] truncate">
-                                      {goody.name}
-                                    </h5>
-                                    <p className="text-xs sm:text-sm font-sans font-medium text-stone-700 mt-0.5">
-                                      ₹{goody.price.toLocaleString("en-IN")}
-                                    </p>
-
-                                    <div className="flex items-center gap-2 mt-1.5">
-                                      <button
-                                        onClick={() => handleUpdateGoodyQty(goodyId, -1)}
-                                        className="w-6 h-6 rounded-full bg-white border border-stone-300 text-stone-700 flex items-center justify-center text-xs font-bold hover:bg-stone-100 cursor-pointer transition-all active:scale-95"
-                                      >
-                                        -
-                                      </button>
-                                      <span className="text-xs sm:text-sm font-bold font-sans text-stone-900 px-1">{qty}</span>
-                                      <button
-                                        onClick={() => handleUpdateGoodyQty(goodyId, 1)}
-                                        className="w-6 h-6 rounded-full bg-white border border-stone-300 text-stone-700 flex items-center justify-center text-xs font-bold hover:bg-stone-100 cursor-pointer transition-all active:scale-95"
-                                      >
-                                        +
-                                      </button>
-                                    </div>
-                                  </div>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Bottom: Price Section (Box price & TOTAL on the side) */}
-                      <div className="pt-4 border-t border-stone-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 w-full">
-                        <div className="text-sm font-sans text-stone-600 flex items-center gap-3">
-                          <span>
-                            Box Price: <strong className="font-semibold text-stone-900">₹{selectedBox.price.toLocaleString("en-IN")}</strong>
-                          </span>
-                          {goodiesPriceTotal > 0 && (
-                            <>
-                              <span className="text-stone-300">•</span>
-                              <span>
-                                Goodies Total: <strong className="font-semibold text-stone-900">₹{goodiesPriceTotal.toLocaleString("en-IN")}</strong>
-                              </span>
-                            </>
-                          )}
-                        </div>
-
-                        <div className="text-left sm:text-right w-full sm:w-auto shrink-0">
-                          <span className="text-xs text-stone-500 uppercase tracking-widest block font-sans font-semibold mb-1">
-                            TOTAL
-                          </span>
-                          <span className="font-sans text-2xl sm:text-3xl lg:text-[34px] font-bold text-stone-900 tracking-tight leading-none">
-                            ₹{grandTotal.toLocaleString("en-IN")}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* Bottom Navigation Buttons (Back & Next) Matching Screenshot 3 */}
+                {/* Bottom Navigation Buttons */}
                 <div className="flex items-center justify-between pt-6 border-t border-stone-200/80 mt-6">
                   <button
                     onClick={() => handleStepChange(2)}
@@ -1140,154 +1071,99 @@ function CustomiseContent() {
                   </p>
                 </div>
 
-                {/* Warm Summary Table matching User Screenshot 1 */}
-                <div className="bg-[#FAF5E9] rounded-2xl border border-stone-200/80 p-6 sm:p-8">
-                  <div className="divide-y divide-stone-200/60">
-                    {/* Row 1: Box */}
-                    <div className="flex items-start sm:items-center justify-between py-4 gap-4">
-                      <span className="text-stone-500 font-sans text-xs sm:text-sm shrink-0 w-20">Box</span>
-                      <span className="font-serif text-sm sm:text-base font-bold text-stone-900 text-right">
-                        {selectedBox?.title || "The Heritage Box"}
-                      </span>
-                    </div>
-
-                    {/* Row 2: Items */}
-                    <div className="flex items-start sm:items-center justify-between py-4 gap-4">
-                      <span className="text-stone-500 font-sans text-xs sm:text-sm shrink-0 w-20">Items</span>
-                      <span className="font-sans text-xs sm:text-sm font-bold text-stone-900 text-right max-w-2xl leading-relaxed">
-                        {Object.entries(selectedGoodies)
-                          .filter(([_, qty]) => qty > 0)
-                          .map(([goodyId, qty]) => {
-                            const goody = getGoodyById(goodyId);
-                            return goody ? (qty > 1 ? `${goody.name} (x${qty})` : goody.name) : null;
-                          })
-                          .filter(Boolean)
-                          .join(" | ") || "No goodies added"}
-                      </span>
-                    </div>
-
-                    {/* Row 3: For */}
-                    <div className="flex items-start sm:items-center justify-between py-4 gap-4">
-                      <span className="text-stone-500 font-sans text-xs sm:text-sm shrink-0 w-20">For</span>
-                      <span className="font-sans text-xs sm:text-sm font-semibold text-stone-900 text-right">
-                        {personalization.recipientName ? personalization.recipientName : "—"}
-                      </span>
-                    </div>
-
-                    {/* Row 4: Card */}
-                    <div className="flex items-start sm:items-center justify-between py-4 gap-4">
-                      <span className="text-stone-500 font-sans text-xs sm:text-sm shrink-0 w-20">Card</span>
-                      <span className="font-sans text-xs sm:text-sm font-semibold text-stone-900 text-right">
-                        {personalization.giftNote ? "Personalized Note Included" : "—"}
-                      </span>
-                    </div>
-
-                    {/* Row 5: Total */}
-                    <div className="flex items-center justify-between pt-4 gap-4">
-                      <span className="text-stone-500 font-sans text-xs sm:text-sm shrink-0 w-20">Total</span>
-                      <span className="font-sans text-2xl sm:text-3xl font-bold text-stone-900 text-right">
-                        ₹{grandTotal.toLocaleString("en-IN")}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Selected Box Summary Card */}
+                {/* Review Card */}
                 {selectedBox && (
-                  <div className="pt-5">
-                    <div className="bg-white rounded-3xl border border-stone-200/90 p-5 sm:p-7 shadow-sm flex flex-col gap-5">
-                      {/* Top: Selected Box Info Header */}
-                      <div className="flex items-center gap-4 sm:gap-4.5 min-w-0 pb-4 border-b border-stone-100">
-                        <div className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-2xl overflow-hidden bg-[#F5F3EC] border border-stone-200 shrink-0">
-                          <Image
-                            src={selectedBox.image}
-                            alt={selectedBox.title}
-                            fill
-                            unoptimized
-                            className="object-cover"
-                          />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <span className="text-[11px] uppercase tracking-wider text-stone-500 font-semibold block font-sans">
-                            Selected Gift Box
-                          </span>
-                          <h4 className="font-serif text-lg sm:text-xl font-bold text-[#1C1B18] truncate">
-                            {selectedBox.title}
-                          </h4>
-                        </div>
+                  <div className="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+                    {/* Box Header */}
+                    <div className="flex items-center gap-5 p-6 sm:p-8 border-b border-stone-100">
+                      <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-xl overflow-hidden bg-[#f5f3ee] shrink-0">
+                        <Image
+                          src={selectedBox.image}
+                          alt={selectedBox.title}
+                          fill
+                          unoptimized
+                          className="object-contain p-3"
+                        />
                       </div>
+                      <div className="min-w-0 flex-1">
+                        <span className="text-[10px] uppercase tracking-widest text-stone-400 font-medium block mb-1">
+                          Gift Box
+                        </span>
+                        <h4 className="font-serif text-xl sm:text-2xl font-semibold text-[#1C1B18]">
+                          {selectedBox.title}
+                        </h4>
+                        <p className="text-sm text-stone-500 mt-1">₹{selectedBox.price.toLocaleString("en-IN")}</p>
+                      </div>
+                    </div>
 
-                      {/* Middle: Added Goodies Item List (Underneath Title) */}
-                      {totalItemsSelected > 0 && (
-                        <div className="w-full">
-                          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
-                            {Object.entries(selectedGoodies).map(([goodyId, qty]) => {
-                              const goody = getGoodyById(goodyId);
-                              if (!goody || qty === 0) return null;
-                              return (
-                                <div
-                                  key={goodyId}
-                                  className="relative bg-stone-50 border border-stone-200/90 rounded-2xl p-2.5 sm:p-3 flex items-center gap-3 min-w-0"
-                                >
-                                  <div className="relative w-12 h-12 sm:w-14 sm:h-14 rounded-xl overflow-hidden bg-white border border-stone-200 shrink-0 p-1">
-                                    <Image src={goody.image} alt={goody.name} fill className="object-contain" />
-                                  </div>
-
-                                  <div className="min-w-0 flex-1">
-                                    <h5 className="font-serif text-sm sm:text-[15px] font-semibold text-[#1C1B18] truncate">
-                                      {goody.name}
-                                    </h5>
-                                    <p className="text-xs sm:text-sm font-sans font-medium text-stone-700 mt-0.5">
-                                      ₹{goody.price.toLocaleString("en-IN")}
-                                    </p>
-
-                                    <div className="flex items-center gap-2 mt-1.5">
-                                      <button
-                                        onClick={() => handleUpdateGoodyQty(goodyId, -1)}
-                                        className="w-6 h-6 rounded-full bg-white border border-stone-300 text-stone-700 flex items-center justify-center text-xs font-bold hover:bg-stone-100 cursor-pointer transition-all active:scale-95"
-                                      >
-                                        -
-                                      </button>
-                                      <span className="text-xs sm:text-sm font-bold font-sans text-stone-900 px-1">{qty}</span>
-                                      <button
-                                        onClick={() => handleUpdateGoodyQty(goodyId, 1)}
-                                        className="w-6 h-6 rounded-full bg-white border border-stone-300 text-stone-700 flex items-center justify-center text-xs font-bold hover:bg-stone-100 cursor-pointer transition-all active:scale-95"
-                                      >
-                                        +
-                                      </button>
-                                    </div>
+                    {/* Items */}
+                    {totalItemsSelected > 0 && (
+                      <div className="p-6 sm:p-8 border-b border-stone-100">
+                        <h5 className="text-[10px] uppercase tracking-widest text-stone-400 font-medium mb-4">
+                          Items ({totalItemsSelected})
+                        </h5>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                          {Object.entries(selectedGoodies).map(([goodyId, qty]) => {
+                            const goody = getGoodyById(goodyId);
+                            if (!goody || qty === 0) return null;
+                            return (
+                              <div key={goodyId} className="flex items-center gap-4">
+                                <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-xl overflow-hidden bg-[#f5f3ee] shrink-0">
+                                  <Image src={goody.image} alt={goody.name} fill unoptimized className="object-contain p-2" />
+                                </div>
+                                <div className="min-w-0 flex-1">
+                                  <h5 className="font-serif text-sm sm:text-base font-semibold text-[#1C1B18] leading-snug">
+                                    {goody.name}
+                                  </h5>
+                                  <p className="text-sm text-stone-500 mt-0.5">₹{goody.price.toLocaleString("en-IN")}</p>
+                                  <div className="flex items-center gap-2.5 mt-2">
+                                    <button
+                                      onClick={() => handleUpdateGoodyQty(goodyId, -1)}
+                                      className="w-7 h-7 rounded-full border border-stone-300 text-stone-600 flex items-center justify-center hover:bg-stone-100 cursor-pointer text-sm"
+                                    >
+                                      −
+                                    </button>
+                                    <span className="text-sm font-semibold text-stone-900 min-w-[16px] text-center">{qty}</span>
+                                    <button
+                                      onClick={() => handleUpdateGoodyQty(goodyId, 1)}
+                                      className="w-7 h-7 rounded-full border border-stone-300 text-stone-600 flex items-center justify-center hover:bg-stone-100 cursor-pointer text-sm"
+                                    >
+                                      +
+                                    </button>
                                   </div>
                                 </div>
-                              );
-                            })}
-                          </div>
+                              </div>
+                            );
+                          })}
                         </div>
-                      )}
+                      </div>
+                    )}
 
-                      {/* Bottom: Price Section (Box price & TOTAL on the side) */}
-                      <div className="pt-4 border-t border-stone-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 w-full">
-                        <div className="text-sm font-sans text-stone-600 flex items-center gap-3">
-                          <span>
-                            Box Price: <strong className="font-semibold text-stone-900">₹{selectedBox.price.toLocaleString("en-IN")}</strong>
-                          </span>
-                          {goodiesPriceTotal > 0 && (
-                            <>
-                              <span className="text-stone-300">•</span>
-                              <span>
-                                Goodies Total: <strong className="font-semibold text-stone-900">₹{goodiesPriceTotal.toLocaleString("en-IN")}</strong>
-                              </span>
-                            </>
-                          )}
+                    {/* Personalization */}
+                    <div className="p-6 sm:p-8 border-b border-stone-100">
+                      <div className="grid grid-cols-2 gap-4 text-sm">
+                        <div>
+                          <span className="text-stone-400 text-xs block mb-1">For</span>
+                          <span className="font-medium text-stone-800">{personalization.recipientName || "—"}</span>
                         </div>
+                        <div>
+                          <span className="text-stone-400 text-xs block mb-1">Gift Note</span>
+                          <span className="font-medium text-stone-800">{personalization.giftNote ? "Included" : "—"}</span>
+                        </div>
+                      </div>
+                    </div>
 
-                        <div className="text-left sm:text-right w-full sm:w-auto shrink-0">
-                          <span className="text-xs text-stone-500 uppercase tracking-widest block font-sans font-semibold mb-1">
-                            TOTAL
-                          </span>
-                          <span className="font-sans text-2xl sm:text-3xl lg:text-[34px] font-bold text-stone-900 tracking-tight leading-none">
-                            ₹{grandTotal.toLocaleString("en-IN")}
-                          </span>
-                        </div>
+                    {/* Total */}
+                    <div className="p-6 sm:p-8 flex items-center justify-between">
+                      <div className="text-sm text-stone-500 space-y-0.5">
+                        <p>Box: ₹{selectedBox.price.toLocaleString("en-IN")}</p>
+                        {goodiesPriceTotal > 0 && <p>Items: ₹{goodiesPriceTotal.toLocaleString("en-IN")}</p>}
+                      </div>
+                      <div className="text-right">
+                        <span className="text-[10px] uppercase tracking-widest text-stone-400 font-medium block mb-1">Total</span>
+                        <span className="text-3xl sm:text-4xl font-semibold text-[#1C1B18] tracking-tight">
+                          ₹{grandTotal.toLocaleString("en-IN")}
+                        </span>
                       </div>
                     </div>
                   </div>
@@ -1318,112 +1194,100 @@ function CustomiseContent() {
       {/* STEP 2: PRODUCT DETAILS POPUP MODAL */}
       {selectedProductModal && (
         <div
-          className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6 bg-black/70 backdrop-blur-xs animate-in fade-in duration-200"
+          className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200"
           onClick={() => setSelectedProductModal(null)}
           role="dialog"
           aria-modal="true"
         >
           <div
-            className="relative w-full max-w-lg sm:max-w-2xl bg-[#FAF8F5] rounded-3xl border border-[#eed08e]/50 shadow-2xl overflow-hidden p-5 sm:p-7 animate-in zoom-in-95 duration-200 text-stone-900 max-h-[92vh] overflow-y-auto"
+            className="relative w-full max-w-[480px] sm:max-w-3xl bg-white rounded-2xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200 max-h-[92vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Close Button */}
             <button
               onClick={() => setSelectedProductModal(null)}
               aria-label="Close details"
-              className="absolute top-4 right-4 w-9 h-9 rounded-full bg-stone-200/80 hover:bg-stone-300 text-stone-700 flex items-center justify-center transition-colors cursor-pointer z-10"
+              className="absolute top-3 right-3 sm:top-4 sm:right-4 w-8 h-8 rounded-full bg-white/80 hover:bg-stone-100 text-stone-500 hover:text-stone-800 flex items-center justify-center transition-colors cursor-pointer z-10 border border-stone-200"
             >
-              <X className="w-4 h-4 stroke-[2.5]" />
+              <X className="w-4 h-4 stroke-[2]" />
             </button>
 
-            <div className="grid grid-cols-1 sm:grid-cols-12 gap-5 sm:gap-7 items-center pt-2 sm:pt-0">
-              {/* Left Column: Image Canvas */}
-              <div className="sm:col-span-5 flex flex-col items-center">
-                <div className="relative aspect-[3/4] w-full max-w-[200px] sm:max-w-none rounded-2xl bg-[#F5F3EC] border border-stone-200/80 p-3 flex items-center justify-center overflow-hidden shadow-xs">
-                  <Image
-                    src={selectedProductModal.image}
-                    alt={selectedProductModal.name}
-                    fill
-                    unoptimized
-                    className="object-contain p-2"
-                  />
-                </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2">
+              <div className="relative aspect-[3/4] sm:aspect-auto sm:min-h-[480px] bg-[#f5f3ee]">
+                <Image
+                  src={selectedProductModal.image}
+                  alt={selectedProductModal.name}
+                  fill
+                  unoptimized
+                  className="object-contain p-6 sm:p-10"
+                />
               </div>
 
-              {/* Right Column: Details & Hamper Actions */}
-              <div className="sm:col-span-7 space-y-4">
-                <div>
-                  <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#1C1B18] mt-1 leading-snug">
-                    {selectedProductModal.name}
-                  </h3>
-                  <div className="mt-2 flex items-baseline gap-2">
-                    <span className="font-serif text-2xl font-bold text-stone-900">
-                      ₹{selectedProductModal.price.toLocaleString("en-IN")}
-                    </span>
-                    <span className="text-xs text-stone-500 font-sans">
-                      (Inclusive of taxes)
-                    </span>
+              <div className="flex flex-col justify-between p-5 sm:p-8">
+                <div className="space-y-4">
+                  <div>
+                    <p className="text-[11px] uppercase tracking-widest text-stone-400 font-medium mb-1.5">
+                      {selectedProductModal.category}
+                    </p>
+                    <h3 className="font-serif text-xl sm:text-2xl font-semibold text-[#1C1B18] leading-tight">
+                      {selectedProductModal.name}
+                    </h3>
                   </div>
-                </div>
 
-                <div className="p-3.5 rounded-2xl bg-white border border-stone-200/80 space-y-2">
-                  <h4 className="text-[11px] font-bold text-stone-800 uppercase tracking-wider">
-                    About this Creation
-                  </h4>
-                  <p className="text-xs sm:text-sm text-stone-600 font-sans leading-relaxed">
+                  <p className="text-sm text-stone-500 leading-relaxed">
                     {selectedProductModal.description}
                   </p>
+
+                  <p className="text-2xl font-semibold text-[#1C1B18]">
+                    ₹{selectedProductModal.price.toLocaleString("en-IN")}
+                  </p>
+
+                  <div className="flex items-center justify-between text-xs text-stone-500 pt-3 border-t border-stone-100">
+                    <span>Hamper Count</span>
+                    <span className="font-medium text-stone-800">
+                      {totalItemsSelected} / {selectedBox ? selectedBox.capacity : 4} items
+                    </span>
+                  </div>
                 </div>
 
-                {/* Hamper Capacity & Action CTA */}
-                <div className="pt-2 border-t border-stone-200/80 space-y-2.5">
-                  <div className="flex items-center justify-between text-xs text-stone-600">
-                    <span>Current Hamper Count:</span>
-                    <strong className="text-stone-900">
-                      {totalItemsSelected} / {selectedBox ? selectedBox.capacity : 4} items
-                    </strong>
-                  </div>
-
+                <div className="mt-6 space-y-3">
                   {(() => {
                     const modalQty = selectedGoodies[selectedProductModal.id] || 0;
                     if (modalQty === 0) {
                       return (
                         <button
                           onClick={() => handleUpdateGoodyQty(selectedProductModal.id, 1)}
-                          className="w-full py-3.5 px-6 rounded-full bg-[#121829] hover:bg-[#33312D] text-white text-xs sm:text-sm font-semibold uppercase tracking-wider shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
+                          className="w-full py-3.5 bg-[#1C1B18] hover:bg-[#333] text-white text-sm font-medium tracking-wide border border-[#1C1B18] transition-colors cursor-pointer active:scale-[0.98]"
                         >
-                          <Plus className="w-4 h-4 stroke-[2.5]" />
-                          <span>Add to Hamper (+ ₹{selectedProductModal.price})</span>
+                          ADD TO HAMPER
                         </button>
                       );
                     }
                     return (
-                      <div className="flex items-center gap-3">
-                        <div className="flex items-center gap-2 bg-white rounded-full p-1.5 border border-stone-300 shadow-2xs">
+                      <>
+                        <div className="flex items-center justify-center gap-4 py-2">
                           <button
                             onClick={() => handleUpdateGoodyQty(selectedProductModal.id, -1)}
-                            className="w-7 h-7 rounded-full bg-stone-100 text-stone-700 flex items-center justify-center hover:bg-stone-200 cursor-pointer font-bold"
+                            className="w-9 h-9 rounded-full border border-stone-300 text-stone-700 flex items-center justify-center hover:bg-stone-100 cursor-pointer"
                           >
                             <Minus className="w-3.5 h-3.5" />
                           </button>
-                          <span className="font-serif font-bold text-sm text-stone-900 px-3">
+                          <span className="font-medium text-lg text-stone-900 min-w-[60px] text-center">
                             {modalQty} in box
                           </span>
                           <button
                             onClick={() => handleUpdateGoodyQty(selectedProductModal.id, 1)}
-                            className="w-7 h-7 rounded-full bg-[#121829] text-white flex items-center justify-center hover:bg-[#33312D] cursor-pointer font-bold"
+                            className="w-9 h-9 rounded-full border border-stone-300 text-stone-700 flex items-center justify-center hover:bg-stone-100 cursor-pointer"
                           >
                             <Plus className="w-3.5 h-3.5" />
                           </button>
                         </div>
-
                         <button
                           onClick={() => setSelectedProductModal(null)}
-                          className="flex-1 py-3 px-4 rounded-full bg-[#092B20] text-[#F1DFAE] text-xs font-semibold uppercase tracking-wider hover:bg-[#33312D] transition-colors cursor-pointer text-center"
+                          className="w-full py-3.5 bg-[#092B20] text-white text-sm font-medium tracking-wide transition-colors cursor-pointer hover:bg-[#0a3728]"
                         >
-                          Done
+                          DONE
                         </button>
-                      </div>
+                      </>
                     );
                   })()}
                 </div>

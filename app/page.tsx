@@ -62,8 +62,6 @@ export default function Home() {
             {/* Five Elements Showcase */}
             <ScrollShowcase />
 
-
-
             {/* Testimonials */}
             <ReviewsSection onExploreProducts={scrollToCatalog} />
 
