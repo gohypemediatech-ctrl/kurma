@@ -7,6 +7,7 @@ import { Hero } from "@/components/home/hero";
 import { CategoryShowcase } from "@/components/home/category-showcase";
 import { BrandStory } from "@/components/home/brand-story";
 import { ScrollShowcase } from "@/components/home/scroll-showcase";
+import { CollectionBanners } from "@/components/home/collection-banners";
 import Link from "next/link";
 import { ReviewsSection } from "@/components/home/reviews-section";
 import { Footer } from "@/components/layout/footer";
@@ -62,6 +63,9 @@ export default function Home() {
 
             {/* Five Elements Showcase */}
             <ScrollShowcase />
+
+            {/* Full Collection Dual Banner Showcase */}
+            <CollectionBanners />
 
             {/* Customize Gift CTA */}
             <section className="relative z-10 py-16 sm:py-20 px-4 sm:px-8">

@@ -12,25 +12,25 @@ const TURTLE_TRADITIONS = [
     title: "Hinduism",
     description:
       "Lord Vishnu's second avatar, Kurma, took the form of a turtle to support the mountain during the churning of the ocean. It symbolises stability, patience, strength and the support that sustains life's greater purpose.",
-    image: "/uploads/product-1796632741148-6gcvr4p.jpg",
+    image: "/turtle-india.jpeg",
   },
   {
     title: "Chinese Tradition & Feng Shui",
     description:
       "In Feng Shui, the turtle (Xuan Wu) is one of the four celestial guardians. It represents protection, wisdom, longevity and a steady flow of prosperity. Placing a turtle in the home or workspace is believed to bring stability, support and positive energy.",
-    image: "/kurma-images/bestsellers/bestseller-2.jpg",
+    image: "/turtle-china.jpeg",
   },
   {
     title: "Native American Traditions",
     description:
       "The turtle is considered a symbol of Mother Earth, representing creation, endurance and a deep connection to nature. It teaches us to move through life with patience, wisdom and respect for all living beings.",
-    image: "/uploads/product-1796625590279-lxg18z0.jpg",
+    image: "/turtle-native-american.jpeg",
   },
   {
     title: "Japanese Traditions",
     description:
       "The turtle is a sacred symbol of long life, good fortune and protection. It is often associated with endurance and the blessing of steady progress through life's journey.",
-    image: "/uploads/product-1796624894941-ekaafdi.jpg",
+    image: "/turtle-japan.jpeg",
   },
 ];
 
@@ -261,7 +261,7 @@ export default function AboutPage() {
                       src={tradition.image}
                       alt={tradition.title}
                       fill
-                      className="object-contain transition-transform duration-500 hover:scale-105"
+                      className="object-cover transition-transform duration-500 hover:scale-105"
                     />
                   </div>
                   <div className="space-y-2">
