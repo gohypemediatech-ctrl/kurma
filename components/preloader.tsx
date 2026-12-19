@@ -179,7 +179,7 @@ export function Preloader() {
             alt=""
             width={100}
             height={100}
-            className="h-[70px] w-auto sm:h-[85px] brightness-0 invert animate-[markIn_0.5s_steps(5,end)_0.1s_both]"
+            className="h-[70px] w-auto sm:h-[85px] animate-[markIn_0.5s_steps(5,end)_0.1s_both]"
           />
 
           {/* Decoded brand name */}

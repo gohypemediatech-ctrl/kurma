@@ -161,11 +161,6 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/gift-trunks" className="hover:text-[#C5A45B] transition-colors block">
-                  Bespoke Trunks
-                </Link>
-              </li>
-              <li>
                 <Link href="/track-order" className="hover:text-[#C5A45B] transition-colors block">
                   Track Your Order
                 </Link>

@@ -356,16 +356,15 @@ export function Navbar({ cartCount, onOpenCart }: NavbarProps) {
   const desktopNavLinks = [
     { name: "Home", href: "/" },
     { name: "Shop", href: "/shop" },
-    { name: "Order", href: "/track-order" },
+    { name: "Customize", href: "/elements" },
     { name: "Contact Us", href: "/contact" },
   ];
 
   const mobileNavLinks = [
     { name: "HOME", href: "/", badge: "Sanctuary" },
     { name: "SHOP", href: "/shop", badge: "Collection" },
-    { name: "ORDER", href: "/track-order", badge: "Tracking" },
+    { name: "CUSTOMIZE", href: "/elements", badge: "Bespoke" },
     { name: "WISHLIST", href: "/wishlist", badge: "Saved" },
-    { name: "CUSTOMISE", href: "/elements", badge: "Bespoke" },
     { name: "ABOUT", href: "/about", badge: "Heritage" },
     { name: "CONTACT", href: "/contact", badge: "Support" },
   ];

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
@@ -167,6 +167,7 @@ export default function ProductDetailPage() {
   const [localStockWarning, setLocalStockWarning] = useState<string | null>(null);
 
   const { getProduct, products } = useProducts();
+  const elementsScrollRef = useRef<HTMLDivElement>(null);
 
   // Load product definition with live DB synchronization
   const product: ProductSKU = useMemo(() => {
@@ -770,34 +771,95 @@ export default function ProductDetailPage() {
 
               {/* Complementary Elements for fragrance */}
               {isFragrance && (
-                <div className="space-y-3 pt-1">
-                  <span className="text-sm font-semibold text-stone-900">Pair with Complementary Elements</span>
-                  <div className="grid grid-cols-2 gap-2">
-                    {ELEMENT_FRAGRANCES.filter((el) => el.id !== product.id).map((element) => {
-                      const isAdded = !!additionalElements[element.id];
-                      return (
-                        <button
-                          type="button"
-                          key={element.id}
-                          onClick={() => toggleAdditionalElement(element.id)}
-                          className={`p-2.5 rounded-lg border text-left transition-all flex items-center gap-2.5 cursor-pointer ${isAdded
-                            ? "border-stone-900 bg-white"
-                            : "border-stone-200 bg-white hover:border-stone-300"
-                            }`}
-                        >
-                          <div className="relative w-8 h-10 rounded overflow-hidden shrink-0 bg-[#f5f5f5]">
-                            <Image src={element.image} alt={element.name} fill className="object-contain" />
-                          </div>
-                          <div className="min-w-0 flex-1">
-                            <span className="text-xs font-medium text-stone-900 block truncate">{element.name}</span>
-                            <span className="text-[11px] text-stone-500">{isAdded ? "✓ Added" : "+₹399"}</span>
-                          </div>
-                        </button>
-                      );
-                    })}
+                <div className="space-y-2.5 pt-1">
+                  <div className="flex items-center justify-between gap-4">
+                    <span className="text-[11px] sm:text-xs font-medium uppercase tracking-[0.1em] text-[#1C1B18]">
+                      Pair with Complementary Elements
+                    </span>
+                    <Link
+                      href="/shop"
+                      className="text-[11px] sm:text-xs text-[#1C1B18] underline underline-offset-4 hover:text-[#A6833B] transition-colors shrink-0"
+                    >
+                      View all
+                    </Link>
+                  </div>
+
+                  <div className="relative">
+                    <div
+                      ref={elementsScrollRef}
+                      className="flex gap-2.5 overflow-x-auto pb-1.5 scroll-smooth snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                    >
+                      {ELEMENT_FRAGRANCES.filter((el) => el.id !== product.id).map((element) => {
+                        const isAdded = !!additionalElements[element.id];
+                        const liveEl = getProduct(element.id);
+                        const primaryImg = liveEl?.image || element.image;
+                        const unitPrice = liveEl?.price ?? element.price;
+                        const origPrice = liveEl?.originalPrice;
+                        const elementLabel = (liveEl?.elements?.[0] || element.id.replace("fragrance-", "")).toUpperCase();
+
+                        return (
+                          <button
+                            type="button"
+                            key={element.id}
+                            onClick={() => toggleAdditionalElement(element.id)}
+                            aria-pressed={isAdded}
+                            className="w-[33%] sm:w-[27%] shrink-0 snap-start text-left cursor-pointer focus:outline-none"
+                          >
+                            <div
+                              className={`relative w-full aspect-[3/4] overflow-hidden rounded-lg bg-[#FAF7F2] mb-1.5 transition-all duration-200 ${
+                                isAdded
+                                  ? "ring-2 ring-emerald-600 ring-offset-1"
+                                  : "border border-stone-200/80"
+                              }`}
+                            >
+                              <Image
+                                src={primaryImg}
+                                alt={element.name}
+                                fill
+                                unoptimized
+                                sizes="(max-width: 640px) 33vw, 130px"
+                                className="object-cover object-center"
+                              />
+                              <span
+                                aria-hidden="true"
+                                className={`absolute top-1.5 right-1.5 w-3 h-3 rounded-full ring-2 ring-white shadow-sm transition-all duration-200 ${
+                                  isAdded ? "bg-emerald-600 scale-100 opacity-100" : "bg-white/70 scale-90 opacity-0"
+                                }`}
+                              />
+                            </div>
+                            <span className="block text-[9px] uppercase tracking-[0.08em] text-stone-500 truncate">
+                              {elementLabel}
+                            </span>
+                            <span className="block text-[11px] font-medium text-[#1C1B18] truncate mt-0.5">
+                              {element.name}
+                            </span>
+                            <div className="flex items-center gap-1.5 mt-0.5">
+                              <span className="text-[11px] font-semibold text-[#1C1B18]">
+                                {formatRegionalPrice(unitPrice, element.id, element.name)}
+                              </span>
+                              {origPrice && origPrice > unitPrice && (
+                                <span className="text-[10px] text-stone-400 line-through">
+                                  {formatRegionalPrice(origPrice, element.id, element.name)}
+                                </span>
+                              )}
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <button
+                      type="button"
+                      aria-label="Scroll complementary elements"
+                      onClick={() => elementsScrollRef.current?.scrollBy({ left: 160, behavior: "smooth" })}
+                      className="absolute right-1 top-[33%] -translate-y-1/2 w-7 h-7 rounded-full bg-white/90 border border-stone-200 shadow-sm flex items-center justify-center text-[#1C1B18] cursor-pointer"
+                    >
+                      <ChevronRight className="w-3.5 h-3.5" />
+                    </button>
                   </div>
                 </div>
               )}
+
 
               {/* Quantity */}
               <div className="space-y-2 pt-1">
