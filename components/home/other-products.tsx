@@ -1,12 +1,14 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useProducts } from "@/lib/products-context";
 import { useCart } from "@/lib/cart-context";
 import { ProductCardItem, getCleanTitle, getProductBadge, getDiscountPercent } from "./product-showcase";
-import { createCartItemId } from "@/lib/products";
+import { createCartItemId, ProductSKU } from "@/lib/products";
 
 export function OtherProducts() {
+  const router = useRouter();
   const { products } = useProducts();
   const { addToCart } = useCart();
   const [addedId, setAddedId] = useState<string | null>(null);
@@ -38,9 +40,10 @@ export function OtherProducts() {
               product={product}
               activeMode="direct"
               addedId={addedId}
-              onAddToCart={(p) => {
+              onQuickAdd={(p: ProductSKU) => {
                 addToCart({
-                  skuId: createCartItemId(p),
+                  id: createCartItemId(p.id),
+                  skuId: p.id,
                   name: p.name,
                   price: p.price,
                   quantity: 1,
@@ -49,9 +52,10 @@ export function OtherProducts() {
                 setAddedId(p.id);
                 setTimeout(() => setAddedId(null), 1200);
               }}
+              onCustomize={(p: ProductSKU) => router.push(`/products/${p.id}`)}
               cleanTitle={getCleanTitle(product)}
-              badge={getProductBadge(product)}
-              discountPercent={getDiscountPercent(product)}
+              badge={getProductBadge(product.id)}
+              discount={getDiscountPercent(product.price, product.originalPrice)}
             />
           ))}
         </div>

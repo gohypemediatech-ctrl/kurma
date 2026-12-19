@@ -15,8 +15,8 @@ export interface ProductsContextType {
 const ProductsContext = createContext<ProductsContextType | null>(null);
 
 export function ProductsProvider({ children }: { children: React.ReactNode }) {
-  const [products, setProducts] = useState<ProductSKU[]>(PRODUCTS);
-  const [loading, setLoading] = useState(false);
+  const [products, setProducts] = useState<ProductSKU[]>([]);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const fetchProducts = useCallback(async () => {
@@ -35,10 +35,13 @@ export function ProductsProvider({ children }: { children: React.ReactNode }) {
       if (data.success && Array.isArray(data.products) && data.products.length > 0) {
         setProducts(data.products);
         setError(null);
+      } else {
+        setProducts((prev) => (prev.length > 0 ? prev : PRODUCTS));
       }
     } catch (err: any) {
       console.warn("Could not fetch latest products from DB, using fallback", err);
       setError(err?.message || "Failed to load live products");
+      setProducts((prev) => (prev.length > 0 ? prev : PRODUCTS));
     } finally {
       setLoading(false);
     }

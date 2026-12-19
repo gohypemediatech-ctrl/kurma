@@ -20,7 +20,7 @@ type SortOption = "featured" | "newest" | "price-low" | "price-high";
 export default function ShopPage() {
   const router = useRouter();
   const { cartCount, setIsCartOpen, addToCart } = useCart();
-  const { products } = useProducts();
+  const { products, loading } = useProducts();
 
   const [activeCategory, setActiveCategory] = useState<string>("all");
   const [sortBy, setSortBy] = useState<SortOption>("featured");
@@ -66,7 +66,8 @@ export default function ShopPage() {
 
   const handleAddToCart = (product: ProductSKU) => {
     addToCart({
-      skuId: createCartItemId(product),
+      id: createCartItemId(product.id),
+      skuId: product.id,
       name: product.name,
       price: product.price,
       quantity: 1,
@@ -105,7 +106,7 @@ export default function ShopPage() {
               Shop All
             </h1>
             <p className="text-sm text-stone-500 mt-1 uppercase tracking-widest">
-              {filteredProducts.length} items
+              {loading && products.length === 0 ? "Loading..." : `${filteredProducts.length} items`}
             </p>
           </div>
 
@@ -146,7 +147,7 @@ export default function ShopPage() {
                 : "bg-[#FAF7F2] text-stone-600 hover:bg-stone-200"
             }`}
           >
-            All ({products.length})
+            All ({loading && products.length === 0 ? "…" : products.length})
           </button>
           {categories.map(([cat, count]) => (
             <button
@@ -165,7 +166,16 @@ export default function ShopPage() {
 
         {/* Product Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
-          {visibleProducts.map((product) => {
+          {loading && products.length === 0
+            ? Array.from({ length: 8 }).map((_, i) => (
+                <div key={i} className="animate-pulse" aria-hidden="true">
+                  <div className="aspect-[3/4] rounded-xl bg-[#FAF7F2] mb-3" />
+                  <div className="h-2.5 w-1/3 rounded bg-stone-300/70 mb-2" />
+                  <div className="h-4 w-3/4 rounded bg-stone-300/70 mb-2" />
+                  <div className="h-4 w-1/4 rounded bg-stone-300/70" />
+                </div>
+              ))
+            : visibleProducts.map((product) => {
             const displayImage = productCutouts[product.image] ?? product.image;
             return (
             <div key={product.id} className="group cursor-pointer">

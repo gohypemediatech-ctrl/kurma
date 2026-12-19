@@ -19,7 +19,7 @@ interface CategoryShowcaseProps {
 }
 
 export function CategoryShowcase({ onAddToCart }: CategoryShowcaseProps) {
-  const { products } = useProducts();
+  const { products, loading } = useProducts();
   const { formatPrice, getUnitPrice, getOriginalPrice, formatAmount } = useCurrency();
   const { isInWishlist, toggleWishlist } = useWishlist();
   const [addedId, setAddedId] = useState<string | null>(null);
@@ -43,6 +43,33 @@ export function CategoryShowcase({ onAddToCart }: CategoryShowcaseProps) {
     if (feedbackTimer.current) clearTimeout(feedbackTimer.current);
     feedbackTimer.current = setTimeout(() => setAddedId(null), 1400);
   };
+
+  if (loading && products.length === 0) {
+    return (
+      <section id="category-showcase" className={styles.section} aria-labelledby="collections-heading">
+        <div className={styles.container}>
+          <div className={styles.header}>
+            <div>
+              <h2 id="collections-heading" className={styles.heading}>Featured <span className="text-[#c5a45b]">Products</span></h2>
+              <p className={styles.description}>Thoughtful gifts, elemental scents, and pieces for your daily rituals.</p>
+            </div>
+          </div>
+          <div id="collection-products" className={styles.grid}>
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className={`${styles.card} animate-pulse`} aria-hidden="true">
+                <div className={styles.imageLink} />
+                <div className={styles.details}>
+                  <div className="h-3.5 w-3/4 rounded bg-[#E8DFD0] mb-2" />
+                  <div className="h-3 w-full rounded bg-[#E8DFD0]/70 mb-4" />
+                  <div className="h-4 w-20 rounded bg-[#E8DFD0] mt-auto" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   if (products.length === 0) return null;
 
