@@ -8,7 +8,7 @@ import styles from "./hero.module.css";
 
 const displayFont = Barlow_Condensed({
   subsets: ["latin"],
-  weight: ["600", "700", "800"],
+  weight: "700",
   variable: "--font-hero-display",
   display: "swap",
 });
@@ -23,9 +23,9 @@ export const Hero: FC<HeroProps> = () => {
     <section id="home" className={`${styles.hero} ${displayFont.variable}`} aria-labelledby="hero-heading">
       <div className={styles.composition}>
         <div className={styles.frame}>
-          <Image src="/Banner%20image/Gemini_Generated_Image_l4daidl4daidl4da-clean.png"
+          <Image src="/images/banner/hero-banner.png"
             alt="Kurma five elements luxury incense collection with singing bowl and sacred accessories"
-            fill preload sizes="(max-width: 1800px) 100vw, 1800px" className={styles.background} />
+            fill priority sizes="(max-width: 1800px) 100vw, 1800px" className={styles.background} />
           <div className={styles.shade} />
           <div className={styles.content}>
             <h1 id="hero-heading" className={styles.heading}>

@@ -78,7 +78,7 @@ export default function ShopPage() {
               </h2>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-[22px] gap-y-8 sm:gap-y-10">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7 lg:gap-8">
               {products.map((product) => (
                 <ProductCardItem
                   key={product.id}
@@ -95,11 +95,11 @@ export default function ShopPage() {
                   cleanTitle={getCleanTitle(product)}
                   variant="minimal"
                   theme="light"
-                  containerAspect="aspect-[3/4]"
+                  containerAspect="aspect-[4/5]"
                   objectFit="object-cover object-center"
                   imagePadding="p-0"
                   imageScale="group-hover:scale-[1.03]"
-                  cardBg="bg-[#FAF7F2] border border-[#EAE3D5] rounded-xl"
+                  cardBg="bg-white border border-[#E8E2D6] rounded-2xl shadow-sm hover:shadow-lg"
                 />
               ))}
             </div>

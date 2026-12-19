@@ -7,6 +7,18 @@ import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { useCart } from "@/lib/cart-context";
 import { AnimatedWords } from "@/components/ui/animated-text";
+import { useProducts } from "@/lib/products-context";
+import { useCurrency } from "@/lib/currency";
+import { createCartItemId } from "@/lib/products";
+import {
+  ProductCardItem,
+  getCleanTitle,
+  getProductBadge,
+  getDiscountPercent,
+} from "@/components/home/product-showcase";
+import Link from "next/link";
+import heroStyles from "@/components/home/hero.module.css";
+import boxStyles from "./box-selection.module.css";
 import {
   Check,
   Plus,
@@ -33,7 +45,7 @@ interface BoxOption {
 interface GoodyOption {
   id: string;
   name: string;
-  category: "Incense" | "Brassware" | "Keepsake" | "Wellness" | "Candle";
+  category: "Incense" | "Brassware" | "Keepsake" | "Wellness" | "Candle" | "Fragrances" | "Accessories";
   price: number;
   image: string;
   description: string;
@@ -57,213 +69,115 @@ const PRODUCT_TO_BOX_MAP: Record<string, string> = {
   "golden-lotus-saffron-leatherette-suite": "jute-yellow",
 };
 
+const LEGACY_BOX_IMAGES: Record<string, string> = {
+  "celebration": "/uploads/product-1796626526892-93fe7oc.jpg",
+  "heritage": "/images/product/image.png",
+  "pink-small": "/images/product/image7.png",
+  "pink-large": "/images/product/image8.png",
+  "wood-small": "/uploads/product-1796625730918-ex50rwp.png",
+  "rustic-basket": "/images/product/image9.png",
+  "wood-large": "/uploads/product-1796625801794-x573mb8.png",
+  "jute-natural": "/uploads/product-1796625801794-x573mb8.png",
+  "jute-cross": "/uploads/product-1796633164057-xr9qpp4.jpg",
+  "cardboard-printed": "/images/product/image.png",
+  "jute-yellow": "/images/product/image7.png",
+  "jute-premium": "/images/product/image8.png"
+};
+
 const BOX_OPTIONS: BoxOption[] = [
-  {
-    id: "celebration",
-    title: "The Celebration Box",
-    size: "8 x 8 x 4 cm",
-    capacity: 4,
-    price: 650,
-    image: "/uploads/product-1796626526892-93fe7oc.jpg",
-    description: "Royal debossed Kurma emblem rigid wooden box with plush velvet lining.",
-  },
   {
     id: "heritage",
     title: "The Heritage Box",
     size: "8 x 8 x 4 cm",
     capacity: 4,
     price: 650,
-    image: "/images/product/image.png",
+    image: "/uploads/product-1796625774305-ks7oriq.png",
     description: "Classic textured heirloom wood finish with antiqued brass clasp.",
   },
   {
-    id: "pink-small",
-    title: "Pink Stripped Mailer box (Small)",
+    id: "kurma-case-small",
+    title: "Kurma Leather Case (Small)",
     size: "8 x 6 x 2 cm",
     capacity: 4,
     price: 350,
-    image: "/images/product/image7.png",
-    description: "Chic festive striped gift mailer with gold foil branding.",
+    image: "/products/orher-product-creative/case/6f8d0d02-7de9-4431-ba8d-84c43872e94d-rE3QGc.webp",
+    description: "Premium green leather case with gold-embossed Kurma turtle emblem and brass clasp.",
   },
   {
-    id: "pink-large",
-    title: "Pink stripped Mailer box (Large)",
-    size: "12 x 9 x 3 cm",
-    capacity: 6,
-    price: 450,
-    image: "/images/product/image8.png",
-    description: "Spacious festive mailer crafted for curated multi-item gifting.",
-  },
-  {
-    id: "wood-small",
-    title: "Premium Wooden Storage Box (Small)",
-    size: "9 x 7 x 2.5 cm",
-    capacity: 3,
-    price: 550,
-    image: "/uploads/product-1796625730918-ex50rwp.png",
-    description: "Solid natural pine wood keepsake box with brass hinged lid.",
-  },
-  {
-    id: "rustic-basket",
-    title: "Premium Rustic Weave Basket",
-    size: "10.5 x 8.5 x 5.5 cm",
-    capacity: 9,
-    price: 1500,
-    image: "/images/product/image9.png",
-    description: "Handcrafted natural wicker weave tokri with dual bamboo handles.",
-  },
-  {
-    id: "wood-large",
-    title: "Premium Wooden Storage Box (Large)",
-    size: "12 x 10 x 4 cm",
-    capacity: 7,
-    price: 750,
-    image: "/uploads/product-1796625801794-x573mb8.png",
-    description: "Expansive luxury teakwood storage trunk for grand gift ensembles.",
-  },
-  {
-    id: "jute-natural",
-    title: "Natural Colour Jute Basket",
-    size: "12 x 12 x 3 cm",
-    capacity: 4,
-    price: 650,
-    image: "/uploads/product-1796625801794-x573mb8.png",
-    description: "Eco-elegant hand-braided jute round basket with cotton liner.",
-  },
-  {
-    id: "jute-cross",
-    title: "Natural Beige Cross Pattern Basket",
-    size: "13 x 7 x 3 cm",
+    id: "kurma-gift-bag",
+    title: "Kurma Gift Bag",
+    size: "30 x 20 x 10 cm",
     capacity: 5,
-    price: 950,
-    image: "/uploads/product-1796633164057-xr9qpp4.jpg",
-    description: "Artisan cross-weave jute & burlap tokri with satin ribbon trim.",
-  },
-  {
-    id: "cardboard-printed",
-    title: "Premium Cardboard Printed Box",
-    size: "10.25 x 8.25 x 3.25 cm",
-    capacity: 6,
-    price: 450,
-    image: "/images/product/image.png",
-    description: "Heavyweight rigid board wrapped in gold mandala motif paper.",
-  },
-  {
-    id: "jute-yellow",
-    title: "Butter yellow jute tray",
-    size: "15 x 11.5 x 3.25 cm",
-    capacity: 7,
-    price: 850,
-    image: "/images/product/image7.png",
-    description: "Vibrant yellow dye handwoven jute platter tray.",
-  },
-  {
-    id: "jute-premium",
-    title: "Premium Jute Tray",
-    size: "15 x 11.5 x 3.25 cm",
-    capacity: 7,
-    price: 850,
-    image: "/images/product/image8.png",
-    description: "Sturdy braided jute vanity gift tray with golden handles.",
+    price: 150,
+    image: "/products/other-products-white-background/bag/aa4145be-9dca-48c7-9061-19b158d9f652-YnOwzK.webp",
+    description: "Premium green paper gift bag with gold Kurma turtle emblem and rope handles.",
   },
 ];
 
 const GOODIES_OPTIONS: GoodyOption[] = [
   {
-    id: "summer-breeze",
-    name: "Summer Breeze Refill",
-    category: "Candle",
-    price: 599,
-    image: "/uploads/product-1796624817091-hufpa6m.jpg",
-    description: "Summer Breeze is like a deep breath of fresh ocean air and citrus.",
+    id: "fragrance-earth",
+    name: "Earth Luxury Incense",
+    category: "Fragrances",
+    price: 399,
+    image: "/products/kurma-earth/white-background/dsc09471-FWETZ4.webp",
+    description: "A warm and woody blend that connects you to nature's stability.",
   },
   {
-    id: "tropical-island",
-    name: "Tropical Island Refill",
-    category: "Candle",
-    price: 599,
-    image: "/uploads/product-1796625590279-lxg18z0.jpg",
-    description: "Take a little escape with Tropical Island coconut & vanilla blooms.",
+    id: "fragrance-water",
+    name: "Water Luxury Incense",
+    category: "Fragrances",
+    price: 399,
+    image: "/products/kurma-water/white-background/dsc09481-BskYA7.webp",
+    description: "Cool aquatic notes that flow, purify and renew your space.",
   },
   {
-    id: "memory-chamber",
-    name: "Memory Chamber Refill",
-    category: "Candle",
-    price: 599,
-    image: "/uploads/product-1796624894941-ekaafdi.jpg",
-    description: "Let Memory Chamber wrap you in a warm soothing sandalwood scent.",
+    id: "fragrance-fire",
+    name: "Fire Luxury Incense",
+    category: "Fragrances",
+    price: 399,
+    image: "/products/kurma-fire/white-background/dsc09490-89QPn0.webp",
+    description: "Bold smoky warmth to energise, transform and inspire.",
   },
   {
-    id: "amalfi-coast",
-    name: "Amalfi Coast Refill",
-    category: "Candle",
-    price: 599,
-    image: "/uploads/product-1796625694607-wdq11t0.jpg",
-    description: "Inspired by dreamy coastal mornings with Italian lemon & sea salt.",
+    id: "fragrance-air",
+    name: "Air Luxury Incense",
+    category: "Fragrances",
+    price: 399,
+    image: "/products/kurma-air/white-background/dsc09506-FhkRCL.webp",
+    description: "Light floral top notes for clarity and uplift.",
   },
   {
-    id: "house-of-gaea",
-    name: "House Of Gaea",
-    category: "Candle",
-    price: 599,
-    image: "/images/product/image.png",
-    description: "Gravity Of Hearts Refill Made with a 100% natural soy wax blend.",
+    id: "fragrance-space",
+    name: "Space Luxury Incense",
+    category: "Fragrances",
+    price: 399,
+    image: "/products/kurma-space/white-background/dsc09499-Rym0JD.webp",
+    description: "Rare oudh and resin blend to expand and transcend.",
   },
   {
-    id: "urban-nordic",
-    name: "The Urban Nordic",
-    category: "Wellness",
-    price: 269,
-    image: "/images/product/image7.png",
-    description: "Eco-Friendly Lemongrass Paper Cover Notebook for daily notes.",
+    id: "turtle-incense-holder",
+    name: "Brass Turtle Incense Stand",
+    category: "Accessories",
+    price: 899,
+    image: "/products/other-products-white-background/bag/aa4145be-9dca-48c7-9061-19b158d9f652-YnOwzK.webp",
+    description: "Handcrafted solid brass turtle burner with sacred Kurma design.",
   },
   {
-    id: "bili-hu-coffee",
-    name: "Bili Hu Coffee, Mokapot Coffee...",
-    category: "Wellness",
-    price: 749,
-    image: "/images/product/image8.png",
-    description: "Bili Hu sources its specialty-grade coffee beans directly.",
+    id: "medallion",
+    name: "Keepsake Brass Medallion",
+    category: "Accessories",
+    price: 649,
+    image: "/products/orher-product-creative/book-mark/dsc00078-c8SH-P.webp",
+    description: "The five sacred elements embodied in a collectible brass coin.",
   },
   {
-    id: "phool-incense",
-    name: "Phool Natural Incense Sticks Refill Pack -...",
-    category: "Incense",
-    price: 245,
-    image: "/uploads/product-1796625241333-ty6qxfv.jpg",
-    description: "Nagchampa Incense Sticks emanate a sacred floral temple aroma.",
-  },
-  {
-    id: "twinings-tea",
-    name: "Twinings The Feel Good Collection...",
-    category: "Wellness",
-    price: 1079,
-    image: "/images/product/image9.png",
-    description: "A thoughtful blend of wellness in every single tea sachet.",
-  },
-  {
-    id: "vanilla-diffuser",
-    name: "Soul & Scents 50ml Vanilla Reed Diffuse...",
-    category: "Wellness",
-    price: 339,
-    image: "/uploads/product-1796633164057-xr9qpp4.jpg",
-    description: "This diffuser blends creamy vanilla with rich amber warmth.",
-  },
-  {
-    id: "mahogany-diffuser",
-    name: "Soul & Scents 50ml Mahogany Reed...",
-    category: "Wellness",
-    price: 429,
-    image: "/uploads/product-1796626526892-93fe7oc.jpg",
-    description: "Experience the warm, comforting scent of dark mahogany wood.",
-  },
-  {
-    id: "llum-teakwood",
-    name: "Llum Mahogany Teakwood 30ml Ree...",
-    category: "Wellness",
-    price: 349,
-    image: "/uploads/product-1796625730918-ex50rwp.png",
-    description: "ORGANIC TOXIN FREE: Llum reed diffuser with natural rattan reeds.",
+    id: "bookmark",
+    name: "Silk Tassel Bookmark",
+    category: "Accessories",
+    price: 249,
+    image: "/products/orher-product-creative/book-mark/dsc00087-sI6VtZ.webp",
+    description: "Premium textured paper bookmark with silk tassel.",
   },
 ];
 
@@ -271,6 +185,12 @@ function CustomiseContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { cartCount, setIsCartOpen, addToCart } = useCart();
+  const { products: allProducts, getProduct } = useProducts();
+  const { formatPrice, getUnitPrice } = useCurrency();
+  const [alsoLikeAddedId, setAlsoLikeAddedId] = useState<string | null>(null);
+  const alsoLikeProducts = useMemo(() => {
+    return [...allProducts].sort(() => 0.5 - Math.random()).slice(0, 4);
+  }, [allProducts]);
 
   // Customizer Step State: 1 | 2 | 3 | 4
   const [currentStep, setCurrentStep] = useState<1 | 2 | 3 | 4>(1);
@@ -287,7 +207,17 @@ function CustomiseContent() {
         if (storedBoxes) {
           const parsed = JSON.parse(storedBoxes);
           if (Array.isArray(parsed) && parsed.length > 0) {
-            const activeOnly = parsed.filter((b: BoxOption) => b.active !== false);
+            const activeOnly = parsed
+              .filter((b: BoxOption) => b.active !== false)
+              .map((b: BoxOption) => {
+                const updated = BOX_OPTIONS.find((option) => option.id === b.id);
+                const isOldImage = b.image === LEGACY_BOX_IMAGES[b.id] ||
+                  (b.id === "celebration" && [
+                    "/uploads/product-1796623800829-tc6yznl.jpg",
+                    "/images/customizer/boxes/celebration.webp",
+                  ].includes(b.image));
+                return updated && isOldImage ? { ...b, image: updated.image } : b;
+              });
             if (activeOnly.length > 0) {
               setBoxes(activeOnly);
             }
@@ -485,7 +415,6 @@ function CustomiseContent() {
 
   const handleSelectBox = (box: BoxOption) => {
     setSelectedBox(box);
-    handleStepChange(2);
   };
 
   const handleUpdateGoodyQty = (goodyId: string, delta: number) => {
@@ -576,24 +505,9 @@ function CustomiseContent() {
       <Navbar cartCount={cartCount} onOpenCart={() => setIsCartOpen(true)} />
 
       <main className="flex-1 w-full">
-        {/* HERO BANNER SECTION (Single Full-Bleed Original Hero Banner - Elevated Height) */}
-        <section className="relative w-full h-[48vh] sm:h-[56vh] lg:h-[64vh] min-h-[380px] sm:min-h-[460px] lg:min-h-[540px] max-h-[720px] bg-[#2A180E] border-b border-[#DDD3C2] overflow-hidden flex items-center select-none">
-          {/* Full-Bleed Single Original High-Fidelity Hero Banner */}
-          <div className="absolute inset-0 w-full h-full pointer-events-none">
-            <Image
-              src="/images/customizer/customise-elements-banner-v5.jpg"
-              alt="Customise Kurma Handcrafted Keepsake Trunk & Sacred Elements"
-              fill
-              priority
-              className="object-cover object-center w-full h-full"
-              sizes="100vw"
-            />
-          </div>
-        </section>
-
         {/* STEPPER PROGRESS HEADER & STEP CONTAINER (Matching User Screenshot 100%) */}
-        <section id="stepper-header" className="max-w-6xl mx-auto px-3 sm:px-6 md:px-8 pt-8 sm:pt-14 pb-4 relative z-20 scroll-mt-20 sm:scroll-mt-24">
-          <div className="bg-white rounded-2xl sm:rounded-3xl border border-stone-200/90 p-4 sm:p-8 md:p-12 shadow-xl">
+        <section id="stepper-header" className="max-w-[1360px] mx-auto px-4 sm:px-8 pt-8 sm:pt-14 pb-4 relative z-20 scroll-mt-20 sm:scroll-mt-24">
+          <div className="bg-[#FAF8F5] py-4 sm:py-6">
             {/* 4-Step Stepper Progress Bar */}
             <div className="relative pt-2 sm:pt-4 mb-5 sm:mb-7 pb-4 sm:pb-6 border-b border-stone-200/80">
               {/* Connecting Horizontal Line centered with step circles */}
@@ -607,9 +521,9 @@ function CustomiseContent() {
                 >
                   <div
                     className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-serif text-xs sm:text-sm font-bold transition-all duration-300 ${currentStep === 1
-                      ? "bg-[#121829] text-white shadow-md scale-110"
+                      ? "bg-[#092B20] text-[#F1DFAE] shadow-sm scale-110"
                       : currentStep > 1
-                        ? "bg-[#1E1E1C] text-white"
+                        ? "bg-[#092B20] text-[#F1DFAE]"
                         : "bg-white text-stone-400 border border-stone-300 group-hover:border-stone-400"
                       }`}
                   >
@@ -630,9 +544,9 @@ function CustomiseContent() {
                 >
                   <div
                     className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-serif text-xs sm:text-sm font-bold transition-all duration-300 ${currentStep === 2
-                      ? "bg-[#121829] text-white shadow-md scale-110"
+                      ? "bg-[#092B20] text-[#F1DFAE] shadow-sm scale-110"
                       : currentStep > 2
-                        ? "bg-[#1E1E1C] text-white"
+                        ? "bg-[#092B20] text-[#F1DFAE]"
                         : "bg-white text-stone-400 border border-stone-300 group-hover:border-stone-400"
                       }`}
                   >
@@ -653,9 +567,9 @@ function CustomiseContent() {
                 >
                   <div
                     className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-serif text-xs sm:text-sm font-bold transition-all duration-300 ${currentStep === 3
-                      ? "bg-[#121829] text-white shadow-md scale-110"
+                      ? "bg-[#092B20] text-[#F1DFAE] shadow-sm scale-110"
                       : currentStep > 3
-                        ? "bg-[#1E1E1C] text-white"
+                        ? "bg-[#092B20] text-[#F1DFAE]"
                         : "bg-white text-stone-400 border border-stone-300 group-hover:border-stone-400"
                       }`}
                   >
@@ -676,7 +590,7 @@ function CustomiseContent() {
                 >
                   <div
                     className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-serif text-xs sm:text-sm font-bold transition-all duration-300 ${currentStep === 4
-                      ? "bg-[#121829] text-white shadow-md scale-110"
+                      ? "bg-[#092B20] text-[#F1DFAE] shadow-sm scale-110"
                       : "bg-white text-stone-400 border border-stone-300 group-hover:border-stone-400"
                       }`}
                   >
@@ -695,83 +609,50 @@ function CustomiseContent() {
             {/* STEP 1: CHOOSE YOUR BOX CONTENT */}
             {currentStep === 1 && (
               <div id="step-1-choose-box" className="space-y-7 animate-in fade-in duration-300 scroll-mt-24">
-                {/* Header Title Matching Screenshot */}
-                <div className="text-center max-w-3xl mx-auto space-y-2 pt-1 sm:pt-2">
-                  <div className="flex items-center justify-center flex-wrap gap-x-4 sm:gap-x-5 gap-y-2">
-                    <AnimatedWords
-                      text="Choose your box"
-                      as="h2"
-                      className="font-serif text-2xl sm:text-3xl md:text-4xl lg:text-5xl text-[#1C1B18] font-medium tracking-tight leading-tight justify-center"
-                    />
-                  </div>
-                  <p className="text-xs sm:text-sm lg:text-base text-stone-600 font-sans font-normal tracking-wide leading-relaxed max-w-xl mx-auto">
-                    Pick the size that fits your gifting moment. Includes: Gift Packaging, Notecard and Hand Wrapping
-                  </p>
+                <div className={boxStyles.intro}>
+                  <h2 className={boxStyles.title}>Choose your empty box</h2>
+                  <p>First, choose the packaging. Add incense and accessories in the next step, then personalise your gift.</p>
                 </div>
 
-                {/* 2-Column Responsive Box Selection Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+                <div className={boxStyles.grid} aria-label="Choose your gift box">
                   {visibleBoxes.map((box) => {
                     const isSelected = selectedBox?.id === box.id;
                     return (
-                      <div
+                      <button
+                        type="button"
                         key={box.id}
                         onClick={() => handleSelectBox(box)}
-                        className={`rounded-2xl p-4 sm:p-5 flex items-center gap-4 cursor-pointer transition-all duration-200 select-none group ${isSelected
-                          ? "border-2 border-[#8C281F] bg-[#FAF5F5]/40 shadow-md scale-[1.01]"
-                          : "border border-stone-200/90 bg-white hover:border-[#8C281F]/60 hover:shadow-xs hover:scale-[1.005]"
-                          }`}
+                        className={boxStyles.card}
+                        aria-pressed={isSelected}
+                        aria-label={`Choose ${box.title}, ${box.capacity} items, ₹${box.price.toLocaleString("en-IN")}`}
                       >
-                        {/* Square Thumbnail Image - Full Fill Without Padding */}
-                        <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-xl overflow-hidden bg-[#f5f3ec] shrink-0 border border-stone-200/80">
+                        <span className={boxStyles.photo}>
                           <Image
                             src={box.image}
                             alt={box.title}
                             fill
                             unoptimized
-                            className="object-cover hover:scale-105 transition-transform duration-300"
+                            sizes="(max-width: 640px) 100vw, (max-width: 1000px) 50vw, 400px"
+                            className={boxStyles.image}
                           />
-                        </div>
-
-                        {/* Box Specifications */}
-                        <div className="min-w-0 flex-1 space-y-1">
-                          <h3 className="font-serif text-base sm:text-lg font-semibold text-[#1C1B18] truncate">
-                            {box.title}
-                          </h3>
-                          <div className="text-xs text-stone-500 space-y-0.5 font-sans">
-                            <p>Size : {box.size}</p>
-                            <p className="font-medium text-stone-700">Capacity: {box.capacity} items</p>
-                          </div>
-                          <div className="font-serif text-base sm:text-lg font-bold text-[#8C281F] pt-1">
-                            ₹{box.price.toLocaleString("en-IN")}
-                          </div>
-                        </div>
-
-                        {/* Radio Selection Indicator */}
-                        <div className="shrink-0">
-                          <div
-                            className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all ${isSelected
-                              ? "border-[#8C281F] bg-[#8C281F] text-white"
-                              : "border-stone-300 bg-white"
-                              }`}
-                          >
-                            {isSelected && <Check className="w-3.5 h-3.5 stroke-[3]" />}
-                          </div>
-                        </div>
-                      </div>
+                          <span className={boxStyles.capacity}>Fits {box.capacity} items</span>
+                        </span>
+                        <span className={boxStyles.info}>
+                          <span className={boxStyles.name}>{box.title}</span>
+                          <span className={boxStyles.size}>{box.size}</span>
+                          <span className={boxStyles.price}>₹{box.price.toLocaleString("en-IN")}</span>
+                        </span>
+                        <span className={boxStyles.choice}>
+                          <span>{isSelected ? "Selected" : "Choose this box"}</span>
+                          <span className={boxStyles.indicator} aria-hidden="true">
+                            {isSelected ? <Check size={13} /> : <Plus size={13} />}
+                          </span>
+                        </span>
+                      </button>
                     );
                   })}
                 </div>
 
-                {/* Load More Boxes Toggle Button */}
-                <div className="text-center pt-2">
-                  <button
-                    onClick={() => setShowAllBoxes(!showAllBoxes)}
-                    className="border border-stone-300 hover:border-stone-400 text-stone-700 bg-white px-6 py-2 rounded-full text-xs font-medium transition-all shadow-2xs hover:shadow-xs cursor-pointer"
-                  >
-                    {showAllBoxes ? "Show fewer boxes" : "Load more boxes"}
-                  </button>
-                </div>
 
                 {/* Dynamically Revealed Summary Card Inside Step 1 (Matching User Screenshot 100%) */}
                 {selectedBox ? (
@@ -818,7 +699,7 @@ function CustomiseContent() {
                         onClick={() => handleStepChange(2)}
                         className="bg-[#121829] hover:bg-[#33312D] text-white px-8 sm:px-10 py-3 rounded-full text-sm font-semibold tracking-wider uppercase transition-all shadow-md hover:shadow-lg cursor-pointer flex items-center gap-2"
                       >
-                        <span>Next</span>
+                        <span>Continue to goodies</span>
                         <ChevronRight className="w-4 h-4 stroke-[2.5]" />
                       </button>
                     </div>
@@ -1538,7 +1419,7 @@ function CustomiseContent() {
 
                         <button
                           onClick={() => setSelectedProductModal(null)}
-                          className="flex-1 py-3 px-4 rounded-full bg-[#1E1E1C] text-white text-xs font-semibold uppercase tracking-wider hover:bg-[#33312D] transition-colors cursor-pointer text-center"
+                          className="flex-1 py-3 px-4 rounded-full bg-[#092B20] text-[#F1DFAE] text-xs font-semibold uppercase tracking-wider hover:bg-[#33312D] transition-colors cursor-pointer text-center"
                         >
                           Done
                         </button>
@@ -1550,6 +1431,51 @@ function CustomiseContent() {
             </div>
           </div>
         </div>
+      )}
+
+      {/* You May Also Like */}
+      {alsoLikeProducts.length > 0 && (
+        <section className="bg-[#FAF8F5] border-t border-stone-200 py-12 sm:py-16 px-4 sm:px-8">
+          <div className="max-w-[1360px] mx-auto">
+            <h2 className="font-serif text-2xl sm:text-3xl font-medium text-[#092B20] text-center mb-8 sm:mb-10">
+              You May Also Like
+            </h2>
+            <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+              {alsoLikeProducts.map((product) => (
+                <ProductCardItem
+                  key={product.id}
+                  product={product}
+                  activeMode="direct"
+                  addedId={alsoLikeAddedId}
+                  onQuickAdd={(p) => {
+                    addToCart({
+                      id: createCartItemId(p.id),
+                      skuId: p.id,
+                      name: p.name,
+                      price: getUnitPrice(p.price, p.id, p.name),
+                      priceDisplay: formatPrice(p.price, p.id, p.name),
+                      image: p.image,
+                      quantity: 1,
+                    });
+                    setAlsoLikeAddedId(p.id);
+                    setTimeout(() => setAlsoLikeAddedId(null), 1400);
+                  }}
+                  onCustomize={(p) => router.push(`/products/${p.id}`)}
+                  badge={getProductBadge(product.id)}
+                  discount={getDiscountPercent(product.price, product.originalPrice)}
+                  cleanTitle={getCleanTitle(product)}
+                  variant="minimal"
+                  theme="light"
+                  containerAspect="aspect-[3/4]"
+                  objectFit="object-cover object-center"
+                  imagePadding="p-0"
+                  imageScale="group-hover:scale-[1.03]"
+                  cardBg="bg-white border border-[#E8E2D6] rounded-2xl shadow-sm hover:shadow-lg"
+                />
+              ))}
+            </div>
+          </div>
+        </section>
       )}
 
       <Footer />

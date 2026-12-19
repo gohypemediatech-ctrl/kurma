@@ -261,17 +261,17 @@ export function ProductCardItem({
       </div>
 
       {/* Minimalist Info Row Directly Beneath Image */}
-      <div className="mt-2.5 flex items-start justify-between gap-2 px-3 py-2.5 rounded-lg bg-[#092B20] text-[#C5A45B]">
+      <div className="mt-0 flex items-start justify-between gap-2 px-3.5 py-3 rounded-b-2xl bg-[#FAF7F2] border border-t-0 border-[#E8E2D6] text-[#1C1B18]">
         <div className="space-y-0.5 min-w-0 flex-1">
-          <h3 className="font-serif text-xs sm:text-[13px] font-medium tracking-tight leading-snug truncate transition-colors text-[#C5A45B] group-hover:text-[#E8D9AE]">
+          <h3 className="font-serif text-xs sm:text-[13px] font-medium tracking-tight leading-snug truncate transition-colors text-[#1C1B18] group-hover:text-[#092B20]">
             {cleanTitle}
           </h3>
           <div className="flex items-center gap-1.5 font-sans">
-            <span className="text-xs sm:text-[12.5px] font-medium text-[#C5A45B]">
+            <span className="text-xs sm:text-[12.5px] font-medium text-[#1C1B18]">
               {formatRegionalPrice(product.price, product.id, product.name)}
             </span>
             {product.originalPrice && product.originalPrice > product.price && (
-              <span className="text-[11px] line-through text-[#C5A45B]/60">
+              <span className="text-[11px] line-through text-stone-400">
                 {formatAmount(getOriginalPrice(product.originalPrice, product.id, product.name) || product.originalPrice)}
               </span>
             )}
@@ -287,7 +287,7 @@ export function ProductCardItem({
             }}
             title={`Quick add ${product.name} to cart`}
             aria-label={`Quick add ${product.name} to cart`}
-            className="p-1.5 sm:p-1 min-w-[28px] min-h-[28px] flex items-center justify-center rounded-md transition-all duration-200 hover:scale-110 active:scale-95 cursor-pointer touch-manipulation text-[#C5A45B] hover:text-[#E8D9AE] hover:bg-[#C5A45B]/15"
+            className="p-1.5 sm:p-1 min-w-[28px] min-h-[28px] flex items-center justify-center rounded-md transition-all duration-200 hover:scale-110 active:scale-95 cursor-pointer touch-manipulation text-[#092B20] hover:text-[#092B20] hover:bg-[#092B20]/10"
           >
             {addedId === product.id ? (
               <Check

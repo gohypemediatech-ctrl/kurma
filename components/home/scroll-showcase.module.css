@@ -20,8 +20,8 @@
 
 /* Image side */
 .imagePanel { position: relative; display: flex; align-items: center; justify-content: center; padding: 0; overflow: hidden; transition: background-color 0.5s ease; }
-.productImageWrapper { position: relative; width: 100%; height: 100%; }
-.productImg { object-fit: cover; }
+.productImageWrapper { position: absolute; inset: 0; width: 100%; height: 100%; }
+.productImg { object-fit: cover; object-position: center; }
 
 /* Details side */
 .detailsPanel { display: flex; flex-direction: column; justify-content: center; padding: 48px clamp(32px, 4vw, 64px); background: #092B20; }

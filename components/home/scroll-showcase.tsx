@@ -83,7 +83,7 @@ export function ScrollShowcase() {
                     fill
                     className={styles.productImg}
                     style={product.id === "fragrance-air" ? { objectPosition: "50% 72%" } : undefined}
-                    sizes="(max-width: 900px) 80vw, 40vw"
+                    sizes="(max-width: 900px) 100vw, (max-width: 1472px) 47vw, 680px"
                   />
                 </div>
               </motion.div>
