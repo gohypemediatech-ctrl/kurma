@@ -75,39 +75,41 @@ export default function AboutPage() {
         {/* ================================================================= */}
         {/* 1. HERO BANNER                                                    */}
         {/* ================================================================= */}
-        <section className="relative w-full min-h-[72vh] sm:min-h-[82vh] flex items-center bg-[#092B20] text-white overflow-hidden">
-          <Image
-            src="/kurma-images/about-hero-banner-v2.jpg"
-            alt="Kurma Luxury Charcoal-Free Incense Collection"
-            fill
-            priority
-            className="object-cover object-center"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#092B20]/90 via-[#092B20]/65 to-transparent" />
+        <section className="bg-[#EFE8DC] pt-3.5 px-[clamp(12px,3.5vw,56px)]">
+          <div className="relative max-w-[1800px] mx-auto h-[clamp(420px,46vw,680px)] overflow-hidden rounded-[clamp(22px,2.5vw,38px)] bg-[#382317]">
+            <Image
+              src="/kurma-images/about-hero-banner-v2.jpg"
+              alt="Kurma Luxury Charcoal-Free Incense Collection"
+              fill
+              priority
+              className="object-cover object-center"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/20 to-transparent pointer-events-none" />
 
-          <div className="relative z-10 w-full max-w-7xl mx-auto px-6 sm:px-10 lg:px-14 py-20">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7 }}
-              className="max-w-xl space-y-4"
-            >
-              <h1 className="text-3xl sm:text-5xl lg:text-[54px] font-normal leading-[1.12] tracking-tight text-white">
-                More Than Fragrance. A Way of Life.
-              </h1>
-              <p className="text-sm sm:text-base text-white/85 leading-relaxed max-w-md pt-1">
-                Kurma is inspired by the timeless wisdom of nature, the balance
-                within the universe, and humanity&apos;s deep connection to the
-                elements.
-              </p>
-            </motion.div>
+            <div className="absolute z-10 bottom-[clamp(34px,4.5vw,72px)] left-[clamp(26px,3.3vw,54px)] max-w-[46%]">
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.7 }}
+                className="space-y-4"
+              >
+                <h1 className="font-serif text-[clamp(28px,3.8vw,48px)] font-normal leading-[1.08] tracking-[-0.025em] text-[#fffaf3] uppercase" style={{ textShadow: '0 2px 18px rgba(0,0,0,.2)' }}>
+                  More Than Fragrance.<br />A Way of Life.
+                </h1>
+                <p className="text-sm sm:text-base text-white/85 leading-relaxed max-w-md">
+                  Kurma is inspired by the timeless wisdom of nature, the balance
+                  within the universe, and humanity&apos;s deep connection to the
+                  elements.
+                </p>
+              </motion.div>
+            </div>
           </div>
         </section>
 
         {/* ================================================================= */}
         {/* 2. CHAPTER 01: THE ESSENCE OF KURMA                               */}
         {/* ================================================================= */}
-        <section className="relative z-10 -mt-6 rounded-t-[28px] bg-[#FDF0E9] text-[#1C1B18] py-16 sm:py-24 px-6 sm:px-10 lg:px-14 overflow-hidden">
+        <section className="relative z-10 bg-[#FDF0E9] text-[#1C1B18] py-16 sm:py-24 px-6 sm:px-10 lg:px-14 overflow-hidden">
           <WavyLines className="text-[#EE6A95] absolute top-10 right-6 sm:right-12" />
 
           <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
