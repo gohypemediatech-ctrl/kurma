@@ -854,49 +854,59 @@ export const PRODUCTS: ProductSKU[] = [
   // 12. Bookmark
   {
     id: "bookmark",
-    name: "Premium Textured Paper Bookmark & Silk Tassel",
+    name: "Kurma Sacred Bookmark",
     subtitle: "Five Essences • Scents Connect Worlds",
     category: "Sacred Accessories",
-    price: 249,
-    originalPrice: 349,
-    image: "/images/product/bookmark-clean.png",
+    price: 299,
+    originalPrice: 399,
+    image: "/products/other-products-white-background/book-mark/dsc09818-P1PClU.webp",
     gallery: [
-      "/images/product/bookmark-clean.png",
-      "/images/product/image6.png",
-      "/images/product/image8.png",
+      "/products/other-products-white-background/book-mark/dsc09818-P1PClU.webp",
+      "/products/other-products-white-background/book-mark/dsc09819-xQtyPQ.webp",
+      "/products/orher-product-creative/book-mark/dsc00078-c8SH-P.webp",
+      "/products/orher-product-creative/book-mark/dsc00087-sI6VtZ.webp",
+      "/products/orher-product-creative/book-mark/dsc00094-dC7Wv3.webp",
     ],
-    badge: "Eco-Textured Paper",
+    badge: "Keepsake",
     description:
-      "Exquisite thick textured kraft paper tag bookmark featuring the embossed Kurma tortoise, sacred elemental iconography (Earth, Water, Fire, Air, Space), mountain foil landscape, and handmade silk tassel.",
+      "Premium textured kraft paper bookmark with embossed Kurma turtle, five element icons, mountain foil design, and handmade emerald silk tassel.",
     details: [
-      "Heavy 450 GSM FSC-certified textured kraft board",
-      "Debossed metallic foil Kurma logo and 5 elements",
-      "Handmade silken cord tassel in forest green",
+      "Heavy 450 GSM textured kraft board",
+      "Embossed Kurma logo and 5 element icons",
+      "Handmade silk tassel in forest green",
       "Dimensions: 16.5cm x 4.5cm",
-      "Water-resistant matte protective seal",
     ],
-    customizationFields: [
-      {
-        id: "tassel_color",
-        label: "Silk Tassel Color",
-        type: "radio",
-        defaultValue: "Forest Emerald",
-        options: [
-          { label: "Forest Emerald Tassel", value: "Forest Emerald" },
-          { label: "Golden Amber Tassel", value: "Golden Amber" },
-          { label: "Temple Ruby Tassel", value: "Temple Ruby" },
-        ],
-      },
-      {
-        id: "reverse_dedication",
-        label: "Reverse Side Dedication / Name",
-        type: "text",
-        placeholder: "e.g. For Ananya • Read & Breathe",
-        description: "Gold metallic stamping on the back (up to 30 characters)",
-        maxLength: 30,
-      },
-    ],
+    customizationFields: [],
   },
+
+  // 13. Kurma Signature Gift Bag
+  {
+    id: "kurma-gift-bag",
+    name: "Kurma Signature Gift Bag",
+    subtitle: "Forest Green Foil-Stamped Carry Bag",
+    category: "Sacred Accessories",
+    price: 150,
+    originalPrice: 199,
+    image: "/products/other-products-white-background/bag/b147f875-8031-4769-8167-a7d869af836e-qUax0o.webp",
+    gallery: [
+      "/products/other-products-white-background/bag/b147f875-8031-4769-8167-a7d869af836e-qUax0o.webp",
+      "/products/other-products-white-background/bag/aa4145be-9dca-48c7-9061-19b158d9f652-YnOwzK.webp",
+      "/products/orher-product-creative/bag/f091199b-7a6a-4267-8811-9c1a06996d04-YpGa0h.webp",
+      "/products/orher-product-creative/bag/9731213c-4d7a-47b8-8497-cc9810f2c863-zNHzzT.webp",
+      "/products/orher-product-creative/bag/6b2b6a1e-af99-43cb-823d-81215cac8e02-NUnU0I.webp",
+    ],
+    badge: "Signature",
+    description:
+      "Elevate your gifting presentation with the Kurma Signature Gift Bag crafted in heavyweight matte forest green cardstock, finished with a metallic gold-foil sacred turtle emblem and braided golden rope handles.",
+    details: [
+      "Heavyweight matte forest green textured board",
+      "Metallic gold-foil stamped Kurma turtle crest",
+      "Reinforced base with braided golden cord handles",
+      "Sized to fit Kurma gift boxes and elemental fragrance sets",
+    ],
+    customizationFields: [],
+  },
+
   // 17. Imperial Wicker & Silk Fragrance Basket
   {
     id: "wicker-silk-incense-basket",

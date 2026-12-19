@@ -22,12 +22,12 @@ export function BrandStory() {
           </h2>
           <div className={styles.copy}>
             <p>
-              Kurma brings the craft of Mysore into the everyday. Inspired by
-              Earth, Water, Fire, Air, and Space, our botanical incense turns
-              a familiar gesture into a moment to pause, breathe, and reconnect.
+              Kurma brings the essence of Mysore into the everyday. Inspired by
+              Earth, Water, Fire, Air, and Space, our precision-crafted botanical
+              incense turns a familiar gesture into a moment to pause, breathe, and reconnect.
             </p>
             <p>
-              From hand-dipped, charcoal-free incense to brass accessories and
+              From machine-crafted, charcoal-free incense to brass accessories and
               thoughtful keepsake boxes, each piece has a place in your ritual.
               A quiet morning, an evening at home, or a gift for someone who matters.
             </p>
