@@ -432,11 +432,7 @@ export function Navbar({ cartCount, onOpenCart }: NavbarProps) {
               aria-label={searchOpen ? "Close search modal" : "Search creations"}
               title="Search (Ctrl+K)"
               data-nav="search"
-              className={`w-10 h-10 sm:w-11 sm:h-11 shrink-0 rounded-full border flex items-center justify-center transition-all cursor-pointer touch-manipulation ${
-                searchOpen
-                  ? "bg-[#092B20] text-[#FAF7F2] border-[#092B20]"
-                  : "bg-transparent text-[#092B20]/60 hover:text-[#092B20] border-transparent"
-              }`}
+              className="cursor-pointer touch-manipulation"
             >
               <Search className="w-4.5 h-4.5 stroke-[1.8] pointer-events-none" />
             </button>
@@ -692,35 +688,39 @@ export function Navbar({ cartCount, onOpenCart }: NavbarProps) {
             <AnimatePresence>
               {searchOpen && (
                 <div
-                  className="fixed inset-0 z-[70] overflow-hidden select-none"
+                  className="fixed inset-0 z-[100] overflow-hidden select-none"
                   role="dialog"
                   aria-modal="true"
                   aria-label="Search Kurma Creations & Collections"
                 >
-                  {/* Backdrop below panel */}
-                  <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.3, ease: "easeOut" }}
-                    className="fixed inset-0 top-16 sm:top-20 bg-stone-950/60 backdrop-blur-xs z-[71]"
+                  {/* Backdrop */}
+                  <div
+                    className="fixed inset-0 bg-stone-900/60 backdrop-blur-xs z-[85] animate-in fade-in duration-300"
                     onClick={handleCloseSearchModal}
                     aria-hidden="true"
                   />
 
-                  {/* Dropdown Panel sliding down smoothly from underneath the navbar */}
-                  <motion.div
-                    initial={{ y: "-100%", opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    exit={{ y: "-100%", opacity: 0 }}
-                    transition={{
-                      duration: 0.38,
-                      ease: [0.22, 1, 0.36, 1],
-                    }}
-                    className="fixed top-16 sm:top-20 inset-x-0 z-[75] bg-[#FAF8F5] border-b border-[#DDD3C2] rounded-b-2xl shadow-2xl flex flex-col max-h-[calc(100dvh-4rem)] sm:max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain text-stone-900"
-                  >
-                    {/* Search Bar Row & Content Container */}
-                    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-6 sm:space-y-7 bg-[#FAF8F5] text-stone-900">
+                  {/* Slide-over Panel */}
+                  <div className="fixed inset-y-0 right-0 flex w-full sm:w-auto max-w-full sm:pl-10 z-[90]">
+                    <div className="w-full sm:w-[420px] max-w-full h-full bg-white shadow-2xl flex flex-col overflow-hidden animate-in slide-in-from-right duration-300">
+                    {/* Header */}
+                    <div className="flex items-center justify-between px-4 sm:px-6 py-4 border-b border-stone-200 bg-[#fbf6ea]/60">
+                      <div className="flex items-center gap-2.5">
+                        <Search className="w-5 h-5 text-[#c0881b]" />
+                        <h2 className="text-base sm:text-lg font-serif font-bold text-stone-900">Search Products</h2>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setSearchOpen(false)}
+                        className="p-2 text-stone-400 hover:text-stone-700 hover:bg-stone-100 rounded-full transition-colors cursor-pointer shrink-0"
+                        aria-label="Close search"
+                      >
+                        <X className="w-5 h-5" />
+                      </button>
+                    </div>
+
+                    {/* Content */}
+                    <div className="flex-1 px-4 sm:px-6 py-5 space-y-6 overflow-y-auto">
                     {/* Search Bar Row (Refined Input with Search Icon + X Close Button beside it) */}
                     <div className="flex items-center gap-3 sm:gap-4 w-full">
                       <form
@@ -758,9 +758,9 @@ export function Navbar({ cartCount, onOpenCart }: NavbarProps) {
 
                     {/* Main Content Area: Collections & Recommended Products when no query */}
                     {!searchQuery.trim() ? (
-                      <div className="grid grid-cols-1 md:grid-cols-12 gap-7 sm:gap-8 lg:gap-12 items-start pt-1">
-                        {/* LEFT COLUMN: Collections List (exact layout from screenshot) */}
-                        <div className="md:col-span-5 lg:col-span-5 space-y-3.5">
+                      <div className="space-y-7">
+                        {/* Collections */}
+                        <div className="space-y-3.5">
                           <div className="flex items-center justify-between pb-1">
                             <h3 className="text-sm sm:text-base font-bold text-stone-900 font-serif tracking-tight">
                               Collections
@@ -797,15 +797,15 @@ export function Navbar({ cartCount, onOpenCart }: NavbarProps) {
                           </div>
                         </div>
 
-                        {/* RIGHT COLUMN: Recommended Products (Filling the empty space on the side) */}
-                        <div className="md:col-span-7 lg:col-span-7 md:border-l md:border-[#DDD3C2]/70 md:pl-7 lg:pl-10 space-y-3.5">
+                        {/* Popular Products */}
+                        <div className="space-y-3.5 border-t border-[#DDD3C2] pt-5">
                           <div className="flex items-center justify-between pb-1">
                             <h3 className="text-sm sm:text-base font-bold text-stone-900 font-serif tracking-tight">
-                              Recommended Products
+                              Popular Products
                             </h3>
                           </div>
 
-                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+                          <div className="grid grid-cols-2 gap-2.5">
                             {recommendedProducts.map((product) => (
                               <div
                                 key={product.id}
@@ -854,7 +854,7 @@ export function Navbar({ cartCount, onOpenCart }: NavbarProps) {
                         </div>
 
                         {searchResults.length > 0 ? (
-                          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                          <div className="grid grid-cols-1 gap-3">
                             {searchResults.map((product) => (
                               <div
                                 key={product.id}
@@ -908,7 +908,8 @@ export function Navbar({ cartCount, onOpenCart }: NavbarProps) {
                       </div>
                     )}
                   </div>
-                </motion.div>
+                  </div>
+                  </div>
               </div>
             )}
           </AnimatePresence>,

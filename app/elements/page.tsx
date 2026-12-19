@@ -106,15 +106,6 @@ const BOX_OPTIONS: BoxOption[] = [
     image: "/products/other-products-white-background/case/dsc09736-dsEBnZ.webp",
     description: "Premium green leather case with gold-embossed Kurma turtle emblem and brass clasp.",
   },
-  {
-    id: "kurma-gift-bag",
-    title: "Kurma Gift Bag",
-    size: "30 x 20 x 10 cm",
-    capacity: 5,
-    price: 150,
-    image: "/products/other-products-white-background/bag/aa4145be-9dca-48c7-9061-19b158d9f652-YnOwzK.webp",
-    description: "Premium green paper gift bag with gold Kurma turtle emblem and rope handles.",
-  },
 ];
 
 const GOODIES_OPTIONS: GoodyOption[] = [
@@ -183,14 +174,6 @@ const GOODIES_OPTIONS: GoodyOption[] = [
     description: "Premium textured paper bookmark with silk tassel.",
   },
   {
-    id: "kurma-gift-bag",
-    name: "Kurma Gift Bag",
-    category: "Accessories",
-    price: 150,
-    image: "/products/other-products-white-background/bag/aa4145be-9dca-48c7-9061-19b158d9f652-YnOwzK.webp",
-    description: "Premium green paper gift bag with gold Kurma turtle emblem and rope handles.",
-  },
-  {
     id: "kurma-leather-case",
     name: "Kurma Leather Case",
     category: "Accessories",
@@ -234,7 +217,7 @@ function CustomiseContent() {
   const [boxes, setBoxes] = useState<BoxOption[]>(BOX_OPTIONS);
   const dynamicGoodies = useMemo<GoodyOption[]>(() => {
     const fromStore: GoodyOption[] = allProducts
-      .filter((p) => p.category !== "Gift Boxes")
+      .filter((p) => p.category !== "Gift Boxes" && p.id !== "gift-bag")
       .map((p) => ({
         id: p.id,
         name: p.name,

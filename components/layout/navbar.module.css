@@ -17,7 +17,8 @@
 .cartIcon { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; background: transparent; }
 .cartLabel { font-size: 12px; font-weight: 500; padding-right: 5px; white-space: nowrap; color: #E8D9AE; }
 .mobileCount { display: none; }
-.actions > [data-nav="menu"], .actions > [data-nav="search"] { display: none; }
+.actions > [data-nav="menu"] { display: none; }
+.actions > [data-nav="search"] { order: 0; }
 .header a:focus-visible, .header button:focus-visible { outline: 2px solid #c5a45b; outline-offset: 4px; }
 @media (max-width: 1023px) {
   .spacer { height: 80px; }
