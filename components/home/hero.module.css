@@ -126,77 +126,8 @@
   }
 }
 
-.smokeLayer {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-.smoke {
-  position: absolute;
-  bottom: 30%;
-  width: 60px;
-  height: 200px;
-  border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(220,215,205,0.35) 0%, rgba(220,215,205,0.15) 35%, transparent 70%);
-  filter: blur(12px);
-  opacity: 0;
-  will-change: transform, opacity;
-  mix-blend-mode: screen;
-}
-
-.smoke1 {
-  left: 55%;
-  animation: smokeRise1 5s ease-out infinite;
-}
-
-.smoke2 {
-  left: 56%;
-  width: 40px;
-  height: 160px;
-  animation: smokeRise2 6s ease-out infinite;
-  animation-delay: 1.8s;
-}
-
-.smoke3 {
-  left: 54%;
-  width: 50px;
-  height: 180px;
-  animation: smokeRise3 7s ease-out infinite;
-  animation-delay: 3s;
-}
-
-@keyframes smokeRise1 {
-  0% { opacity: 0; transform: translateY(0) scaleX(0.8) rotate(0deg); }
-  10% { opacity: 0.8; }
-  40% { opacity: 0.5; transform: translateY(-120px) scaleX(1.5) rotate(-6deg); }
-  70% { opacity: 0.2; transform: translateY(-250px) scaleX(2.2) rotate(-12deg); }
-  100% { opacity: 0; transform: translateY(-380px) scaleX(3) rotate(-18deg); }
-}
-
-@keyframes smokeRise2 {
-  0% { opacity: 0; transform: translateY(0) scaleX(0.7) rotate(0deg); }
-  10% { opacity: 0.7; }
-  40% { opacity: 0.4; transform: translateY(-100px) scaleX(1.8) rotate(8deg); }
-  70% { opacity: 0.15; transform: translateY(-220px) scaleX(2.5) rotate(14deg); }
-  100% { opacity: 0; transform: translateY(-350px) scaleX(3.2) rotate(20deg); }
-}
-
-@keyframes smokeRise3 {
-  0% { opacity: 0; transform: translateY(0) scaleX(0.9) rotate(0deg); }
-  8% { opacity: 0.65; }
-  35% { opacity: 0.35; transform: translateY(-130px) scaleX(1.4) rotate(-4deg); }
-  65% { opacity: 0.1; transform: translateY(-260px) scaleX(2) rotate(-10deg); }
-  100% { opacity: 0; transform: translateY(-400px) scaleX(2.8) rotate(-16deg); }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .primary {
     transition: none;
-  }
-  .smoke {
-    display: none;
   }
 }

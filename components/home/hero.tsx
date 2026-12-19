@@ -6,6 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Barlow_Condensed } from "next/font/google";
 import styles from "./hero.module.css";
+import { RealisticSmoke } from "./realistic-smoke";
 
 const displayFont = Barlow_Condensed({
   subsets: ["latin"],
@@ -56,15 +57,10 @@ export const Hero: FC<HeroProps> = () => {
       <div className={styles.composition}>
         <div ref={frameRef} className={styles.frame}>
           <div ref={imgRef} className={styles.bgWrap}>
-          <Image src="/images/banner/hero-banner.png"
+          <Image src="/images/banner/hero-banner-clean.jpg"
             alt="Kurma five elements luxury incense collection with singing bowl and sacred accessories"
             fill priority sizes="(max-width: 1800px) 100vw, 1800px" className={styles.background} />
-          </div>
-          {/* Animated smoke wisps */}
-          <div className={styles.smokeLayer} aria-hidden="true">
-            <div className={`${styles.smoke} ${styles.smoke1}`} />
-            <div className={`${styles.smoke} ${styles.smoke2}`} />
-            <div className={`${styles.smoke} ${styles.smoke3}`} />
+            <RealisticSmoke preset="hero" />
           </div>
           <div className={styles.shade} />
           <div className={styles.content}>

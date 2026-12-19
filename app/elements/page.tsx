@@ -106,6 +106,15 @@ const BOX_OPTIONS: BoxOption[] = [
     image: "/products/other-products-white-background/case/dsc09736-dsEBnZ.webp",
     description: "Premium green leather case with gold-embossed Kurma turtle emblem and brass clasp.",
   },
+  {
+    id: "kurma-gift-bag",
+    title: "Kurma Gift Bag",
+    size: "30 x 20 x 10 cm",
+    capacity: 5,
+    price: 150,
+    image: "/products/other-products-white-background/bag/aa4145be-9dca-48c7-9061-19b158d9f652-YnOwzK.webp",
+    description: "Premium green paper gift bag with gold Kurma turtle emblem and braided rope handles.",
+  },
 ];
 
 const GOODIES_OPTIONS: GoodyOption[] = [
@@ -256,7 +265,9 @@ function CustomiseContent() {
                 return updated && isOldImage ? { ...b, image: updated.image } : b;
               });
             if (activeOnly.length > 0) {
-              setBoxes(activeOnly);
+              const hasBag = parsed.some((b: BoxOption) => b.id === "kurma-gift-bag");
+              const bagOption = BOX_OPTIONS.find((option) => option.id === "kurma-gift-bag");
+              setBoxes(!hasBag && bagOption ? [...activeOnly, bagOption] : activeOnly);
             }
           }
         }

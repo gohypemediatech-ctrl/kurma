@@ -4,6 +4,7 @@ import Image from "next/image";
 import { motion } from "motion/react";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
+import { RealisticSmoke } from "@/components/home/realistic-smoke";
 import { useCart } from "@/lib/cart-context";
 import TimelineBlock01 from "@/components/ui/timeline-01";
 
@@ -78,12 +79,13 @@ export default function AboutPage() {
         <section className="bg-[#EFE8DC] pt-3.5 px-[clamp(12px,3.5vw,56px)]">
           <div className="relative max-w-[1800px] mx-auto h-[clamp(420px,46vw,680px)] overflow-hidden rounded-[clamp(22px,2.5vw,38px)] bg-[#382317]">
             <Image
-              src="/kurma-images/about-hero-banner-v2.jpg"
+              src="/kurma-images/about-hero-banner-v2-clean.jpg"
               alt="Kurma Luxury Charcoal-Free Incense Collection"
               fill
               priority
               className="object-cover object-center"
             />
+            <RealisticSmoke preset="about" />
             <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/20 to-transparent pointer-events-none" />
 
             <div className="absolute z-10 bottom-[clamp(34px,4.5vw,72px)] left-[clamp(26px,3.3vw,54px)] max-w-[46%]">

@@ -14,13 +14,14 @@ interface PresetConfig {
   naturalW: number;
   naturalH: number;
   objectPosition?: "center" | "right";
+  objectPositionY?: number;
 }
 
 const PRESET_CONFIG: Record<SmokePreset, PresetConfig> = {
-  hero: { x: 832.5, y: 178.0, naturalW: 1376, naturalH: 768, objectPosition: "center" },
+  hero: { x: 831.0, y: 375.0, naturalW: 1344, naturalH: 756, objectPosition: "center" },
   "hero-mobile": { x: 415, y: 398, naturalW: 768, naturalH: 1376, objectPosition: "center" },
-  shop: { x: 738.5, y: 320.5, naturalW: 1376, naturalH: 768, objectPosition: "center" },
-  about: { x: 867.0, y: 295.5, naturalW: 1376, naturalH: 768, objectPosition: "center" },
+  shop: { x: 352.5, y: 395.0, naturalW: 1344, naturalH: 756, objectPosition: "center", objectPositionY: 0.72 },
+  about: { x: 604.0, y: 272.0, naturalW: 1024, naturalH: 576, objectPosition: "center" },
   contact: { x: 894.5, y: 354.5, naturalW: 1376, naturalH: 768, objectPosition: "center" },
 };
 
@@ -113,11 +114,13 @@ export function RealisticSmoke({
         renderedW = W;
         renderedH = W / imageAspect;
         renderedLeft = 0;
-        renderedTop = (H - renderedH) * (preset === "hero" && window.innerWidth >= 768 ? 0.35 : 0.5);
+        renderedTop = (H - renderedH) * (config.objectPositionY ?? 0.5);
       } else {
         renderedH = H;
         renderedW = H * imageAspect;
-        if (preset === "hero-mobile" || config.objectPosition === "center") {
+        if (preset === "hero" && window.innerWidth <= 760) {
+          renderedLeft = (W - renderedW) * 0.65;
+        } else if (preset === "hero-mobile" || config.objectPosition === "center") {
           renderedLeft = (W - renderedW) / 2;
         } else if (window.innerWidth >= 768) {
           renderedLeft = (W - renderedW) / 2;

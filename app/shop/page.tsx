@@ -11,6 +11,7 @@ import { useProducts } from "@/lib/products-context";
 const productCutouts: Record<string, string> = cutoutImages;
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
+import { RealisticSmoke } from "@/components/home/realistic-smoke";
 import { useCart } from "@/lib/cart-context";
 import { createCartItemId } from "@/lib/products";
 import { ShoppingCart, Heart, ChevronDown } from "lucide-react";
@@ -86,13 +87,14 @@ export default function ShopPage() {
         <div className="relative max-w-[1800px] mx-auto">
           <div className="relative w-full aspect-[16/9] max-h-[680px] overflow-hidden rounded-[clamp(22px,2.5vw,38px)] bg-[#382317]">
             <Image
-              src="/images/shop/shop-hero-banner-v2.jpg"
+              src="/images/shop/shop-hero-banner-v2-clean.jpg"
               alt="Kurma Sacred Collection"
               fill
               priority
               className="object-cover object-[center_72%]"
               sizes="(max-width: 1800px) 100vw, 1800px"
             />
+            <RealisticSmoke preset="shop" />
           </div>
         </div>
       </section>
