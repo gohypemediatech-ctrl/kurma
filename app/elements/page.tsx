@@ -1,5 +1,7 @@
 "use client";
 
+import { FeaturedProductCard } from "@/components/home/featured-product-card";
+
 import { useState, useMemo, useEffect, useRef, Suspense } from "react";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -633,7 +635,6 @@ function CustomiseContent() {
                             sizes="(max-width: 640px) 100vw, (max-width: 1000px) 50vw, 420px"
                             className={boxStyles.image}
                           />
-                          <span className={boxStyles.capacity}>Build your own hamper</span>
                         </span>
                         <span className={boxStyles.info}>
                           <span className={boxStyles.name}>{box.title}</span>
@@ -1407,12 +1408,11 @@ function CustomiseContent() {
             </h2>
             <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
               {alsoLikeProducts.map((product) => (
-                <ProductCardItem
+                <FeaturedProductCard
                   key={product.id}
                   product={product}
-                  activeMode="direct"
                   addedId={alsoLikeAddedId}
-                  onQuickAdd={(p) => {
+                  onAdd={(p) => {
                     addToCart({
                       id: createCartItemId(p.id),
                       skuId: p.id,
@@ -1425,18 +1425,6 @@ function CustomiseContent() {
                     setAlsoLikeAddedId(p.id);
                     setTimeout(() => setAlsoLikeAddedId(null), 1400);
                   }}
-                  onCustomize={(p) => router.push(`/products/${p.id}`)}
-                  badge={getProductBadge(product.id)}
-                  discount={getDiscountPercent(product.price, product.originalPrice)}
-                  cleanTitle={getCleanTitle(product)}
-                  variant="minimal"
-                  theme="light"
-                  containerAspect="aspect-[3/4]"
-                  objectFit="object-cover object-center"
-                  imagePadding="p-0"
-                  imageScale="group-hover:scale-[1.03]"
-                  unifiedCard
-                  cardBg="bg-kurma-cream"
                 />
               ))}
             </div>

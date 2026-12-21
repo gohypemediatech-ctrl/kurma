@@ -3,7 +3,7 @@
 import { useState, useMemo, useRef, useEffect } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { ShoppingCart, Plus, Check, ChevronLeft, ChevronRight, Play, Pause, Volume2, VolumeX, Flame, RotateCcw, Sun, CheckCircle2, Heart } from "lucide-react";
+import { ShoppingCart, Plus, Check, Play, Pause, Volume2, VolumeX, Flame, RotateCcw, Sun, CheckCircle2, Heart } from "lucide-react";
 import { PRODUCTS, ProductSKU, createCartItemId } from "@/lib/products";
 import { useCurrency } from "@/lib/currency";
 import { useProducts } from "@/lib/products-context";
@@ -137,7 +137,6 @@ export function ProductCardItem({
   const isWishlisted = isInWishlist(product.id);
   const isDark = theme ? theme === "dark" : variant === "dark";
   const primarySrc = product.image ? `${product.image}?v=4` : "/images/product/image9.png";
-  const [activeImgIdx, setActiveImgIdx] = useState(0);
   const [isSaved, setIsSaved] = useState(false);
 
   const images = useMemo(() => {
@@ -171,20 +170,16 @@ export function ProductCardItem({
   }, []);
 
   const hoverImg = images.length > 1 ? images[1] : null;
-  const currentDisplayImg = images[activeImgIdx] || primarySrc;
-  const isLightCard =
-    Boolean(cardBg?.includes("bg-white")) ||
-    (!cardBg && !isDark) ||
-    product.id === "fragrance-air" ||
-    product.id === "fragrance-temple-flora";
+  const currentDisplayImg = images[0] || primarySrc;
+
 
   return (
     <div
       ref={cardRef}
       onClick={handleCardClick}
       onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => { setIsHovered(false); setActiveImgIdx(0); }}
-      className={`group relative flex flex-col cursor-pointer select-none ${unifiedCard ? "overflow-hidden rounded-2xl border border-[#092B20]/25 bg-kurma-cream shadow-sm" : ""}`}
+      onMouseLeave={() => setIsHovered(false)}
+      className={`group relative flex flex-col cursor-pointer select-none ${unifiedCard ? "overflow-hidden rounded-2xl border border-[#092B20]/15 bg-kurma-cream shadow-[0_4px_16px_rgba(9,43,32,0.06)]" : ""}`}
       style={{
         opacity: isVisible ? 1 : 0,
         transform: isVisible ? "translateY(0)" : "translateY(40px)",
@@ -247,76 +242,31 @@ export function ProductCardItem({
           }}
           title={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
           aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
-          className="group/btn absolute top-2.5 right-2.5 z-20 p-1 sm:p-1.5 flex items-center justify-center transition-all duration-300 active:scale-90 cursor-pointer bg-transparent border-none text-white hover:scale-110"
+          className={`group/btn absolute top-3 right-3 z-20 flex items-center justify-center transition-colors active:scale-95 cursor-pointer ${unifiedCard ? "w-10 h-10 rounded-full bg-kurma-cream/95 border border-[#092B20]/10 text-kurma-green hover:bg-white shadow-sm" : "p-1 sm:p-1.5 bg-transparent border-none text-white"}`}
         >
           <Heart
-            className={`w-4.5 h-4.5 sm:w-5 sm:h-5 transition-all duration-300 stroke-white stroke-[2.2] drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)] ${isWishlisted
-              ? "fill-white text-white scale-110 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]"
-              : "fill-transparent text-white group-hover/btn:scale-110"
-              }`}
+            className={`w-5 h-5 stroke-[1.8] ${unifiedCard
+              ? `stroke-current ${isWishlisted ? "fill-current" : "fill-none"}`
+              : `stroke-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)] ${isWishlisted ? "fill-white" : "fill-none"}`
+            }`}
           />
         </button>
 
-        {/* Previous & Next Carousel Navigation Arrows (visible on hover) */}
-        {images.length > 1 && (
-          <>
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                setActiveImgIdx((prev) => (prev - 1 + images.length) % images.length);
-              }}
-              title="Previous image"
-              aria-label="Previous image"
-              className="absolute left-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-black/40 hover:bg-black/70 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 backdrop-blur-xs z-10 cursor-pointer"
-            >
-              <ChevronLeft className="w-4 h-4 stroke-[2.2]" />
-            </button>
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                setActiveImgIdx((prev) => (prev + 1) % images.length);
-              }}
-              title="Next image"
-              aria-label="Next image"
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-black/40 hover:bg-black/70 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 backdrop-blur-xs z-10 cursor-pointer"
-            >
-              <ChevronRight className="w-4 h-4 stroke-[2.2]" />
-            </button>
-          </>
-        )}
 
-        {/* Slide Indicator Dots at Bottom Center */}
-        {images.length > 1 && (
-          <div className="absolute bottom-3 inset-x-0 flex items-center justify-center gap-1.5 z-10 pointer-events-none">
-            {images.map((_, idx) => (
-              <span
-                key={idx}
-                className={`w-1.5 h-1.5 rounded-full transition-all duration-300 ${idx === activeImgIdx
-                  ? isLightCard
-                    ? "bg-stone-800 scale-125 shadow-xs"
-                    : "bg-[#C5A45B] scale-125 shadow-xs"
-                  : isLightCard
-                    ? "bg-stone-400/50"
-                    : "bg-[#28513B]"
-                  }`}
-              />
-            ))}
-          </div>
-        )}
       </div>
 
       {/* Minimalist Info Row Directly Beneath Image */}
-      <div className={`mt-0 flex flex-1 items-start justify-between gap-2 bg-[#FAF7F2] text-[#1C1B18] ${unifiedCard ? "px-4 py-4 border-t border-[#092B20]/10" : "px-3.5 py-3 rounded-b-2xl border border-t-0 border-[#E8E2D6]"}`}>
+      <div className={`mt-0 flex flex-1 items-start justify-between gap-2 bg-[#FAF7F2] text-[#1C1B18] ${unifiedCard ? "px-4 py-3.5 border-t border-[#092B20]/10" : "px-3.5 py-3 rounded-b-2xl border border-t-0 border-[#E8E2D6]"}`}>
         <div className="space-y-0.5 min-w-0 flex-1">
-          <h3 className={`font-serif text-xs sm:text-[13px] font-medium tracking-tight leading-snug ${unifiedCard ? "line-clamp-2 min-h-[2.75em]" : "truncate"} transition-colors text-[#1C1B18] group-hover:text-[#092B20]`}>
+          <h3 className={`font-serif font-medium tracking-tight leading-snug ${unifiedCard ? "text-sm sm:text-base line-clamp-2" : "text-xs sm:text-[13px] truncate"} transition-colors text-[#1C1B18] group-hover:text-[#092B20]`}>
             {cleanTitle}
           </h3>
-          <div className="flex items-center gap-1.5 font-sans">
-            <span className="text-xs sm:text-[12.5px] font-medium text-[#1C1B18]">
+          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 font-sans">
+            <span className="text-lg sm:text-xl font-semibold text-[#092B20]">
               {formatRegionalPrice(product.price, product.id, product.name)}
             </span>
             {product.originalPrice && product.originalPrice > product.price && (
-              <span className="text-[11px] line-through text-stone-400">
+              <span className="text-xs sm:text-sm line-through text-stone-500">
                 {formatAmount(getOriginalPrice(product.originalPrice, product.id, product.name) || product.originalPrice)}
               </span>
             )}
@@ -324,7 +274,7 @@ export function ProductCardItem({
         </div>
 
         {/* Action Buttons on Far Right */}
-        <div className="flex items-center gap-1 shrink-0">
+        <div className={`flex items-center gap-1 shrink-0 ${unifiedCard ? "self-end" : ""}`}>
           <button
             onClick={(e) => {
               e.stopPropagation();
@@ -332,11 +282,11 @@ export function ProductCardItem({
             }}
             title={`Quick add ${product.name} to cart`}
             aria-label={`Quick add ${product.name} to cart`}
-            className="p-1.5 sm:p-1 min-w-[28px] min-h-[28px] flex items-center justify-center rounded-md transition-all duration-200 hover:scale-110 active:scale-95 cursor-pointer touch-manipulation text-[#092B20] hover:text-[#092B20] hover:bg-[#092B20]/10"
+            className={`flex items-center justify-center transition-colors active:scale-95 cursor-pointer touch-manipulation ${unifiedCard ? "w-10 h-10 rounded-full bg-kurma-green text-kurma-cream hover:bg-[#164632]" : "p-1.5 sm:p-1 min-w-[28px] min-h-[28px] rounded-md text-[#092B20] hover:bg-[#092B20]/10"}`}
           >
             {addedId === product.id ? (
               <Check
-                className={`w-3.5 h-3.5 stroke-[2.5] ${isDark ? "text-[#C5A45B]" : "text-[#7A5A28]"
+                className={`w-3.5 h-3.5 stroke-[2.5] ${unifiedCard ? "text-kurma-cream" : isDark ? "text-[#C5A45B]" : "text-[#7A5A28]"
                   }`}
               />
             ) : (

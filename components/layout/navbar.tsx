@@ -182,8 +182,11 @@ export function Navbar({ cartCount, onOpenCart }: NavbarProps) {
     if (!mobileMenuOpen && !searchOpen) return;
     const originalOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    const lenis = (window as unknown as { lenis?: { stop?: () => void; start?: () => void } }).lenis;
+    lenis?.stop?.();
     return () => {
       document.body.style.overflow = originalOverflow;
+      lenis?.start?.();
     };
   }, [mobileMenuOpen, searchOpen]);
 
@@ -644,6 +647,7 @@ export function Navbar({ cartCount, onOpenCart }: NavbarProps) {
                 {/* Slide-Down Drawer Container */}
                 <div
                   id="mobile-navigation"
+                  data-lenis-prevent
                   className="relative z-10 w-full bg-[#FAF7F2] border-b border-[#092B20]/8 shadow-2xl flex flex-col max-h-[calc(100dvh-4rem)] sm:max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain text-[#092B20] transition-all duration-200 p-4 sm:p-5"
                 >
                   {/* Navigation Link Cards */}
@@ -702,7 +706,7 @@ export function Navbar({ cartCount, onOpenCart }: NavbarProps) {
 
                   {/* Slide-over Panel */}
                   <div className="fixed inset-y-0 right-0 flex w-full sm:w-auto max-w-full sm:pl-10 z-[90]">
-                    <div className="w-full sm:w-[420px] max-w-full h-full bg-white shadow-2xl flex flex-col overflow-hidden animate-in slide-in-from-right duration-300">
+                    <div className="w-full sm:w-[460px] lg:w-[500px] max-w-full h-full bg-white shadow-2xl flex flex-col overflow-hidden animate-in slide-in-from-right duration-300">
                     {/* Header */}
                     <div className="flex items-center justify-between px-4 sm:px-6 py-4 border-b border-stone-200 bg-[#fbf6ea]/60">
                       <div className="flex items-center gap-2.5">
@@ -720,7 +724,10 @@ export function Navbar({ cartCount, onOpenCart }: NavbarProps) {
                     </div>
 
                     {/* Content */}
-                    <div className="flex-1 px-4 sm:px-6 py-5 space-y-6 overflow-y-auto">
+                    <div
+                      className="flex-1 min-h-0 px-4 sm:px-6 py-5 space-y-6 overflow-y-auto overscroll-contain"
+                      data-lenis-prevent
+                    >
                     {/* Search Bar Row (Refined Input with Search Icon + X Close Button beside it) */}
                     <div className="flex items-center gap-3 sm:gap-4 w-full">
                       <form
@@ -805,26 +812,26 @@ export function Navbar({ cartCount, onOpenCart }: NavbarProps) {
                             </h3>
                           </div>
 
-                          <div className="grid grid-cols-2 gap-2.5">
+                          <div className="grid grid-cols-2 gap-3 sm:gap-3.5">
                             {recommendedProducts.map((product) => (
                               <div
                                 key={product.id}
                                 onClick={() => handleSelectProduct(product.id)}
                                 title={product.name}
-                                className="group/item bg-white hover:bg-[#FAF8F5] rounded-lg border border-[#DDD3C2] hover:border-[#8b5f10] p-2 sm:p-2.5 flex flex-col justify-between transition-all shadow-2xs hover:shadow-md cursor-pointer select-none"
+                                className="group/item bg-white hover:bg-[#FAF8F5] rounded-xl border border-[#DDD3C2] hover:border-[#8b5f10] overflow-hidden flex flex-col justify-between transition-all shadow-2xs hover:shadow-md cursor-pointer select-none"
                               >
-                                <div className="relative w-full aspect-[3/4] rounded-md overflow-hidden bg-[#FAF8F5] flex items-center justify-center">
+                                <div className="relative w-full aspect-[2/3] overflow-hidden bg-white">
                                   <Image
                                     src={product.displayImage || product.image}
                                     alt={product.name}
                                     fill
-                                    className="object-contain object-center group-hover/item:scale-105 transition-transform duration-500"
-                                    sizes="(max-width: 640px) 45vw, 15vw"
+                                    className="object-cover object-center group-hover/item:scale-105 transition-transform duration-500"
+                                    sizes="(max-width: 640px) 48vw, 240px"
                                   />
                                 </div>
 
-                                <div className="mt-2 pt-1.5 border-t border-stone-100 flex items-center justify-center">
-                                  <span className="text-xs font-bold text-stone-900 group-hover/item:text-[#8b5f10] font-sans tracking-tight transition-colors">
+                                <div className="py-2.5 px-2 border-t border-stone-100 flex items-center justify-center">
+                                  <span className="text-sm font-bold text-stone-900 group-hover/item:text-[#8b5f10] font-sans tracking-tight transition-colors">
                                     Rs. {product.price.toLocaleString("en-IN")}
                                   </span>
                                 </div>
