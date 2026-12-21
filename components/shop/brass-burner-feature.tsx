@@ -92,7 +92,7 @@ export function BrassBurnerFeature() {
             className="pt-2 sm:pt-3 flex items-center gap-4"
           >
             <button
-              onClick={() => router.push("/products/turtle-incense-holder")}
+              onClick={() => router.push("/shop")}
               className="w-full sm:w-auto text-center px-6 sm:px-8 py-3.5 sm:py-4 bg-[#eed08e] hover:bg-[#f7e8c4] text-[#1C1B18] text-xs font-bold tracking-widest uppercase rounded-xl transition-all shadow-md hover:shadow-lg border border-[#d6ba75] cursor-pointer active:scale-98"
             >
               Customise &amp; Order Burner

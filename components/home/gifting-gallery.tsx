@@ -42,7 +42,7 @@ export const HAMPER_ITEMS: HamperItem[] = [
     rating: 5.0,
     reviewsCount: 48,
     image: "/uploads/product-1796624817091-hufpa6m.jpg",
-    description: "An elegant gift presentation featuring a handwoven wicker basket lined with dark emerald raw silk, emerald silk gift pouch with gold tie, handcrafted Ganesha medallion, and 3 luxury agarbatti stick boxes.",
+    description: "An elegant gift presentation featuring a handwoven wicker basket lined with dark emerald raw silk, emerald silk gift pouch with gold tie, handcrafted Ganesha medallion, and 3 agarbatti stick boxes.",
     inclusions: ["3 Packs Artisanal Agarbatti Sticks", "Handcrafted Silk Gift Pouch", "Brass-plated Ganesha Keepsake", "Handwoven Wicker Basket"]
   },
   {
@@ -54,7 +54,7 @@ export const HAMPER_ITEMS: HamperItem[] = [
     priceDisplay: "₹4,299",
     originalPrice: "₹4,999",
     category: "crates",
-    tag: "Spiritual Luxury",
+    tag: "Sacred Rituals",
     rating: 4.9,
     reviewsCount: 62,
     image: "/uploads/product-1796625694607-wdq11t0.jpg",
@@ -74,8 +74,8 @@ export const HAMPER_ITEMS: HamperItem[] = [
     rating: 5.0,
     reviewsCount: 39,
     image: "/uploads/product-1796626526892-93fe7oc.jpg",
-    description: "A thoughtful gift tray for tea lovers and mindfulness seekers, combining a premium artisan ceramic cup, embossed brass canister of Organic Tea, and 3 luxury agarbatti stick boxes.",
-    inclusions: ["Handcrafted Leatherette Tray", "Artisan Ceramic Cup", "Embossed Brass Canister of Organic Tea", "3 Luxury Agarbatti Suites", "Brass Diya Holder"]
+    description: "A thoughtful gift tray for tea lovers and mindfulness seekers, combining a premium artisan ceramic cup, embossed brass canister of Organic Tea, and 3 agarbatti stick boxes.",
+    inclusions: ["Handcrafted Leatherette Tray", "Artisan Ceramic Cup", "Embossed Brass Canister of Organic Tea", "3 Agarbatti Suites", "Brass Diya Holder"]
   },
   {
     id: "hamper-4",
@@ -176,7 +176,7 @@ export const HAMPER_ITEMS: HamperItem[] = [
   {
     id: "hamper-10",
     skuId: "fragrance-water",
-    name: "Water (Jal) Luxury Incense",
+    name: "Water (Jal) Incense",
     subtitle: "100% charcoal-free aquatic botanicals & white floral essence",
     price: 399,
     priceDisplay: "₹399",
@@ -187,12 +187,12 @@ export const HAMPER_ITEMS: HamperItem[] = [
     reviewsCount: 53,
     image: "/kurma-images/hampers/hamper-4.jpg",
     description: "A refreshing and tranquil blend inspired by sacred flowing waters. Cleanses the mind and uplifts the spirit.",
-    inclusions: ["Luxury Gold-Foiled Box", "Hand-Rolled Incense Sticks", "Pure Essential Oils"]
+    inclusions: ["Gold-Foiled Box", "Hand-Rolled Incense Sticks", "Pure Essential Oils"]
   },
   {
     id: "hamper-11",
     skuId: "fragrance-air",
-    name: "Air (Vayu) Luxury Incense & Brass Burner",
+    name: "Air (Vayu) Incense & Brass Burner",
     subtitle: "Desi gulab petals, camphor & morning dew with solid brass turtle",
     price: 399,
     priceDisplay: "₹399",
@@ -203,7 +203,7 @@ export const HAMPER_ITEMS: HamperItem[] = [
     reviewsCount: 47,
     image: "/kurma-images/hampers/hamper-5.jpg",
     description: "A light, crisp, and airy blend that brings freshness and freedom, paired with our Moradabad solid brass turtle burner.",
-    inclusions: ["Air Luxury Incense Box", "Pure Solid Brass Craft", "Hand-Rolled Incense Sticks"]
+    inclusions: ["Air Incense Box", "Pure Solid Brass Craft", "Hand-Rolled Incense Sticks"]
   }
 ];
 

@@ -224,7 +224,7 @@ function TrackOrderContent() {
       : [
           {
             sku: "5-elements-suite",
-            name: order?.boxTitle || "5 Elements Luxury Incense Suite & Brass Turtle Burner",
+            name: order?.boxTitle || "5 Elements Incense Suite & Brass Turtle Burner",
             price: order?.totalAmount || 4999,
             quantity: 1,
             image: order?.boxImage || "/uploads/product-1796625801794-x573mb8.png",

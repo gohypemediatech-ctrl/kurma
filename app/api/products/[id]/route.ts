@@ -1,6 +1,8 @@
+import { cleanProductCopy } from "@/lib/product-copy";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { PRODUCTS, ProductSKU } from "@/lib/products";
+import { isRetiredProduct } from "@/lib/retired-products";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -11,6 +13,9 @@ export async function GET(
 ) {
   try {
     const { id } = await params;
+    if (isRetiredProduct(id)) {
+      return NextResponse.json({ error: "This product is no longer available" }, { status: 410 });
+    }
     const normalizedId = id.replace(/^fragance-/, "fragrance-");
 
     const p = await prisma.product.findFirst({
@@ -26,16 +31,16 @@ export async function GET(
     if (p) {
       const product: ProductSKU = {
         id: p.id,
-        name: p.name,
-        subtitle: p.subtitle,
+        name: cleanProductCopy(p.name),
+        subtitle: cleanProductCopy(p.subtitle),
         category: p.category as any,
         price: p.price,
         originalPrice: p.originalPrice ?? undefined,
         image: p.image,
         gallery: p.gallery && p.gallery.length > 0 ? p.gallery : staticItem?.gallery,
-        badge: p.badge ?? undefined,
-        description: p.description,
-        details: p.details && p.details.length > 0 ? p.details : (staticItem?.details ?? []),
+        badge: p.badge ? cleanProductCopy(p.badge) : undefined,
+        description: cleanProductCopy(p.description),
+        details: (p.details && p.details.length > 0 ? p.details : (staticItem?.details ?? [])).map(cleanProductCopy),
         elements: p.elements && p.elements.length > 0 ? p.elements : (staticItem?.elements ?? []),
         customizationFields: staticItem?.customizationFields ?? [],
       };

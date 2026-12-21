@@ -58,7 +58,11 @@ function resolveUsPrice(
   if (lower.includes("baggage")) return 16.2;
   if (lower.includes("bookmark")) return 12.6;
   if (lower.includes("turtle") || lower.includes("holder")) return 27;
-  if (lower.includes("luxury incense") || lower.includes("single incense")) {
+  if (
+    lower.includes("luxury incense") ||
+    lower.includes("single incense") ||
+    /\b(earth|water|fire|air|space|sandalwood|oudh)(?:\s+\([^)]*\))?\s+incense\b/.test(lower)
+  ) {
     return 18;
   }
 

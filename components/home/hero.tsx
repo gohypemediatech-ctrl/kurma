@@ -58,7 +58,7 @@ export const Hero: FC<HeroProps> = () => {
         <div ref={frameRef} className={styles.frame}>
           <div ref={imgRef} className={styles.bgWrap}>
           <Image src="/images/banner/hero-banner-clean.jpg"
-            alt="Kurma five elements luxury incense collection with singing bowl and sacred accessories"
+            alt="Kurma five elements incense collection with singing bowl and sacred accessories"
             fill priority sizes="(max-width: 1800px) 100vw, 1800px" className={styles.background} />
             <RealisticSmoke preset="hero" />
           </div>

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { isRetiredProduct } from "@/lib/retired-products";
 
 export const dynamic = "force-dynamic";
 
@@ -29,7 +30,7 @@ export async function POST(req: Request) {
     const dbMap = new Map(dbProducts.map((p) => [p.id, p]));
 
     // Match each cart item against database product records
-    const validatedItems = items.map((it: any) => {
+    const validatedItems = items.filter((it: any) => !isRetiredProduct(it.skuId || it.id)).map((it: any) => {
       const match = dbMap.get(it.skuId || it.id);
       if (match) {
         return {

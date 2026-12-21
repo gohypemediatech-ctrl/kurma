@@ -101,7 +101,7 @@ export async function GET(req: Request) {
           boxImage: "/uploads/product-1796625730918-ex50rwp.png",
           itemsCount: 2,
           items: [
-            { sku: "suite-clean", name: "5 Elements Luxury Incense Suite", quantity: 1, price: 1799, image: "/uploads/product-1796625801794-x573mb8.png" },
+            { sku: "suite-clean", name: "5 Elements Incense Suite", quantity: 1, price: 1799, image: "/uploads/product-1796625801794-x573mb8.png" },
             { sku: "turtle-clean", name: "Solid Cast Brass Turtle Stand", quantity: 1, price: 699, image: "/uploads/product-1796633164057-xr9qpp4.jpg" },
           ],
           totalAmount: 2498,
@@ -267,7 +267,7 @@ export async function POST(req: Request) {
           create: (items || []).map((item: any) => ({
             productId: item.productId || item.sku || item.id || "kurma-product",
             sku: item.sku || item.productId || item.id || "kurma-sku",
-            name: item.name || "Kurma Luxury Incense",
+            name: item.name || "Kurma Incense",
             price: Number(item.price) || 0,
             quantity: Number(item.quantity) || 1,
             image: item.image || null,

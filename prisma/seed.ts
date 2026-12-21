@@ -422,7 +422,7 @@ async function main() {
       items: [
         { sku: "mysore-chandan", name: "Royal Mysore Chandan Incense", quantity: 2, price: 650, image: "/images/product/image.png" },
         { sku: "brass-turtle", name: "Solid Brass Turtle Burner", quantity: 1, price: 1250, image: "/uploads/product-1796633164057-xr9qpp4.jpg" },
-        { sku: "scent-water", name: "Water (Jal) Luxury Scent Sticks", quantity: 1, price: 550, image: "/images/product/image.png" },
+        { sku: "scent-water", name: "Water (Jal) Scent Sticks", quantity: 1, price: 550, image: "/images/product/image.png" },
       ],
     },
     {
@@ -450,7 +450,7 @@ async function main() {
         monogram: "Dr. Varma Clinic",
       },
       items: [
-        { sku: "pancha-5-elements", name: "5 Elements Luxury Incense Suite", quantity: 1, price: 2890, image: "/uploads/product-1796625730918-ex50rwp.png" },
+        { sku: "pancha-5-elements", name: "5 Elements Incense Suite", quantity: 1, price: 2890, image: "/uploads/product-1796625730918-ex50rwp.png" },
         { sku: "brass-turtle", name: "Handcrafted Solid Brass Turtle Stand", quantity: 1, price: 1250, image: "/uploads/product-1796633164057-xr9qpp4.jpg" },
       ],
     },

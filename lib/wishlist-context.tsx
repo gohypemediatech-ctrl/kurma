@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
 import { WishlistDrawer } from "@/components/wishlist/wishlist-drawer";
 import { useCart } from "@/lib/cart-context";
+import { isRetiredProduct } from "@/lib/retired-products";
 
 export interface WishlistItem {
   id: string;
@@ -42,7 +43,7 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
       if (stored) {
         const parsed = JSON.parse(stored);
         if (Array.isArray(parsed)) {
-          setWishlist(parsed);
+          setWishlist(parsed.filter((item: WishlistItem) => !isRetiredProduct(item.skuId || item.id)));
         }
       }
     } catch (e) {
@@ -70,6 +71,7 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
   );
 
   const addToWishlist = useCallback((item: WishlistItem) => {
+    if (isRetiredProduct(item.skuId || item.id)) return;
     setWishlist((prev) => {
       if (prev.some((i) => i.id === item.id || (item.skuId && i.skuId === item.skuId))) {
         return prev;
@@ -84,6 +86,7 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
 
   const toggleWishlist = useCallback(
     (item: WishlistItem) => {
+      if (isRetiredProduct(item.skuId || item.id)) return false;
       const exists = wishlist.some(
         (i) =>
           i.id === item.id ||

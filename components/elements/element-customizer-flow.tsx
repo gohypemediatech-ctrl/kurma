@@ -59,7 +59,7 @@ const ELEMENT_DATA: Record<
     color: "#8B6F38",
   },
   Earth: {
-    name: "Earth Luxury Incense (Prithvi)",
+    name: "Earth Incense (Prithvi)",
     subtitle: "Ground • Nourish • Belong • 27 Sticks",
     sanskrit: "Prithvi (Earth Element)",
     notes: "Sacred Vetiver (Khus), Warm Indian Sandalwood, Forest Moss",
@@ -71,7 +71,7 @@ const ELEMENT_DATA: Record<
     color: "#2D5A27",
   },
   Water: {
-    name: "Water Luxury Incense (Jal)",
+    name: "Water Incense (Jal)",
     subtitle: "Flow • Purify • Renew • 27 Sticks",
     sanskrit: "Jal (Water Element)",
     notes: "Sacred Blue Lotus, Crisp Rain Accord, Himalayan Golden Amber",
@@ -83,7 +83,7 @@ const ELEMENT_DATA: Record<
     color: "#1B4965",
   },
   Fire: {
-    name: "Fire Luxury Incense (Agni)",
+    name: "Fire Incense (Agni)",
     subtitle: "Transform • Clarify • Ascend • 27 Sticks",
     sanskrit: "Agni (Fire Element)",
     notes: "Golden Ceylon Clove, Cassia Bark, Sacred Smoked Dammar Resin",
@@ -95,7 +95,7 @@ const ELEMENT_DATA: Record<
     color: "#8B2635",
   },
   Air: {
-    name: "Air Luxury Incense (Vayu)",
+    name: "Air Incense (Vayu)",
     subtitle: "Elevate • Expand • Breathe • 27 Sticks",
     sanskrit: "Vayu (Air Element)",
     notes: "Desi Gulab Petals, Temple Camphor, Crisp Himalayan Morning Dew",
@@ -107,7 +107,7 @@ const ELEMENT_DATA: Record<
     color: "#4A6B82",
   },
   Space: {
-    name: "Space Luxury Incense (Akasha)",
+    name: "Space Incense (Akasha)",
     subtitle: "Transcend • Stillness • Awaken • 27 Sticks",
     sanskrit: "Akasha (Space Element)",
     notes: "Rare Wild Oudh (Agarwood), Frankincense (Loban), Somalian Myrrh",

@@ -24,7 +24,7 @@ const FIVE_ELEMENTS_PRODUCTS = [
     id: "fragrance-earth",
     skuId: "fragrance-earth",
     element: "Earth",
-    name: "Earth Luxury Incense",
+    name: "Earth Incense",
     subtitle: "Vetiver, Wild Herbs & Sacred Forest Bark",
     category: "Pancha Mahabhuta",
     price: 399,
@@ -41,7 +41,7 @@ const FIVE_ELEMENTS_PRODUCTS = [
     id: "fragrance-water",
     skuId: "fragrance-water",
     element: "Water",
-    name: "Water Luxury Incense",
+    name: "Water Incense",
     subtitle: "Sacred Lotus, Jasmine & Ocean Mist",
     category: "Pancha Mahabhuta",
     price: 399,
@@ -58,7 +58,7 @@ const FIVE_ELEMENTS_PRODUCTS = [
     id: "fragrance-fire",
     skuId: "fragrance-fire",
     element: "Fire",
-    name: "Fire Luxury Incense",
+    name: "Fire Incense",
     subtitle: "Sacred Camphor, Saffron & Warm Spices",
     category: "Pancha Mahabhuta",
     price: 399,
@@ -75,7 +75,7 @@ const FIVE_ELEMENTS_PRODUCTS = [
     id: "fragrance-air",
     skuId: "fragrance-air",
     element: "Air",
-    name: "Air Luxury Incense",
+    name: "Air Incense",
     subtitle: "Fresh Herbs, Cardamom & Forest Breeze",
     category: "Pancha Mahabhuta",
     price: 399,
@@ -92,7 +92,7 @@ const FIVE_ELEMENTS_PRODUCTS = [
     id: "fragrance-space",
     skuId: "fragrance-space",
     element: "Space",
-    name: "Space Luxury Incense",
+    name: "Space Incense",
     subtitle: "Cosmic Frankincense, Amber & Sacred Resins",
     category: "Pancha Mahabhuta",
     price: 399,
@@ -1056,7 +1056,7 @@ export function UnboxingExperience({ onAddToCart }: UnboxingExperienceProps) {
               <div className="absolute inset-0">
                 <Image
                   src="/images/unboxing/kurma-bespoke-fitted-tray-v5.png"
-                  alt="Kurma Luxury Suite Tray"
+                  alt="Kurma Suite Tray"
                   fill
                   priority
                   sizes="(max-width: 768px) 90vw, 450px"
@@ -1216,7 +1216,7 @@ export function UnboxingExperience({ onAddToCart }: UnboxingExperienceProps) {
             {/* 2. The Solid Brass Kurma Turtle Burner */}
             <div
               ref={turtleItemRef}
-              onClick={() => router.push(`/products/${TURTLE_PRODUCT.skuId}`)}
+              onClick={() => router.push("/shop")}
               className="product-3d-item turtle-3d-item absolute w-[90px] sm:w-[106px] md:w-[120px] lg:w-[142px] xl:w-[156px] flex flex-col items-center justify-center cursor-pointer select-none z-30 transition-transform duration-300 hover:scale-105"
               style={{
                 transformStyle: "preserve-3d",

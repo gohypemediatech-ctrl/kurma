@@ -242,7 +242,7 @@ const BEST_SELLER_PRODUCTS: BestSellerProduct[] = [
   {
     id: "pancha-5-elements",
     rank: 2,
-    name: "5 Elements Luxury Incense Suite",
+    name: "5 Elements Incense Suite",
     category: "Incense",
     image: "/uploads/product-1796625801794-x573mb8.png",
     price: 2890,

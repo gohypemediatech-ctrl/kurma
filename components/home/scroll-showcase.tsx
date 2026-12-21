@@ -103,7 +103,7 @@ export function ScrollShowcase() {
                   transition={{ duration: 0.6, ease: LUXURY_EASE, delay: 0.35 }}
                 >
                   {element.name}
-                  <span>Luxury incense</span>
+                  <span>Incense</span>
                 </motion.h3>
 
                 <motion.div

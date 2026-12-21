@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect, useRef } from "react";
+import { useState, useMemo, useEffect, useRef, type PointerEvent } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
@@ -48,13 +48,14 @@ import {
   Bookmark,
   ChevronDown,
   AlertCircle,
+  X,
 } from "lucide-react";
 
 // Sacred Element Fragrances that make up the Suite
 const ELEMENT_FRAGRANCES = [
   {
     id: "fragrance-earth",
-    name: "Prithvi (Earth)",
+    name: "Earth (Prithvi)",
     icon: Mountain,
     notes: "Sacred Vetiver (Khus), Sandalwood & Forest Moss",
     image: "/images/featured/earth.jpg",
@@ -63,7 +64,7 @@ const ELEMENT_FRAGRANCES = [
   },
   {
     id: "fragrance-water",
-    name: "Jal (Water)",
+    name: "Water (Jal)",
     icon: Droplets,
     notes: "Blue Lotus, Crisp Rain & Himalayan Amber",
     image: "/images/featured/water.jpg",
@@ -72,7 +73,7 @@ const ELEMENT_FRAGRANCES = [
   },
   {
     id: "fragrance-fire",
-    name: "Agni (Fire)",
+    name: "Fire (Agni)",
     icon: Flame,
     notes: "Golden Ceylon Clove, Cassia & Smoked Dammar",
     image: "/images/featured/fire.jpg",
@@ -81,7 +82,7 @@ const ELEMENT_FRAGRANCES = [
   },
   {
     id: "fragrance-air",
-    name: "Vayu (Air)",
+    name: "Air (Vayu)",
     icon: Wind,
     notes: "Desi Gulab Petals, Camphor & Morning Dew",
     image: "/uploads/product-1796625241333-ty6qxfv.jpg",
@@ -90,7 +91,7 @@ const ELEMENT_FRAGRANCES = [
   },
   {
     id: "fragrance-space",
-    name: "Akasha (Space)",
+    name: "Space (Akasha)",
     icon: Compass,
     notes: "Wild Oudh (Agarwood), Frankincense & Rare Myrrh",
     image: "/uploads/product-1796625694607-wdq11t0.jpg",
@@ -110,14 +111,6 @@ interface AccessoryAddon {
 }
 
 const ACCESSORY_ADDONS: AccessoryAddon[] = [
-  {
-    id: "turtle-incense-holder",
-    name: "Solid Brass Turtle Burner",
-    price: 699,
-    image: "/uploads/product-1796633164057-xr9qpp4.jpg",
-    badge: "Pure Solid Brass",
-    description: "Moradabad cast brass single-hole burner with antique hand patina",
-  },
   {
     id: "medallion",
     name: "Sacred 5 Elements Medallion",
@@ -168,6 +161,47 @@ export default function ProductDetailPage() {
 
   const { getProduct, products } = useProducts();
   const elementsScrollRef = useRef<HTMLDivElement>(null);
+  const elementsDrag = useRef<{ pointerId: number; startX: number; scrollLeft: number } | null>(null);
+  const suppressElementClick = useRef(false);
+
+  const startElementsDrag = (event: PointerEvent<HTMLDivElement>) => {
+    suppressElementClick.current = false;
+    // Touch scrolling stays native so horizontal swipes and vertical page scrolling both work.
+    if (event.pointerType === "touch" || event.button !== 0) return;
+    elementsDrag.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      scrollLeft: event.currentTarget.scrollLeft,
+    };
+  };
+
+  const moveElementsDrag = (event: PointerEvent<HTMLDivElement>) => {
+    const drag = elementsDrag.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    const distance = event.clientX - drag.startX;
+    if (!suppressElementClick.current && Math.abs(distance) < 6) return;
+
+    const row = event.currentTarget;
+    if (!suppressElementClick.current) {
+      suppressElementClick.current = true;
+      row.setPointerCapture(event.pointerId);
+      row.dataset.dragging = "true";
+      row.style.scrollBehavior = "auto";
+      row.style.scrollSnapType = "none";
+    }
+    event.preventDefault();
+    row.scrollLeft = drag.scrollLeft - distance;
+  };
+
+  const finishElementsDrag = (event: PointerEvent<HTMLDivElement>) => {
+    if (elementsDrag.current?.pointerId !== event.pointerId) return;
+    elementsDrag.current = null;
+    const row = event.currentTarget;
+    delete row.dataset.dragging;
+    row.style.removeProperty("scroll-behavior");
+    row.style.removeProperty("scroll-snap-type");
+    if (row.hasPointerCapture(event.pointerId)) row.releasePointerCapture(event.pointerId);
+  };
 
   // Load product definition with live DB synchronization
   const product: ProductSKU = useMemo(() => {
@@ -273,14 +307,22 @@ export default function ProductDetailPage() {
   const [added, setAdded] = useState(false);
   const [showCheckout, setShowCheckout] = useState(false);
 
-  // Included Elements Selection in Suite (All 5 selected by default)
-  const [selectedElements, setSelectedElements] = useState<Record<string, boolean>>({
-    "fragrance-earth": true,
-    "fragrance-water": true,
-    "fragrance-fire": true,
-    "fragrance-air": true,
-    "fragrance-space": true,
-  });
+  const [suitePreviewId, setSuitePreviewId] = useState<string | null>(null);
+  const suiteDialogRef = useRef<HTMLDialogElement>(null);
+  const suitePreview = ELEMENT_FRAGRANCES.find((element) => element.id === suitePreviewId);
+  const suitePreviewProduct = suitePreviewId ? getProduct(suitePreviewId) : undefined;
+
+  useEffect(() => {
+    const dialog = suiteDialogRef.current;
+    if (!suitePreviewId || !dialog) return;
+    const previousOverflow = document.body.style.overflow;
+    dialog.showModal();
+    document.body.style.overflow = "hidden";
+    return () => {
+      dialog.close();
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [suitePreviewId]);
 
   // Additional Elements added if viewing an individual fragrance
   const [additionalElements, setAdditionalElements] = useState<Record<string, boolean>>({});
@@ -310,16 +352,6 @@ export default function ProductDetailPage() {
 
   const toggleAccordion = (key: string) => {
     setOpenAccordions((prev) => ({ ...prev, [key]: !prev[key] }));
-  };
-
-  // Toggle included element in suite
-  const toggleSuiteElement = (elementId: string) => {
-    setSelectedElements((prev) => {
-      const activeCount = Object.values(prev).filter(Boolean).length;
-      // Keep at least 1 element selected
-      if (prev[elementId] && activeCount <= 1) return prev;
-      return { ...prev, [elementId]: !prev[elementId] };
-    });
   };
 
   // Toggle accessory add-on
@@ -408,11 +440,7 @@ export default function ProductDetailPage() {
 
     // Included suite elements
     if (isSuite) {
-      const included = Object.entries(selectedElements)
-        .filter(([_, active]) => active)
-        .map(([id]) => ELEMENT_FRAGRANCES.find((e) => e.id === id)?.name || id)
-        .join(", ");
-      readable["Elements in Suite"] = included || "All 5 Elements";
+      readable["Elements in Suite"] = ELEMENT_FRAGRANCES.map((element) => element.name).join(", ");
     }
 
     // Additional elements (if on fragrance page)
@@ -708,7 +736,11 @@ export default function ProductDetailPage() {
               {/* Title */}
               <div className="space-y-2">
                 <h1 className="text-2xl sm:text-3xl lg:text-[32px] font-serif font-medium text-stone-900 tracking-tight leading-tight">
-                  {product.name}
+                  {product.id === "fragrance-earth" || product.id === "fragance-earth"
+                    ? "The Essence of Earth (With Brass Stand)"
+                    : product.id === "marble-gift-box"
+                      ? "Elements in Harmony Heritage Marble Gift Box"
+                      : product.name}
                 </h1>
                 <p className="text-sm text-stone-500 leading-relaxed">
                   {product.subtitle || "Handcrafted Vedic formulation with pure Mysore botanicals & temple flower resins"}
@@ -741,26 +773,28 @@ export default function ProductDetailPage() {
               {/* Included Elements in Suite */}
               {isSuite && (
                 <div className="space-y-3 pt-1">
-                  <span className="text-sm font-semibold text-stone-900">Included in Suite (5 Boxes)</span>
+                  <div className="space-y-1">
+                    <span className="text-sm font-semibold text-stone-900">Included in Suite (5 Boxes)</span>
+                    <p className="text-[11px] text-stone-500">One of each fragrance. Tap to preview.</p>
+                  </div>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                    {ELEMENT_FRAGRANCES.map((element, idx) => {
-                      const isIncluded = !!selectedElements[element.id];
+                    {ELEMENT_FRAGRANCES.map((element) => {
+                      const liveElement = getProduct(element.id);
                       return (
                         <button
                           type="button"
                           key={element.id}
-                          onClick={() => toggleSuiteElement(element.id)}
-                          className={`p-2.5 rounded-lg border text-left transition-all flex items-center gap-2.5 cursor-pointer ${isIncluded
-                            ? "border-stone-900 bg-white"
-                            : "border-stone-200 bg-stone-50 opacity-50"
-                            } ${idx === 4 ? "col-span-2 sm:col-span-1" : ""}`}
+                          onClick={() => setSuitePreviewId(element.id)}
+                          aria-haspopup="dialog"
+                          aria-label={`Preview ${element.name}, included in suite`}
+                          className="p-2 sm:p-2.5 rounded-lg border border-stone-200 bg-white text-left transition-colors flex items-center gap-2.5 cursor-pointer hover:border-[#092B20] hover:bg-[#FAF7F2] focus-visible:outline-2 focus-visible:outline-[#092B20] focus-visible:outline-offset-2"
                         >
-                          <div className="relative w-8 h-10 rounded overflow-hidden shrink-0 bg-[#f5f5f5]">
-                            <Image src={element.image} alt={element.name} fill className="object-contain" />
+                          <div className="relative w-9 h-14 sm:w-10 sm:h-16 rounded-md overflow-hidden shrink-0 bg-[#f5f5f5]">
+                            <Image src={liveElement?.image || element.image} alt={element.name} fill sizes="40px" className="object-contain" />
                           </div>
                           <div className="min-w-0 flex-1">
-                            <span className="text-xs font-medium text-stone-900 block truncate">{element.name}</span>
-                            <span className="text-[11px] text-emerald-600 block">{isIncluded ? "Included" : "Removed"}</span>
+                            <span className="text-xs font-medium text-stone-900 block leading-snug">{element.name}</span>
+                            <span className="text-[11px] text-emerald-700 block mt-0.5">Included</span>
                           </div>
                         </button>
                       );
@@ -787,10 +821,25 @@ export default function ProductDetailPage() {
                   <div className="relative">
                     <div
                       ref={elementsScrollRef}
-                      className="flex gap-2.5 overflow-x-auto pb-1.5 scroll-smooth snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                      onPointerDown={startElementsDrag}
+                      onPointerMove={moveElementsDrag}
+                      onPointerUp={finishElementsDrag}
+                      onPointerCancel={finishElementsDrag}
+                      onLostPointerCapture={finishElementsDrag}
+                      onPointerLeave={(event) => {
+                        if (!event.currentTarget.hasPointerCapture(event.pointerId)) finishElementsDrag(event);
+                      }}
+                      onDragStart={(event) => event.preventDefault()}
+                      onClickCapture={(event) => {
+                        if (suppressElementClick.current && event.detail !== 0) {
+                          event.preventDefault();
+                          event.stopPropagation();
+                          suppressElementClick.current = false;
+                        }
+                      }}
+                      className="flex gap-2.5 overflow-x-auto pb-1.5 scroll-smooth snap-x snap-mandatory select-none cursor-grab data-[dragging=true]:cursor-grabbing data-[dragging=true]:[&_a]:cursor-grabbing [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
                     >
                       {ELEMENT_FRAGRANCES.filter((el) => el.id !== product.id).map((element) => {
-                        const isAdded = !!additionalElements[element.id];
                         const liveEl = getProduct(element.id);
                         const primaryImg = liveEl?.image || element.image;
                         const unitPrice = liveEl?.price ?? element.price;
@@ -798,33 +847,23 @@ export default function ProductDetailPage() {
                         const elementLabel = (liveEl?.elements?.[0] || element.id.replace("fragrance-", "")).toUpperCase();
 
                         return (
-                          <button
-                            type="button"
+                          <Link
                             key={element.id}
-                            onClick={() => toggleAdditionalElement(element.id)}
-                            aria-pressed={isAdded}
-                            className="w-[33%] sm:w-[27%] shrink-0 snap-start text-left cursor-pointer focus:outline-none"
+                            href={`/products/${element.id}`}
+                            draggable={false}
+                            className="w-[33%] sm:w-[27%] shrink-0 snap-start text-left cursor-grab rounded-lg focus-visible:outline-2 focus-visible:outline-[#092B20] focus-visible:outline-offset-2"
                           >
                             <div
-                              className={`relative w-full aspect-[3/4] overflow-hidden rounded-lg bg-[#FAF7F2] mb-1.5 transition-all duration-200 ${
-                                isAdded
-                                  ? "ring-2 ring-emerald-600 ring-offset-1"
-                                  : "border border-stone-200/80"
-                              }`}
+                              className="relative w-full aspect-[3/4] overflow-hidden rounded-lg bg-[#FAF7F2] mb-1.5 border border-stone-200/80"
                             >
                               <Image
                                 src={primaryImg}
                                 alt={element.name}
+                                draggable={false}
                                 fill
                                 unoptimized
                                 sizes="(max-width: 640px) 33vw, 130px"
                                 className="object-cover object-center"
-                              />
-                              <span
-                                aria-hidden="true"
-                                className={`absolute top-1.5 right-1.5 w-3 h-3 rounded-full ring-2 ring-white shadow-sm transition-all duration-200 ${
-                                  isAdded ? "bg-emerald-600 scale-100 opacity-100" : "bg-white/70 scale-90 opacity-0"
-                                }`}
                               />
                             </div>
                             <span className="block text-[9px] uppercase tracking-[0.08em] text-stone-500 truncate">
@@ -843,7 +882,7 @@ export default function ProductDetailPage() {
                                 </span>
                               )}
                             </div>
-                          </button>
+                          </Link>
                         );
                       })}
                     </div>
@@ -1208,9 +1247,58 @@ export default function ProductDetailPage() {
           </section>
         )}
       </main>
-
-
-
+      <dialog
+        ref={suiteDialogRef}
+        aria-labelledby="suite-preview-title"
+        onClose={() => setSuitePreviewId(null)}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) suiteDialogRef.current?.close();
+        }}
+        className="fixed inset-0 m-auto w-[calc(100%_-_2rem)] max-w-3xl max-h-[90dvh] overflow-y-auto rounded-2xl border-0 p-0 bg-[#FAF7F2] text-stone-900 shadow-2xl backdrop:bg-black/50 backdrop:backdrop-blur-sm"
+      >
+        {suitePreview && (
+          <div className="relative grid sm:grid-cols-2">
+            <button
+              type="button"
+              autoFocus
+              aria-label="Close fragrance preview"
+              onClick={() => suiteDialogRef.current?.close()}
+              className="absolute right-3 top-3 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-sm text-[#092B20] hover:bg-stone-100 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#092B20]"
+            >
+              <X className="h-5 w-5" />
+            </button>
+            <div className="relative min-h-64 sm:min-h-[440px] bg-[#F3EDE2]">
+              <Image
+                src={suitePreviewProduct?.image || suitePreview.image}
+                alt={suitePreview.name}
+                fill
+                sizes="(max-width: 640px) 90vw, 384px"
+                className="object-contain p-6"
+              />
+            </div>
+            <div className="p-6 sm:p-8 sm:pt-16 space-y-5">
+              <div>
+                <p className="text-xs font-semibold text-emerald-700 mb-2">Included in your suite · 1 box</p>
+                <h2 id="suite-preview-title" className="font-serif text-2xl text-[#092B20]">{suitePreview.name}</h2>
+                {suitePreviewProduct?.subtitle && <p className="text-sm text-stone-500 mt-2">{suitePreviewProduct.subtitle}</p>}
+              </div>
+              <p className="text-sm leading-relaxed text-stone-600">{suitePreviewProduct?.description || suitePreview.notes}</p>
+              {suitePreviewProduct?.details && (
+                <ul className="list-disc pl-4 space-y-2 text-sm leading-relaxed text-stone-600">
+                  {suitePreviewProduct.details.slice(0, 4).map((detail) => <li key={detail}>{detail}</li>)}
+                </ul>
+              )}
+              <button
+                type="button"
+                onClick={() => suiteDialogRef.current?.close()}
+                className="w-full rounded-full py-3 bg-[#092B20] text-white text-sm font-medium cursor-pointer hover:bg-[#123D2D]"
+              >
+                Done
+              </button>
+            </div>
+          </div>
+        )}
+      </dialog>
       <Footer />
     </div>
   );

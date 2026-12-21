@@ -82,7 +82,7 @@ export const PRODUCTS: ProductSKU[] = [
   // 2. Marble Gift Box
   {
     id: "marble-gift-box",
-    name: "Elements in Harmony Luxury Marble Gift Box",
+    name: "Elements in Harmony Marble Gift Box",
     subtitle: "Complete 5 Elements Suite & Sacred Accessories",
     category: "Gift Boxes",
     price: 4999,
@@ -91,7 +91,7 @@ export const PRODUCTS: ProductSKU[] = [
     gallery: productImages["marble-gift-box"].gallery,
     badge: "Flagship Suite",
     description:
-      "The definitive Kurma heirloom set. Housed in an emerald-veined green marble trunk with solid brass lock, containing all 5 Element luxury fragrance boxes, the solid brass turtle incense holder, keepsake medallion, premium bookmark, and guide booklet.",
+      "The definitive Kurma heirloom set. Housed in an emerald-veined green marble trunk with solid brass lock, containing all 5 Element fragrance boxes, the solid brass turtle incense holder, keepsake medallion, premium bookmark, and guide booklet.",
     details: [
       "Includes all 5 Element fragrance boxes (135 total sticks)",
       "Solid cast brass turtle incense stand with single-hole burner",
@@ -154,7 +154,7 @@ export const PRODUCTS: ProductSKU[] = [
     gallery: productImages["5-elements-suite"].gallery,
     badge: "Complete Suite",
     description:
-      "All 5 Element luxury fragrance boxes (Earth, Water, Fire, Air, Space) bundled in a golden keepsake presentation sleeve. 135 pure charcoal-free botanical incense sticks.",
+      "All 5 Element fragrance boxes (Earth, Water, Fire, Air, Space) bundled in a golden keepsake presentation sleeve. 135 pure charcoal-free botanical incense sticks.",
     details: [
       "Includes all 5 fragrance boxes (27 sticks each, 135 sticks total)",
       "100% Charcoal-free with certified pure natural resins",
@@ -196,7 +196,7 @@ export const PRODUCTS: ProductSKU[] = [
       },
       {
         id: "gift_wrap",
-        label: "Luxury Festive Gift Wrap",
+        label: "Festive Gift Wrap",
         type: "radio",
         defaultValue: "Standard Wrap",
         options: [
@@ -219,7 +219,7 @@ export const PRODUCTS: ProductSKU[] = [
   // 3. Earth Fragrance Box
   {
     id: "fragrance-earth",
-    name: "Earth Luxury Incense (The Essence of Earth)",
+    name: "Earth Incense (The Essence of Earth)",
     subtitle: "Ground • Nourish • Belong",
     category: "Fragrances",
     price: 399,
@@ -230,7 +230,7 @@ export const PRODUCTS: ProductSKU[] = [
     description:
       "A warm and woody blend that connects you to nature's stability. Earth soothes the mind, calms the senses, and brings a profound sense of balance and rootedness into your sanctuary.",
     details: [
-      "27 Handcrafted luxury incense sticks",
+      "27 Handcrafted incense sticks",
       "Pure natural wood powder, essential oils, and natural resins",
       "100% Charcoal-free, zero toxic black smoke",
       "Burn time: 55-65 minutes per stick",
@@ -274,7 +274,7 @@ export const PRODUCTS: ProductSKU[] = [
   // 4. Water Fragrance Box
   {
     id: "fragrance-water",
-    name: "Water Luxury Incense (The Essence of Water)",
+    name: "Water Incense (The Essence of Water)",
     subtitle: "Flow • Purify • Renew",
     category: "Fragrances",
     price: 399,
@@ -285,7 +285,7 @@ export const PRODUCTS: ProductSKU[] = [
     description:
       "A refreshing and tranquil blend inspired by sacred flowing waters. Water cleanses the mind, uplifts the spirit, and brings a serene sense of emotional clarity and peace.",
     details: [
-      "27 Handcrafted luxury incense sticks",
+      "27 Handcrafted incense sticks",
       "Aquatic botanicals, cooling vetiver, and white floral essential oils",
       "100% Charcoal-free formulation with clean fragrant smoke",
       "Burn time: 55-65 minutes per stick",
@@ -329,7 +329,7 @@ export const PRODUCTS: ProductSKU[] = [
   // 5. Fire Fragrance Box
   {
     id: "fragrance-fire",
-    name: "Fire Luxury Incense (The Essence of Fire)",
+    name: "Fire Incense (The Essence of Fire)",
     subtitle: "Energise • Transform • Inspire",
     category: "Fragrances",
     price: 399,
@@ -340,7 +340,7 @@ export const PRODUCTS: ProductSKU[] = [
     description:
       "A rich, warm, and intense blend that awakens inner strength. Fire ignites positivity, dispels lethargy, and creates a vibrant atmosphere of warmth, courage, and inspiration.",
     details: [
-      "27 Handcrafted luxury incense sticks",
+      "27 Handcrafted incense sticks",
       "Spiced amber, warm saffron, natural wood powder, and resins",
       "100% Charcoal-free, hand-rolled in India",
       "Burn time: 55-65 minutes per stick",
@@ -384,7 +384,7 @@ export const PRODUCTS: ProductSKU[] = [
   // 6. Air Fragrance Box
   {
     id: "fragrance-air",
-    name: "Air Luxury Incense (The Essence of Air)",
+    name: "Air Incense (The Essence of Air)",
     subtitle: "Breathe • Clarity • Uplift",
     category: "Fragrances",
     price: 399,
@@ -395,7 +395,7 @@ export const PRODUCTS: ProductSKU[] = [
     description:
       "A light, crisp, and airy blend that brings freshness and freedom. Air clears mental fatigue, uplifts the spirit, and fills your living spaces with openness and optimism.",
     details: [
-      "27 Handcrafted luxury incense sticks",
+      "27 Handcrafted incense sticks",
       "Himalayan cedar, floral hints, and pure uplifting essential oils",
       "100% Charcoal-free with delicate, smooth aromatic diffusion",
       "Burn time: 55-65 minutes per stick",
@@ -439,7 +439,7 @@ export const PRODUCTS: ProductSKU[] = [
   // 7. Space Fragrance Box
   {
     id: "fragrance-space",
-    name: "Space Luxury Incense (The Essence of Space)",
+    name: "Space Incense (The Essence of Space)",
     subtitle: "Expand • Transcend • Align",
     category: "Fragrances",
     price: 399,
@@ -450,7 +450,7 @@ export const PRODUCTS: ProductSKU[] = [
     description:
       "A deep, cosmic, and mysterious blend that invites stillness and transcendent reflection. Space connects you to the infinite, heightening awareness and higher consciousness.",
     details: [
-      "27 Handcrafted luxury incense sticks",
+      "27 Handcrafted incense sticks",
       "Sacred agarwood (oudh), rare frankincense, and myrrh resins",
       "100% Charcoal-free with mesmerizing slow burn",
       "Burn time: 55-65 minutes per stick",
@@ -494,7 +494,7 @@ export const PRODUCTS: ProductSKU[] = [
   // 7b. Sacred Sandalwood Fragrance Box
   {
     id: "fragrance-sandalwood",
-    name: "Sacred Sandalwood Luxury Incense (Royal Chandan)",
+    name: "Sacred Sandalwood Incense (Royal Chandan)",
     subtitle: "Serenity • Devotion • Purity",
     category: "Fragrances",
     price: 449,
@@ -509,7 +509,7 @@ export const PRODUCTS: ProductSKU[] = [
     description:
       "A timeless blend of pure Mysore sandalwood powder and sacred essential oils. Chandan calms agitation, sanctifies home altars, and fills your space with divine peace.",
     details: [
-      "27 Handcrafted luxury incense sticks",
+      "27 Handcrafted incense sticks",
       "Pure Mysore sandalwood powder & essential oil blend",
       "100% Charcoal-free with rich aromatic smoke",
       "Burn time: 55-65 minutes per stick",
@@ -588,7 +588,7 @@ export const PRODUCTS: ProductSKU[] = [
   // 7d. Royal Imperial Oudh Fragrance Box
   {
     id: "fragrance-royal-oudh",
-    name: "Royal Imperial Oudh Luxury Incense (Rare Oudh)",
+    name: "Royal Imperial Oudh Incense (Rare Oudh)",
     subtitle: "Majesty • Stillness • Transcendent",
     category: "Fragrances",
     price: 499,
@@ -603,11 +603,11 @@ export const PRODUCTS: ProductSKU[] = [
     description:
       "An opulent and rare formulation featuring genuine Assam agarwood (oudh) resin, frankincense, and aged cedar. Crafted for evening stillness, deep introspection, and royal gatherings.",
     details: [
-      "27 Handcrafted royal luxury incense sticks",
+      "27 Handcrafted royal incense sticks",
       "Rare Assam agarwood (oudh) resin and natural resins",
       "100% Charcoal-free slow-burning formulation",
       "Burn time: 60-70 minutes per stick",
-      "Housed in gold foil debossed luxury slide box",
+      "Housed in gold foil debossed slide box",
     ],
     elements: ["Space"],
     customizationFields: [
@@ -652,58 +652,6 @@ export const PRODUCTS: ProductSKU[] = [
       "Compact square heirloom design",
     ],
     customizationFields: [],
-  },
-
-  // 8. Turtle Incense Holder
-  {
-    id: "turtle-incense-holder",
-    name: "Handcrafted Brass Turtle Incense Stand",
-    subtitle: "Sacred Kurma Avatar • Single Hole Burner",
-    category: "Sacred Accessories",
-    price: 899,
-    originalPrice: 1199,
-    image: productImages["turtle-incense-holder"].image,
-    gallery: productImages["turtle-incense-holder"].gallery,
-    badge: "Pure Solid Brass",
-    description:
-      "Heirloom incense burner forged in solid brass representing Kurma, the sacred tortoise of longevity and perseverance. Detailed with intricate paisley repoussé carvings and center burner aperture.",
-    details: [
-      "Heavy solid cast brass with antique hand-buffed patina",
-      "Single center hole engineered for all luxury incense stick sizes",
-      "Weighted base prevents tipping and protects surfaces",
-      "Dimensions: 7.5cm length x 5.8cm width x 2.2cm height",
-      "Tarnish-resistant clear protective coating",
-    ],
-    customizationFields: [
-      {
-        id: "finish_type",
-        label: "Brass Finish Selection",
-        type: "radio",
-        defaultValue: "Antique Patina Brass",
-        options: [
-          { label: "Antique Burnished Patina", value: "Antique Patina Brass" },
-          { label: "High-Lustre Polished Gold Brass", value: "Polished Gold Brass" },
-        ],
-      },
-      {
-        id: "base_engraving",
-        label: "Underside Monogram Initials",
-        type: "text",
-        placeholder: "e.g. K.S. (up to 3 characters)",
-        description: "Hand-chiseled initials on the polished brass base plate",
-        maxLength: 3,
-      },
-      {
-        id: "pouch_color",
-        label: "Keepsake Velvet Pouch",
-        type: "radio",
-        defaultValue: "Deep Emerald Green",
-        options: [
-          { label: "Deep Emerald Green Velvet", value: "Deep Emerald Green" },
-          { label: "Imperial Crimson Velvet", value: "Imperial Crimson" },
-        ],
-      },
-    ],
   },
 
   // 9. Medallion
@@ -768,7 +716,7 @@ export const PRODUCTS: ProductSKU[] = [
     ],
     badge: "Pure Pashmina Blend",
     description:
-      "Luxuriously soft dark forest green pashmina wool pocket square, finished with delicate hand-fringed eyelash borders and an exquisitely embroidered golden zari Kurma sacred turtle in the corner.",
+      "Soft dark forest green pashmina wool pocket square, finished with delicate hand-fringed eyelash borders and an exquisitely embroidered golden zari Kurma sacred turtle in the corner.",
     details: [
       "70% Fine Pashmina Cashmere Wool, 30% Mulberry Silk",
       "Metallic golden zari embroidery of the Kurma emblem",
@@ -922,7 +870,7 @@ export const PRODUCTS: ProductSKU[] = [
     ],
     badge: "Handwoven Classic",
     description:
-      "An elegant gift presentation featuring a handwoven wicker basket lined with dark emerald raw silk, emerald silk gift pouch with gold tie, handcrafted Ganesha medallion, and 3 luxury agarbatti stick boxes.",
+      "An elegant gift presentation featuring a handwoven wicker basket lined with dark emerald raw silk, emerald silk gift pouch with gold tie, handcrafted Ganesha medallion, and 3 agarbatti stick boxes.",
     details: [
       "Handwoven artisan wicker basket with raw silk lining",
       "Emerald silk gift pouch with gold tie and tassel",
@@ -952,7 +900,7 @@ export const PRODUCTS: ProductSKU[] = [
       "/images/product/hamper-buddha-wooden.jpg",
       "/images/product/suite-portrait.jpg",
     ],
-    badge: "Spiritual Luxury",
+    badge: "Sacred Rituals",
     description:
       "Elevate your meditation sanctuary with this serene rosewood pedestal set featuring an antique solid brass Buddha idol, traditional brass diya lamp, and five elemental agarbatti boxes.",
     details: [
@@ -986,12 +934,12 @@ export const PRODUCTS: ProductSKU[] = [
     ],
     badge: "Signature Suite",
     description:
-      "A thoughtful gift tray for tea lovers and mindfulness seekers, combining a premium artisan ceramic cup, embossed brass canister of Organic Tea, and 3 luxury agarbatti stick boxes.",
+      "A thoughtful gift tray for tea lovers and mindfulness seekers, combining a premium artisan ceramic cup, embossed brass canister of Organic Tea, and 3 agarbatti stick boxes.",
     details: [
       "Handcrafted round stitched leatherette gift tray",
       "Designer artisanal ceramic cup with glaze finish",
       "Embossed brass canister of premium organic tea",
-      "3 luxury agarbatti suites and brass diya holder",
+      "3 agarbatti suites and brass diya holder",
     ],
     customizationFields: [
       {
@@ -1116,7 +1064,7 @@ export const PRODUCTS: ProductSKU[] = [
     description:
       "An opulent arrangement featuring brass lotus candle holders, a golden brass tea tin, engraved thali, and four elemental agarbatti stick boxes.",
     details: [
-      "Stitched forest green luxury leatherette tray",
+      "Stitched forest green leatherette tray",
       "Twin solid brass blooming lotus candle holders",
       "Embossed golden brass agarbatti canister",
       "4 elemental agarbatti suites and ceremonial matchbox",

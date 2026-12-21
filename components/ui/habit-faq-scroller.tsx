@@ -61,7 +61,7 @@ const FAQ_CATEGORIES = [
         id: "q5",
         question: "Can I buy a single element incense box?",
         answer:
-          "Yes. Each of the five elements—Earth, Water, Fire, Air, and Space—is available individually as a luxury single incense box.",
+          "Yes. Each of the five elements—Earth, Water, Fire, Air, and Space—is available individually as a single incense box.",
       },
     ],
   },

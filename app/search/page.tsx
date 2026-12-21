@@ -7,7 +7,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { useCart } from "@/lib/cart-context";
-import { PRODUCTS, formatPrice } from "@/lib/products";
+import { formatPrice } from "@/lib/products";
 import { useProducts } from "@/lib/products-context";
 import { Search, X, ChevronRight, Filter, ShoppingBag } from "lucide-react";
 
@@ -21,7 +21,7 @@ function SearchContent() {
 
   const categories = [
     { id: "all", label: "All Creations" },
-    { id: "Gift Boxes", label: "Luxury Gift Trunks" },
+    { id: "Gift Boxes", label: "Gift Trunks" },
     { id: "Fragrances", label: "The 5 Elements" },
     { id: "Sacred Accessories", label: "Artisanal Accessories" },
   ];
@@ -53,7 +53,7 @@ function SearchContent() {
         p.elements?.some((el) => el.toLowerCase().includes(q))
       );
     });
-  }, [query, selectedCategory]);
+  }, [query, selectedCategory, products]);
 
   return (
     <div className="min-h-screen flex flex-col bg-kurma-cream text-stone-900 selection:bg-[#eed08e] selection:text-[#1C1B18]">
@@ -214,7 +214,7 @@ function SearchContent() {
                       <span className="text-sm sm:text-base font-bold text-stone-900">
                         {formatPrice(product.price)}
                       </span>
-                      {product.originalPrice && (
+                      {product.originalPrice && product.originalPrice > product.price && (
                         <span className="text-xs text-stone-400 line-through ml-2">
                           {formatPrice(product.originalPrice)}
                         </span>

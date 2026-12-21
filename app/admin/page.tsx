@@ -201,7 +201,7 @@ const INITIAL_ORDERS: AdminOrder[] = [
     items: [
       { sku: "mysore-chandan", name: "Royal Mysore Chandan Incense", quantity: 2, price: 650, image: "/images/product/image.png" },
       { sku: "brass-turtle", name: "Solid Brass Turtle Burner", quantity: 1, price: 1250, image: "/uploads/product-1796633164057-xr9qpp4.jpg" },
-      { sku: "scent-water", name: "Water (Jal) Luxury Scent Sticks", quantity: 1, price: 550, image: "/images/product/image.png" },
+      { sku: "scent-water", name: "Water (Jal) Scent Sticks", quantity: 1, price: 550, image: "/images/product/image.png" },
     ],
     totalAmount: 3840,
     paymentMethod: "UPI",
@@ -230,7 +230,7 @@ const INITIAL_ORDERS: AdminOrder[] = [
     boxImage: "/uploads/product-1796625730918-ex50rwp.png",
     itemsCount: 5,
     items: [
-      { sku: "pancha-5-elements", name: "5 Elements Luxury Incense Suite", quantity: 1, price: 2890, image: "/uploads/product-1796625730918-ex50rwp.png" },
+      { sku: "pancha-5-elements", name: "5 Elements Incense Suite", quantity: 1, price: 2890, image: "/uploads/product-1796625730918-ex50rwp.png" },
       { sku: "brass-turtle", name: "Handcrafted Solid Brass Turtle Stand", quantity: 1, price: 1250, image: "/uploads/product-1796633164057-xr9qpp4.jpg" },
       { sku: "temple-urn", name: "Sacred Moradabad Dhoop Urn", quantity: 1, price: 1750, image: "/uploads/product-1796626526892-93fe7oc.jpg" },
     ],

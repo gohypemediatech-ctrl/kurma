@@ -293,7 +293,7 @@ export default function ReviewsPage() {
                     <option value="Kurma MDF Keepsake Gift Box">Kurma MDF Keepsake Gift Box</option>
                     <option value="5 Elements Complete Fragrance Suite">5 Elements Complete Fragrance Suite</option>
                     <option value="Solid Brass Turtle Incense Holder">Solid Brass Turtle Incense Holder</option>
-                    <option value="Earth Luxury Incense">Earth Luxury Incense</option>
+                    <option value="Earth Incense">Earth Incense</option>
                   </select>
                 </div>
 

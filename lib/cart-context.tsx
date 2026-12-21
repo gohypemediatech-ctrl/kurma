@@ -1,4 +1,5 @@
 "use client";
+import { isRetiredProduct } from "@/lib/retired-products";
 
 import React, { createContext, useContext, useState, useEffect } from "react";
 import { CartItem, CartDrawer } from "@/components/cart/cart-drawer";
@@ -93,6 +94,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
           const validItems = parsed.filter(
             (item: any) =>
               item &&
+              !isRetiredProduct(item.skuId || item.id) &&
               item.id !== "init-marble-box" &&
               item.skuId !== "init-marble-box" &&
               item.name &&
@@ -145,6 +147,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     if (!item || !item.name || typeof item.price !== "number") return false;
 
     const productId = item.skuId || item.id;
+    if (isRetiredProduct(productId)) return false;
     const maxStock = getProductAvailableStock(productId);
 
     // Sum up existing units of this product already in cart

@@ -600,7 +600,7 @@ const FAQ_ITEMS = [
       "Kurma incense sticks are handcrafted using pure natural flower extracts, sacred resins, organic wood powders, and therapeutic essential oils without synthetic charcoal, phthalates, or chemical binders. This guarantees zero toxic black soot, clean indoor air, and a soothing 60-minute burn time.",
   },
   {
-    question: "What is included in The 5 Elements Complete Luxury Suite?",
+    question: "What is included in The 5 Elements Complete Suite?",
     answer:
       "The complete suite includes 5 distinct sacred fragrances (Earth, Water, Fire, Air, Space — 135 total sticks), a heavy solid brass turtle incense holder, a metallic keepsake medallion & tassel bookmark, and an artisan gold-embossed presentation gift box.",
   },

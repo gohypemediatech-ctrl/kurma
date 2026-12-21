@@ -88,7 +88,7 @@ export const INITIAL_ORDERS: AdminOrder[] = [
       },
       {
         sku: "scent-water",
-        name: "Water (Jal) Luxury Scent Sticks",
+        name: "Water (Jal) Scent Sticks",
         quantity: 1,
         price: 550,
         image: "/uploads/product-1796624894941-ekaafdi.jpg",
@@ -125,7 +125,7 @@ export const INITIAL_ORDERS: AdminOrder[] = [
     items: [
       {
         sku: "pancha-5-elements",
-        name: "5 Elements Luxury Incense Suite",
+        name: "5 Elements Incense Suite",
         quantity: 1,
         price: 2890,
         image: "/uploads/product-1796625730918-ex50rwp.png",

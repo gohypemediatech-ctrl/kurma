@@ -22,7 +22,7 @@ import {
   ShieldCheck,
   Heart,
 } from "lucide-react";
-import { PRODUCTS, formatPrice, ProductSKU } from "@/lib/products";
+import { formatPrice } from "@/lib/products";
 import { useProducts } from "@/lib/products-context";
 import { useWishlist } from "@/lib/wishlist-context";
 
@@ -58,58 +58,7 @@ export function Navbar({ cartCount, onOpenCart }: NavbarProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const searchInputRef = useRef<HTMLInputElement>(null);
 
-  const searchCollections = [
-    {
-      title: "The 5 Sacred Elements Incense",
-      href: "/shop",
-      image: "/uploads/product-1796625590279-lxg18z0.jpg",
-      itemCount: "5 Sacred Elemental Aromas",
-    },
-    {
-      title: "Gift Trunks & Keepsake Suites",
-      href: "/gift-trunks",
-      image: "/uploads/product-1796625730918-ex50rwp.png",
-      itemCount: "4 Heirloom Keepsake Boxes",
-    },
-    {
-      title: "Solid Brass Turtle Burners & Accessories",
-      href: "/products/turtle-incense-holder",
-      image: "/uploads/product-1796633164057-xr9qpp4.jpg",
-      itemCount: "Handcrafted Solid Brass Burners",
-    },
-    {
-      title: "Sacred Rituals & Meditation",
-      href: "/ritual",
-      image: "/images/product/banner-heritage-trunk.jpg",
-      itemCount: "Morning & Evening Ritual Guides",
-    },
-  ];
-
-  const { products, getProduct } = useProducts();
-
-  const recommendedProducts = useMemo(() => {
-    const defaultIds = [
-      { id: "turtle-incense-holder", img: "/uploads/product-1796633164057-xr9qpp4.jpg" },
-      { id: "5-elements-suite", img: "/images/product/suite-portrait.jpg" },
-      { id: "marble-gift-box", img: "/uploads/product-1796625730918-ex50rwp.png" },
-      { id: "fragrance-earth", img: "/uploads/product-1796625590279-lxg18z0.jpg" },
-      { id: "fragrance-water", img: "/uploads/product-1796624894941-ekaafdi.jpg" },
-      { id: "fragrance-fire", img: "/uploads/product-1796624817091-hufpa6m.jpg" },
-      { id: "fragrance-air", img: "/uploads/product-1796625241333-ty6qxfv.jpg" },
-      { id: "fragrance-space", img: "/uploads/product-1796625694607-wdq11t0.jpg" },
-    ];
-    const list: Array<ProductSKU & { displayImage?: string }> = [];
-    for (const item of defaultIds) {
-      const p = getProduct(item.id) || PRODUCTS.find((prod) => prod.id === item.id);
-      if (p) {
-        list.push({
-          ...p,
-          displayImage: p.image || item.img,
-        });
-      }
-    }
-    return list;
-  }, [getProduct]);
+  const { products, loading } = useProducts();
 
   useEffect(() => {
     if (searchOpen) {
@@ -763,57 +712,24 @@ export function Navbar({ cartCount, onOpenCart }: NavbarProps) {
                       </form>
                     </div>
 
-                    {/* Main Content Area: Collections & Recommended Products when no query */}
+                    {/* Shop catalog when no query */}
                     {!searchQuery.trim() ? (
                       <div className="space-y-7">
-                        {/* Collections */}
+                        {/* Products from the same catalog and order as the shop */}
                         <div className="space-y-3.5">
                           <div className="flex items-center justify-between pb-1">
                             <h3 className="text-sm sm:text-base font-bold text-stone-900 font-serif tracking-tight">
-                              Collections
+                              Shop Products
                             </h3>
                           </div>
 
-                          <div className="divide-y divide-[#DDD3C2]/60">
-                            {searchCollections.map((col) => (
-                              <Link
-                                key={col.title}
-                                href={col.href}
-                                onClick={() => setSearchOpen(false)}
-                                className="flex items-center gap-3.5 py-3 group cursor-pointer hover:bg-[#F5F2EB]/70 px-2 rounded-lg transition-all"
-                              >
-                                <div className="relative w-12 h-12 sm:w-14 sm:h-14 rounded-md overflow-hidden bg-white border border-[#DDD3C2] shrink-0 p-1 shadow-2xs group-hover:scale-103 transition-transform">
-                                  <Image
-                                    src={col.image}
-                                    alt={col.title}
-                                    fill
-                                    className="object-contain p-0.5 pointer-events-none"
-                                  />
-                                </div>
-                                <div className="min-w-0 flex-1">
-                                  <span className="text-xs sm:text-[13.5px] font-semibold text-stone-900 group-hover:text-[#8b5f10] transition-colors block font-serif truncate">
-                                    {col.title}
-                                  </span>
-                                  <span className="text-[10.5px] text-stone-500 font-sans block mt-0.5">
-                                    {col.itemCount}
-                                  </span>
-                                </div>
-                                <ChevronRight className="w-4 h-4 text-stone-400 group-hover:text-[#8b5f10] group-hover:translate-x-0.5 transition-all shrink-0" />
-                              </Link>
-                            ))}
-                          </div>
-                        </div>
-
-                        {/* Popular Products */}
-                        <div className="space-y-3.5 border-t border-[#DDD3C2] pt-5">
-                          <div className="flex items-center justify-between pb-1">
-                            <h3 className="text-sm sm:text-base font-bold text-stone-900 font-serif tracking-tight">
-                              Popular Products
-                            </h3>
-                          </div>
-
+                          {products.length === 0 && (
+                            <p role="status" className="text-sm text-stone-500">
+                              {loading ? "Loading shop products?" : "No shop products available."}
+                            </p>
+                          )}
                           <div className="grid grid-cols-2 gap-3 sm:gap-3.5">
-                            {recommendedProducts.map((product) => (
+                            {products.map((product) => (
                               <div
                                 key={product.id}
                                 onClick={() => handleSelectProduct(product.id)}
@@ -822,7 +738,7 @@ export function Navbar({ cartCount, onOpenCart }: NavbarProps) {
                               >
                                 <div className="relative w-full aspect-[2/3] overflow-hidden bg-white">
                                   <Image
-                                    src={product.displayImage || product.image}
+                                    src={product.image}
                                     alt={product.name}
                                     fill
                                     className="object-cover object-center group-hover/item:scale-105 transition-transform duration-500"
@@ -830,9 +746,10 @@ export function Navbar({ cartCount, onOpenCart }: NavbarProps) {
                                   />
                                 </div>
 
-                                <div className="py-2.5 px-2 border-t border-stone-100 flex items-center justify-center">
+                                <div className="py-2.5 px-3 border-t border-stone-100 space-y-1">
+                                  <p className="text-xs font-medium text-stone-900 line-clamp-2">{product.name}</p>
                                   <span className="text-sm font-bold text-stone-900 group-hover/item:text-[#8b5f10] font-sans tracking-tight transition-colors">
-                                    Rs. {product.price.toLocaleString("en-IN")}
+                                    {formatPrice(product.price)}
                                   </span>
                                 </div>
                               </div>
@@ -892,7 +809,7 @@ export function Navbar({ cartCount, onOpenCart }: NavbarProps) {
 
                                 <div className="flex items-center gap-2 shrink-0">
                                   <span className="text-xs sm:text-sm font-bold text-stone-900 font-sans tracking-tight">
-                                    Rs. {product.price.toLocaleString("en-IN")}
+                                    {formatPrice(product.price)}
                                   </span>
                                   <ChevronRight className="w-4 h-4 text-stone-400 group-hover:text-[#8b5f10] transition-colors pointer-events-none" />
                                 </div>

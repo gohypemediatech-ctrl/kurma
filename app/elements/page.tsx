@@ -12,6 +12,14 @@ import { AnimatedWords } from "@/components/ui/animated-text";
 import { useProducts } from "@/lib/products-context";
 import { useCurrency } from "@/lib/currency";
 import { createCartItemId } from "@/lib/products";
+import { isRetiredProduct } from "@/lib/retired-products";
+import {
+  HAMPER_FRAGRANCE_IDS,
+  isHamperFragrance,
+  countHamperFragrances,
+  isHamperSelectionComplete,
+  updateHamperSelection,
+} from "@/lib/hamper-selection";
 import {
   ProductCardItem,
   getCleanTitle,
@@ -122,7 +130,7 @@ const BOX_OPTIONS: BoxOption[] = [
 const GOODIES_OPTIONS: GoodyOption[] = [
   {
     id: "fragrance-earth",
-    name: "Earth Luxury Incense",
+    name: "Earth Incense",
     category: "Fragrances",
     price: 399,
     image: "/products/kurma-earth/white-background/dsc09471-FWETZ4.webp",
@@ -130,7 +138,7 @@ const GOODIES_OPTIONS: GoodyOption[] = [
   },
   {
     id: "fragrance-water",
-    name: "Water Luxury Incense",
+    name: "Water Incense",
     category: "Fragrances",
     price: 399,
     image: "/products/kurma-water/white-background/dsc09481-BskYA7.webp",
@@ -138,7 +146,7 @@ const GOODIES_OPTIONS: GoodyOption[] = [
   },
   {
     id: "fragrance-fire",
-    name: "Fire Luxury Incense",
+    name: "Fire Incense",
     category: "Fragrances",
     price: 399,
     image: "/products/kurma-fire/white-background/dsc09490-89QPn0.webp",
@@ -146,7 +154,7 @@ const GOODIES_OPTIONS: GoodyOption[] = [
   },
   {
     id: "fragrance-air",
-    name: "Air Luxury Incense",
+    name: "Air Incense",
     category: "Fragrances",
     price: 399,
     image: "/products/kurma-air/white-background/dsc09506-FhkRCL.webp",
@@ -154,19 +162,11 @@ const GOODIES_OPTIONS: GoodyOption[] = [
   },
   {
     id: "fragrance-space",
-    name: "Space Luxury Incense",
+    name: "Space Incense",
     category: "Fragrances",
     price: 399,
     image: "/products/kurma-space/white-background/dsc09499-Rym0JD.webp",
     description: "Rare oudh and resin blend to expand and transcend.",
-  },
-  {
-    id: "turtle-incense-holder",
-    name: "Brass Turtle Incense Stand",
-    category: "Accessories",
-    price: 899,
-    image: "/products/other-products-white-background/kurma-stands/dsc09562-opVOhT.webp",
-    description: "Handcrafted solid brass turtle burner with sacred Kurma design.",
   },
   {
     id: "medallion",
@@ -198,7 +198,7 @@ const GOODIES_OPTIONS: GoodyOption[] = [
     category: "Accessories",
     price: 299,
     image: "/products/other-products-white-background/clothe/dsc09726-H1ujcR.webp",
-    description: "Luxurious branded cloth wrap with the Kurma emblem.",
+    description: "Branded cloth wrap with the Kurma emblem.",
   },
   {
     id: "thank-you-card",
@@ -240,6 +240,12 @@ function CustomiseContent() {
     return fromStore.length > 0 ? fromStore : GOODIES_OPTIONS;
   }, [allProducts]);
   const [goodiesList, setGoodiesList] = useState<GoodyOption[]>(GOODIES_OPTIONS);
+  const fragranceOptions = HAMPER_FRAGRANCE_IDS.map((id) =>
+    goodiesList.find((item) => item.id === id) || GOODIES_OPTIONS.find((item) => item.id === id)!
+  );
+  const accessoryOptions = goodiesList.filter((item) =>
+    item.category !== "Fragrances" && item.category !== "Incense" && !isHamperFragrance(item.id) && !isRetiredProduct(item.id)
+  );
 
   useEffect(() => {
     if (dynamicGoodies.length > 0) {
@@ -365,6 +371,8 @@ function CustomiseContent() {
 
   // Step 2: Selected Goodies (goodyId -> quantity)
   const [selectedGoodies, setSelectedGoodies] = useState<Record<string, number>>({});
+  const fragrancesSelected = countHamperFragrances(selectedGoodies);
+  const selectionComplete = isHamperSelectionComplete(selectedGoodies);
 
   // Step 3: Personalization
   const [personalization, setPersonalization] = useState({
@@ -451,6 +459,12 @@ function CustomiseContent() {
   };
 
   const handleStepChange = (step: 1 | 2 | 3 | 4) => {
+    if (step > 1 && !selectedBox) return;
+    if (step > 2 && !selectionComplete) {
+      setCurrentStep(2);
+      scrollToStepContent(2);
+      return;
+    }
     setCurrentStep(step);
     scrollToStepContent(step);
   };
@@ -468,23 +482,30 @@ function CustomiseContent() {
   };
 
   const handleUpdateGoodyQty = (goodyId: string, delta: number) => {
-    setSelectedGoodies((prev) => {
-      const currentQty = prev[goodyId] || 0;
-      const newQty = Math.max(0, currentQty + delta);
-      if (newQty === 0) {
-        const next = { ...prev };
-        delete next[goodyId];
-        return next;
-      }
-
-      return { ...prev, [goodyId]: newQty };
-    });
+    setSelectedGoodies((prev) => updateHamperSelection(prev, goodyId, delta));
   };
+
+  const renderFragranceIncrement = (id: string, name: string) => isHamperFragrance(id) ? (
+    <button
+      type="button"
+      onClick={() => handleUpdateGoodyQty(id, 1)}
+      disabled={fragrancesSelected >= 5}
+      aria-label={`Add another ${name}`}
+      className="w-7 h-7 rounded-full bg-[#092B20] text-white flex items-center justify-center hover:bg-[#0d3a2b] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+    >
+      <Plus className="w-3.5 h-3.5" />
+    </button>
+  ) : null;
 
   const handleAddCustomHamperToCart = () => {
     if (!selectedBox) {
       alert("Please select a gift box in Step 1 before adding your custom hamper to cart.");
       setCurrentStep(1);
+      return;
+    }
+
+    if (!selectionComplete) {
+      handleStepChange(2);
       return;
     }
 
@@ -574,8 +595,9 @@ function CustomiseContent() {
                       key={step.num}
                       type="button"
                       onClick={() => handleStepChange(step.num)}
+                      disabled={(step.num > 1 && !selectedBox) || (step.num > 2 && !selectionComplete)}
                       aria-current={isActive ? "step" : undefined}
-                      className="flex flex-col items-center cursor-pointer group rounded-lg focus-visible:outline-2 focus-visible:outline-[#092B20] focus-visible:outline-offset-4"
+                      className="flex flex-col items-center cursor-pointer group rounded-lg focus-visible:outline-2 focus-visible:outline-[#092B20] focus-visible:outline-offset-4 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       <div
                         className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-serif text-xs sm:text-sm font-semibold transition-all duration-300 ${
@@ -624,7 +646,7 @@ function CustomiseContent() {
                         onClick={() => handleSelectBox(box)}
                         className={boxStyles.card}
                         aria-pressed={isSelected}
-                        aria-label={`Choose ${box.title}, ${box.capacity} items, ₹${box.price.toLocaleString("en-IN")}`}
+                        aria-label={`Choose ${box.title}`}
                       >
                         <span className={boxStyles.photo}>
                           <Image
@@ -640,10 +662,6 @@ function CustomiseContent() {
                           <span className={boxStyles.name}>{box.title}</span>
                           <span className={boxStyles.size}>{box.size}</span>
                           <span className={boxStyles.description}>{box.description}</span>
-                          <span className={boxStyles.priceRow}>
-                            <span className={boxStyles.price}>₹{box.price.toLocaleString("en-IN")}</span>
-                            <span className={boxStyles.priceNote}>Empty box</span>
-                          </span>
                         </span>
                         <span className={boxStyles.choice}>
                           <span>{isSelected ? "Selected" : "Choose this box"}</span>
@@ -674,7 +692,7 @@ function CustomiseContent() {
                             {selectedBox.title}
                           </h4>
                           <p className="text-xs text-[#E8D9AE]/80 mt-0.5">
-                            ₹{selectedBox.price.toLocaleString("en-IN")} · Add your favourite products
+                            Choose five fragrances, then add your keepsakes
                           </p>
                         </div>
                       </div>
@@ -712,90 +730,99 @@ function CustomiseContent() {
                     />
                   </div>
                   <p className="text-xs sm:text-sm lg:text-base text-stone-600 font-sans font-normal tracking-wide leading-relaxed max-w-xl mx-auto">
-                    Add as many products as you like to your hamper
+                    Choose any five fragrance boxes. Repeat your favourites, then add your keepsakes.
+                  </p>
+                  <p role="status" className="text-sm font-semibold text-[#092B20]">
+                    {fragrancesSelected} of 5 fragrance boxes selected
+                    {selectionComplete ? " · Your selection is complete" : " · Select five boxes to continue"}
                   </p>
                 </div>
 
                 {/* Goodies Selection Grid Matching Screenshots 2 & 3 */}
-                <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-3 sm:gap-5">
-                  {goodiesList.map((item) => {
-                    const qty = selectedGoodies[item.id] || 0;
-                    return (
-                      <div
-                        key={item.id}
-                        onClick={() => setSelectedProductModal(item)}
-                        className={`bg-white rounded-2xl border transition-all duration-200 overflow-hidden flex flex-col justify-between group shadow-2xs hover:shadow-md cursor-pointer ${qty > 0 ? "border-[#1C1B18] ring-1 ring-[#1C1B18]" : "border-stone-200/90 hover:border-stone-400"
-                          }`}
-                      >
-                        <div>
-                          {/* Vertical Portrait Image Canvas matching home page (Aspect 3:4) */}
-                          <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#f5f3ec] rounded-2xl flex items-center justify-center p-1.5 sm:p-3 mb-2 sm:mb-3">
-                            <Image
-                              src={item.image}
-                              alt={item.name}
-                              fill
-                              unoptimized
-                              className="object-contain object-center p-1.5 sm:p-3 group-hover:scale-105 transition-transform duration-500"
-                            />
-                          </div>
+                {[
+                  { title: "The five fragrances", description: "Mix and match five boxes, including multiples of the same fragrance.", items: fragranceOptions, grid: "lg:grid-cols-5" },
+                  { title: "Add keepsakes", description: "Optional additions, one of each product.", items: accessoryOptions, grid: "lg:grid-cols-4" },
+                ].map((group) => (
+                  <section key={group.title} className="space-y-4" aria-label={group.title}>
+                    <div>
+                      <h3 className="font-serif text-xl sm:text-2xl text-[#092B20]">{group.title}</h3>
+                      <p className="text-sm text-[#092B20] mt-1">{group.description}</p>
+                    </div>
+                    <div className={`grid grid-cols-2 md:grid-cols-3 ${group.grid} gap-3 sm:gap-5`}>
+                      {group.items.map((item) => {
+                        const qty = selectedGoodies[item.id] || 0;
+                        return (
+                          <div
+                            key={item.id}
+                            onClick={() => setSelectedProductModal(item)}
+                            className={`bg-white rounded-2xl border transition-all duration-200 overflow-hidden flex flex-col justify-between group shadow-2xs hover:shadow-md cursor-pointer ${qty > 0 ? "border-[#1C1B18] ring-1 ring-[#1C1B18]" : "border-stone-200/90 hover:border-stone-400"
+                              }`}
+                          >
+                            <div>
+                              {/* Vertical Portrait Image Canvas matching home page (Aspect 3:4) */}
+                              <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#f5f3ec] rounded-2xl flex items-center justify-center p-1.5 sm:p-3 mb-2 sm:mb-3">
+                                <Image
+                                  src={item.image}
+                                  alt={item.name}
+                                  fill
+                                  unoptimized
+                                  className="object-contain object-center p-1.5 sm:p-3 group-hover:scale-105 transition-transform duration-500"
+                                />
+                              </div>
 
-                          <div className="px-2.5 sm:px-4">
-                            <h4 className="font-serif text-xs sm:text-sm font-semibold text-[#1C1B18] line-clamp-1 group-hover:text-[#8b5f10] transition-colors">
-                              {item.name}
-                            </h4>
-                          </div>
-                        </div>
-
-                        {/* Card Footer: Price & Dark Plus Action Button */}
-                        <div
-                          className="px-2.5 sm:px-4 pb-3 sm:pb-4 pt-2 sm:pt-3 flex items-center justify-between"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <span className="font-serif text-xs sm:text-sm font-bold text-stone-900">
-                            ₹{item.price.toLocaleString("en-IN")}
-                          </span>
-
-                          {qty === 0 ? (
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleUpdateGoodyQty(item.id, 1);
-                              }}
-                              aria-label={`Add ${item.name}`}
-                              className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#121829] hover:bg-[#33312D] text-white flex items-center justify-center transition-all shadow-2xs cursor-pointer active:scale-95"
-                            >
-                              <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.5]" />
-                            </button>
-                          ) : (
-                            <div className="flex items-center gap-1 sm:gap-1.5 bg-stone-100 rounded-full p-0.5 sm:p-1 border border-stone-200">
-                              <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  handleUpdateGoodyQty(item.id, -1);
-                                }}
-                                className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-white text-stone-700 flex items-center justify-center hover:bg-stone-200 cursor-pointer text-[10px] sm:text-xs font-bold"
-                              >
-                                <Minus className="w-3 h-3" />
-                              </button>
-                              <span className="text-xs font-bold text-stone-900 px-1">
-                                {qty}
-                              </span>
-                              <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  handleUpdateGoodyQty(item.id, 1);
-                                }}
-                                className="w-6 h-6 rounded-full bg-[#121829] text-white flex items-center justify-center hover:bg-[#33312D] cursor-pointer text-xs font-bold"
-                              >
-                                <Plus className="w-4 h-4" />
-                              </button>
+                              <div className="px-2.5 sm:px-4">
+                                <h4 className="font-serif text-xs sm:text-sm font-semibold text-[#1C1B18] line-clamp-1 group-hover:text-[#8b5f10] transition-colors">
+                                  {item.name}
+                                </h4>
+                              </div>
                             </div>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
+
+                            {/* Card Footer: Price & Dark Plus Action Button */}
+                            <div
+                              className="px-2.5 sm:px-4 pb-3 sm:pb-4 pt-2 sm:pt-3 flex flex-wrap gap-2 items-center justify-between"
+                              onClick={(e) => e.stopPropagation()}
+                            >
+                              <span className="font-serif text-xs sm:text-sm font-bold text-stone-900">
+                                ₹{item.price.toLocaleString("en-IN")}
+                              </span>
+
+                              {qty === 0 ? (
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleUpdateGoodyQty(item.id, 1);
+                                  }}
+                                  aria-label={`Add ${item.name}`}
+                                  disabled={isHamperFragrance(item.id) && fragrancesSelected >= 5}
+                                  className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#121829] hover:bg-[#33312D] text-white flex items-center justify-center transition-all shadow-2xs cursor-pointer active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
+                                >
+                                  <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.5]" />
+                                </button>
+                              ) : (
+                                <div className="flex items-center gap-1 sm:gap-1.5 bg-stone-100 rounded-full p-0.5 sm:p-1 border border-stone-200">
+                                  <button
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      handleUpdateGoodyQty(item.id, -1);
+                                    }}
+                                    aria-label={`Remove ${item.name}`}
+                                    className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-white text-stone-700 flex items-center justify-center hover:bg-stone-200 cursor-pointer text-[10px] sm:text-xs font-bold"
+                                  >
+                                    <Minus className="w-3 h-3" />
+                                  </button>
+                                  <span className="text-xs font-bold text-stone-900 px-1">
+                                    {isHamperFragrance(item.id) ? qty : "Selected"}
+                                  </span>
+                                  {renderFragranceIncrement(item.id, item.name)}
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </section>
+                ))}
 
                 {/* Selected Box & Added Goodies Summary Card */}
                 {selectedBox && (
@@ -865,14 +892,7 @@ function CustomiseContent() {
                                       <span className="text-xs font-semibold text-[#092B20] min-w-[14px] text-center tabular-nums">
                                         {qty}
                                       </span>
-                                      <button
-                                        type="button"
-                                        onClick={() => handleUpdateGoodyQty(goodyId, 1)}
-                                        aria-label={`Increase ${goody.name}`}
-                                        className="w-6 h-6 rounded-full bg-[#092B20] text-[#E8D9AE] flex items-center justify-center text-xs font-bold hover:bg-[#0d3a2b] cursor-pointer transition-colors"
-                                      >
-                                        +
-                                      </button>
+                                      {renderFragranceIncrement(goodyId, goody.name)}
                                     </div>
                                   </div>
                                 </div>
@@ -925,7 +945,8 @@ function CustomiseContent() {
                   <button
                     type="button"
                     onClick={() => handleStepChange(3)}
-                    className="bg-[#092B20] hover:bg-[#0d3a2b] text-[#E8D9AE] px-8 py-2.5 rounded-full text-xs font-semibold uppercase tracking-[0.1em] transition-all shadow-md cursor-pointer flex items-center gap-1.5"
+                    disabled={!selectionComplete}
+                    className="bg-[#092B20] hover:bg-[#0d3a2b] text-[#E8D9AE] px-8 py-2.5 rounded-full text-xs font-semibold uppercase tracking-[0.1em] transition-all shadow-md cursor-pointer flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     Continue
                     <ChevronRight className="w-3.5 h-3.5 stroke-[2.5]" />
@@ -1187,13 +1208,7 @@ function CustomiseContent() {
                                       −
                                     </button>
                                     <span className="text-xs font-semibold text-[#092B20] min-w-[16px] text-center tabular-nums">{qty}</span>
-                                    <button
-                                      type="button"
-                                      onClick={() => handleUpdateGoodyQty(goodyId, 1)}
-                                      className="w-6 h-6 rounded-full bg-[#092B20] text-[#E8D9AE] flex items-center justify-center hover:bg-[#0d3a2b] cursor-pointer text-xs font-bold"
-                                    >
-                                      +
-                                    </button>
+                                    {renderFragranceIncrement(goodyId, goody.name)}
                                   </div>
                                 </div>
                               </div>
@@ -1277,7 +1292,7 @@ function CustomiseContent() {
                     onClick={handleAddCustomHamperToCart}
                     className="bg-[#092B20] hover:bg-[#0d3a2b] text-[#E8D9AE] px-8 py-3 rounded-full text-xs font-semibold uppercase tracking-[0.1em] transition-all shadow-md cursor-pointer flex items-center gap-2"
                   >
-                    {addedToCartSuccess ? "Added!" : "Checkout Gift"}
+                    {!selectionComplete ? "Choose five fragrance boxes" : addedToCartSuccess ? "Added!" : "Checkout Gift"}
                     <ChevronRight className="w-3.5 h-3.5 stroke-[2.5]" />
                   </button>
                 </div>
@@ -1355,8 +1370,9 @@ function CustomiseContent() {
                       return (
                         <button
                           aria-label="Add one to hamper"
-                            onClick={() => handleUpdateGoodyQty(selectedProductModal.id, 1)}
-                          className="w-full min-h-12 rounded-full py-3.5 bg-[#092B20] hover:bg-[#123D2D] text-[#FAF7F2] text-sm font-semibold border border-[#092B20] transition-colors cursor-pointer active:scale-[0.98]"
+                          onClick={() => handleUpdateGoodyQty(selectedProductModal.id, 1)}
+                          disabled={isHamperFragrance(selectedProductModal.id) && fragrancesSelected >= 5}
+                          className="w-full min-h-12 rounded-full py-3.5 bg-[#092B20] hover:bg-[#123D2D] text-[#FAF7F2] text-sm font-semibold border border-[#092B20] transition-colors cursor-pointer active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
                         >
                           Add to hamper
                         </button>
@@ -1375,13 +1391,7 @@ function CustomiseContent() {
                           <span className="font-medium text-lg text-stone-900 min-w-[60px] text-center">
                             {modalQty} in box
                           </span>
-                          <button
-                            aria-label="Add one to hamper"
-                            onClick={() => handleUpdateGoodyQty(selectedProductModal.id, 1)}
-                            className="w-9 h-9 rounded-full border border-stone-300 text-stone-700 flex items-center justify-center hover:bg-stone-100 cursor-pointer"
-                          >
-                            <Plus className="w-3.5 h-3.5" />
-                          </button>
+                          {renderFragranceIncrement(selectedProductModal.id, selectedProductModal.name)}
                         </div>
                         <button
                           onClick={() => setSelectedProductModal(null)}

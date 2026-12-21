@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from "react";
 import { PRODUCTS, ProductSKU } from "@/lib/products";
+import { isRetiredProduct } from "@/lib/retired-products";
 
 export interface ProductsContextType {
   products: ProductSKU[];
@@ -33,7 +34,7 @@ export function ProductsProvider({ children }: { children: React.ReactNode }) {
       }
       const data = await res.json();
       if (data.success && Array.isArray(data.products) && data.products.length > 0) {
-        setProducts(data.products);
+        setProducts(data.products.filter((product: ProductSKU) => !isRetiredProduct(product.id)));
         setError(null);
       } else {
         setProducts((prev) => (prev.length > 0 ? prev : PRODUCTS));
@@ -67,6 +68,7 @@ export function ProductsProvider({ children }: { children: React.ReactNode }) {
   const getProduct = useCallback(
     (id: string): ProductSKU | undefined => {
       if (!id) return undefined;
+      if (isRetiredProduct(id)) return undefined;
       const normalized = id.replace(/^fragance-/, "fragrance-");
       return (
         products.find((p) => p.id === id || p.id === normalized) ||
