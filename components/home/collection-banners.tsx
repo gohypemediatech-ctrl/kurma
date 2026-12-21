@@ -84,7 +84,7 @@ export function CollectionBanners() {
     <section
       ref={sectionRef}
       aria-label="Kurma full collection showcase"
-      className="relative z-10 w-full bg-[#EFE8DC] pt-14 sm:pt-20 pb-2 px-[clamp(12px,3.5vw,56px)]"
+      className="relative z-10 w-full bg-kurma-sand pt-14 sm:pt-20 pb-2 px-[clamp(12px,3.5vw,56px)]"
     >
       <div
         className="relative max-w-[1800px] mx-auto"

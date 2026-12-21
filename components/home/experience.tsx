@@ -680,10 +680,10 @@ export function KurmaFAQSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   return (
-    <section id="faq" className="w-full bg-[#EFE8DC] py-16 sm:py-20 lg:py-28 px-6 sm:px-10 lg:px-16">
+    <section id="faq" className="w-full bg-kurma-sand py-16 sm:py-20 lg:py-28 px-6 sm:px-10 lg:px-16">
       <div className="mx-auto max-w-[800px]">
         <h2 className="font-['Playfair_Display',Georgia,serif] font-normal text-[#092B20] text-[clamp(28px,3.8vw,48px)] leading-[1.1] tracking-tight mb-10 text-center">
-          Frequently Asked<br /><span className="text-[#C5A45B]">Questions</span>
+          Frequently Asked<br /><span className="text-kurma-green">Questions</span>
         </h2>
 
         <div className="divide-y divide-[#092B20]/10">

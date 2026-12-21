@@ -171,7 +171,7 @@ export default function ShopPage() {
           {loading && products.length === 0
             ? Array.from({ length: 8 }).map((_, i) => (
                 <div key={i} className="animate-pulse" aria-hidden="true">
-                  <div className="aspect-[3/4] rounded-xl bg-[#0e3a2b] mb-3" />
+                  <div className="aspect-[3/4] rounded-xl bg-kurma-sand mb-3" />
                   <div className="h-2.5 w-1/3 rounded bg-[#1a4a38] mb-2" />
                   <div className="h-4 w-3/4 rounded bg-[#1a4a38] mb-2" />
                   <div className="h-4 w-1/4 rounded bg-[#1a4a38]" />
@@ -182,7 +182,7 @@ export default function ShopPage() {
             return (
             <div key={product.id} className="group cursor-pointer">
               {/* Image */}
-              <Link href={`/products/${product.id}`} className="block relative aspect-[3/4] overflow-hidden rounded-xl bg-[#0e3a2b] mb-3">
+              <Link href={`/products/${product.id}`} className="block relative aspect-[3/4] overflow-hidden rounded-xl bg-kurma-sand mb-3">
                 <Image
                   src={displayImage}
                   alt={product.name}

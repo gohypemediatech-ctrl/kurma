@@ -469,14 +469,6 @@ function CustomiseContent() {
     setSelectedGoodies((prev) => {
       const currentQty = prev[goodyId] || 0;
       const newQty = Math.max(0, currentQty + delta);
-      const capacityLimit = selectedBox ? selectedBox.capacity : 99;
-
-      // Check capacity limit
-      if (delta > 0 && totalItemsSelected >= capacityLimit) {
-        alert(`Your selected box (${selectedBox ? selectedBox.title : "hamper"}) holds up to ${capacityLimit} items. Upgrade your box in Step 1 to add more!`);
-        return prev;
-      }
-
       if (newQty === 0) {
         const next = { ...prev };
         delete next[goodyId];
@@ -548,20 +540,20 @@ function CustomiseContent() {
 
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#EFE8DC] text-stone-900 selection:bg-[#eed08e] selection:text-[#1C1B18]">
+    <div className="min-h-screen flex flex-col bg-kurma-sand text-stone-900 selection:bg-[#eed08e] selection:text-[#1C1B18]">
       {/* Top Navigation */}
       <Navbar cartCount={cartCount} onOpenCart={() => setIsCartOpen(true)} />
 
       <main className="flex-1 w-full">
-        {/* STEPPER PROGRESS HEADER & STEP CONTAINER (Matching User Screenshot 100%) */}
+        {/* Customization progress and step content */}
         <section id="stepper-header" className="max-w-[1360px] mx-auto px-4 sm:px-8 pt-6 sm:pt-10 pb-8 relative z-20 scroll-mt-20 sm:scroll-mt-24">
           <div>
             {/* Refined 4-Step Progress Bar */}
-            <div className="relative bg-[#FAF7F2] border border-[#E5DCCB] rounded-2xl px-4 sm:px-10 py-5 sm:py-6 mb-10 sm:mb-12 shadow-[0_2px_12px_rgba(9,43,32,0.04)]">
+            <div className="relative bg-kurma-cream/30 border border-[#092B20]/20 rounded-2xl px-4 sm:px-10 py-5 sm:py-6 mb-10 sm:mb-12">
               {/* Connecting Track + Active Fill */}
-              <div className="hidden sm:block absolute top-[43px] left-[13%] right-[13%] h-[2px] bg-[#E5DCCB] rounded-full overflow-hidden">
+              <div className="hidden sm:block absolute top-[43px] left-[13%] right-[13%] h-[2px] bg-[#092B20]/20 rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-gradient-to-r from-[#092B20] to-[#C5A45B] transition-all duration-500 ease-out"
+                  className="h-full bg-kurma-green transition-all duration-500 ease-out motion-reduce:transition-none"
                   style={{ width: `${((currentStep - 1) / 3) * 100}%` }}
                 />
               </div>
@@ -580,25 +572,26 @@ function CustomiseContent() {
                       key={step.num}
                       type="button"
                       onClick={() => handleStepChange(step.num)}
-                      className="flex flex-col items-center cursor-pointer group focus:outline-none"
+                      aria-current={isActive ? "step" : undefined}
+                      className="flex flex-col items-center cursor-pointer group rounded-lg focus-visible:outline-2 focus-visible:outline-[#092B20] focus-visible:outline-offset-4"
                     >
                       <div
                         className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-serif text-xs sm:text-sm font-semibold transition-all duration-300 ${
                           isActive
-                            ? "bg-[#092B20] text-[#E8D9AE] ring-4 ring-[#C5A45B]/25 shadow-sm"
+                            ? "bg-[#092B20] text-[#FAF7F2] ring-4 ring-[#092B20]/15 shadow-sm"
                             : isCompleted
-                              ? "bg-[#092B20] text-[#C5A45B]"
-                              : "bg-[#F3EDE2] text-[#8A847A] border border-[#D8CEBC] group-hover:border-[#C5A45B] group-hover:text-[#092B20]"
+                              ? "bg-[#092B20] text-[#FAF7F2]"
+                              : "bg-[#C7B79F] text-[#092B20] border border-[#092B20]/30 group-hover:bg-kurma-cream group-hover:border-[#092B20]"
                         }`}
                       >
                         {isCompleted ? <Check className="w-4 h-4 stroke-[2.5]" /> : step.num}
                       </div>
-                      <span className="text-[9px] sm:text-[10px] uppercase tracking-[0.18em] text-[#A6833B] font-semibold mt-2">
+                      <span className="text-[9px] sm:text-[10px] uppercase tracking-[0.18em] text-[#092B20] font-semibold mt-2">
                         {step.eyebrow}
                       </span>
                       <span
                         className={`font-serif text-xs sm:text-sm lg:text-[15px] mt-0.5 transition-colors ${
-                          isActive ? "text-[#092B20] font-semibold" : "text-[#6B665C] font-medium"
+                          isActive ? "text-[#092B20] font-semibold" : "text-[#092B20] font-medium"
                         }`}
                       >
                         {step.label}
@@ -640,7 +633,7 @@ function CustomiseContent() {
                             sizes="(max-width: 640px) 100vw, (max-width: 1000px) 50vw, 420px"
                             className={boxStyles.image}
                           />
-                          <span className={boxStyles.capacity}>Fits up to {box.capacity} items</span>
+                          <span className={boxStyles.capacity}>Build your own hamper</span>
                         </span>
                         <span className={boxStyles.info}>
                           <span className={boxStyles.name}>{box.title}</span>
@@ -680,7 +673,7 @@ function CustomiseContent() {
                             {selectedBox.title}
                           </h4>
                           <p className="text-xs text-[#E8D9AE]/80 mt-0.5">
-                            ₹{selectedBox.price.toLocaleString("en-IN")} · Fits up to {selectedBox.capacity} items
+                            ₹{selectedBox.price.toLocaleString("en-IN")} · Add your favourite products
                           </p>
                         </div>
                       </div>
@@ -696,7 +689,7 @@ function CustomiseContent() {
                   </div>
                 ) : (
                   <div className="text-center pt-1 pb-2">
-                    <p className="text-xs sm:text-sm text-[#6B665C]">
+                    <p className="text-sm sm:text-base font-medium text-kurma-green">
                       Select a keepsake box above to begin curating your hamper.
                     </p>
                   </div>
@@ -718,7 +711,7 @@ function CustomiseContent() {
                     />
                   </div>
                   <p className="text-xs sm:text-sm lg:text-base text-stone-600 font-sans font-normal tracking-wide leading-relaxed max-w-xl mx-auto">
-                    Pick up to {selectedBox ? selectedBox.capacity : 4} items that fit your hamper
+                    Add as many products as you like to your hamper
                   </p>
                 </div>
 
@@ -820,7 +813,7 @@ function CustomiseContent() {
                             />
                           </div>
                           <div className="min-w-0">
-                            <span className="text-[10px] uppercase tracking-[0.18em] text-[#A6833B] font-semibold block">
+                            <span className="text-[10px] uppercase tracking-[0.18em] text-[#092B20] font-semibold block">
                               Selected Keepsake Box
                             </span>
                             <h4 className="font-serif text-lg sm:text-xl font-medium text-[#092B20] truncate">
@@ -830,7 +823,7 @@ function CustomiseContent() {
                         </div>
 
                         <span className="shrink-0 px-3 py-1.5 rounded-full bg-white border border-[#C5A45B]/50 text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.1em] text-[#092B20]">
-                          {totalItemsSelected} / {selectedBox.capacity} items
+                          {totalItemsSelected} items selected
                         </span>
                       </div>
 
@@ -1149,7 +1142,7 @@ function CustomiseContent() {
                         />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <span className="text-[10px] uppercase tracking-[0.18em] text-[#A6833B] font-semibold block mb-1">
+                        <span className="text-[10px] uppercase tracking-[0.18em] text-[#092B20] font-semibold block mb-1">
                           Keepsake Gift Box
                         </span>
                         <h4 className="font-serif text-xl sm:text-2xl font-medium text-[#092B20]">
@@ -1164,7 +1157,7 @@ function CustomiseContent() {
                     {/* Items */}
                     {totalItemsSelected > 0 && (
                       <div className="p-6 sm:p-8 border-b border-[#E8DFD0]">
-                        <h5 className="text-[10px] uppercase tracking-[0.18em] text-[#A6833B] font-semibold mb-4">
+                        <h5 className="text-[10px] uppercase tracking-[0.18em] text-[#092B20] font-semibold mb-4">
                           Selected Goodies ({totalItemsSelected})
                         </h5>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1212,7 +1205,7 @@ function CustomiseContent() {
                     {/* Personalization Summary */}
                     <div className="p-6 sm:p-8 border-b border-[#E8DFD0]">
                       <div className="flex items-center justify-between mb-3">
-                        <span className="text-[10px] uppercase tracking-[0.18em] text-[#A6833B] font-semibold">
+                        <span className="text-[10px] uppercase tracking-[0.18em] text-[#092B20] font-semibold">
                           Complimentary Blessing Card
                         </span>
                         <button
@@ -1301,67 +1294,70 @@ function CustomiseContent() {
           onClick={() => setSelectedProductModal(null)}
           role="dialog"
           aria-modal="true"
+          aria-labelledby="hamper-product-title"
         >
           <div
-            className="relative w-full max-w-[480px] sm:max-w-3xl bg-white rounded-2xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200 max-h-[92vh] overflow-y-auto"
+            className="relative w-full max-w-[480px] md:max-w-[820px] bg-kurma-cream border border-[#092B20]/15 rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200 max-h-[92dvh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <button
               onClick={() => setSelectedProductModal(null)}
               aria-label="Close details"
-              className="absolute top-3 right-3 sm:top-4 sm:right-4 w-8 h-8 rounded-full bg-white/80 hover:bg-stone-100 text-stone-500 hover:text-stone-800 flex items-center justify-center transition-colors cursor-pointer z-10 border border-stone-200"
+              className="absolute top-3 right-3 sm:top-4 sm:right-4 w-10 h-10 rounded-full bg-kurma-cream hover:bg-[#E8DFD0] text-kurma-green flex items-center justify-center transition-colors cursor-pointer z-10 border border-stone-200"
             >
               <X className="w-4 h-4 stroke-[2]" />
             </button>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2">
-              <div className="relative aspect-[3/4] sm:aspect-auto sm:min-h-[480px] bg-[#f5f3ee]">
+            <div className="grid grid-cols-1 md:grid-cols-[44%_56%]">
+              <div className="relative w-full h-[min(48dvh,420px)] md:h-[clamp(400px,65dvh,540px)] md:self-center bg-[#E8DFD0]">
                 <Image
                   src={selectedProductModal.image}
                   alt={selectedProductModal.name}
                   fill
                   unoptimized
-                  className="object-contain p-6 sm:p-10"
+                  sizes="(min-width: 768px) 360px, (max-width: 504px) calc(100vw - 24px), 480px"
+                  className="object-contain object-center p-3"
                 />
               </div>
 
-              <div className="flex flex-col justify-between p-5 sm:p-8">
+              <div className="min-w-0 flex flex-col justify-center gap-6 px-6 py-7 sm:px-8 md:py-12">
                 <div className="space-y-4">
                   <div>
-                    <p className="text-[11px] uppercase tracking-widest text-stone-400 font-medium mb-1.5">
+                    <p className="text-xs text-[#506052] font-medium mb-2">
                       {selectedProductModal.category}
                     </p>
-                    <h3 className="font-serif text-xl sm:text-2xl font-semibold text-[#1C1B18] leading-tight">
+                    <h3 id="hamper-product-title" className="font-serif text-2xl sm:text-[28px] font-medium text-kurma-green leading-tight pr-5">
                       {selectedProductModal.name}
                     </h3>
                   </div>
 
-                  <p className="text-sm text-stone-500 leading-relaxed">
+                  <p className="text-sm text-[#506052] leading-7">
                     {selectedProductModal.description}
                   </p>
 
-                  <p className="text-2xl font-semibold text-[#1C1B18]">
+                  <p className="text-2xl font-semibold text-kurma-green">
                     ₹{selectedProductModal.price.toLocaleString("en-IN")}
                   </p>
 
-                  <div className="flex items-center justify-between text-xs text-stone-500 pt-3 border-t border-stone-100">
-                    <span>Hamper Count</span>
+                  <div className="flex items-center justify-between gap-3 text-xs text-[#506052] pt-4 border-t border-[#092B20]/15">
+                    <span>Your hamper</span>
                     <span className="font-medium text-stone-800">
-                      {totalItemsSelected} / {selectedBox ? selectedBox.capacity : 4} items
+                      {totalItemsSelected} items selected
                     </span>
                   </div>
                 </div>
 
-                <div className="mt-6 space-y-3">
+                <div className="space-y-3">
                   {(() => {
                     const modalQty = selectedGoodies[selectedProductModal.id] || 0;
                     if (modalQty === 0) {
                       return (
                         <button
-                          onClick={() => handleUpdateGoodyQty(selectedProductModal.id, 1)}
-                          className="w-full py-3.5 bg-[#1C1B18] hover:bg-[#333] text-white text-sm font-medium tracking-wide border border-[#1C1B18] transition-colors cursor-pointer active:scale-[0.98]"
+                          aria-label="Add one to hamper"
+                            onClick={() => handleUpdateGoodyQty(selectedProductModal.id, 1)}
+                          className="w-full min-h-12 rounded-full py-3.5 bg-[#092B20] hover:bg-[#123D2D] text-[#FAF7F2] text-sm font-semibold border border-[#092B20] transition-colors cursor-pointer active:scale-[0.98]"
                         >
-                          ADD TO HAMPER
+                          Add to hamper
                         </button>
                       );
                     }
@@ -1369,6 +1365,7 @@ function CustomiseContent() {
                       <>
                         <div className="flex items-center justify-center gap-4 py-2">
                           <button
+                            aria-label="Remove one from hamper"
                             onClick={() => handleUpdateGoodyQty(selectedProductModal.id, -1)}
                             className="w-9 h-9 rounded-full border border-stone-300 text-stone-700 flex items-center justify-center hover:bg-stone-100 cursor-pointer"
                           >
@@ -1378,6 +1375,7 @@ function CustomiseContent() {
                             {modalQty} in box
                           </span>
                           <button
+                            aria-label="Add one to hamper"
                             onClick={() => handleUpdateGoodyQty(selectedProductModal.id, 1)}
                             className="w-9 h-9 rounded-full border border-stone-300 text-stone-700 flex items-center justify-center hover:bg-stone-100 cursor-pointer"
                           >
@@ -1386,9 +1384,9 @@ function CustomiseContent() {
                         </div>
                         <button
                           onClick={() => setSelectedProductModal(null)}
-                          className="w-full py-3.5 bg-[#092B20] text-white text-sm font-medium tracking-wide transition-colors cursor-pointer hover:bg-[#0a3728]"
+                          className="w-full min-h-12 rounded-full py-3.5 bg-[#092B20] text-white text-sm font-medium tracking-wide transition-colors cursor-pointer hover:bg-[#0a3728]"
                         >
-                          DONE
+                          Done
                         </button>
                       </>
                     );
@@ -1402,7 +1400,7 @@ function CustomiseContent() {
 
       {/* You May Also Like */}
       {alsoLikeProducts.length > 0 && (
-        <section className="bg-[#FAF8F5] border-t border-stone-200 py-12 sm:py-16 px-4 sm:px-8">
+        <section className="bg-kurma-sand border-t border-stone-200 py-12 sm:py-16 px-4 sm:px-8">
           <div className="max-w-[1360px] mx-auto">
             <h2 className="font-serif text-2xl sm:text-3xl font-medium text-[#092B20] text-center mb-8 sm:mb-10">
               You May Also Like
@@ -1437,7 +1435,8 @@ function CustomiseContent() {
                   objectFit="object-cover object-center"
                   imagePadding="p-0"
                   imageScale="group-hover:scale-[1.03]"
-                  cardBg="bg-white border border-[#E8E2D6] rounded-2xl shadow-sm hover:shadow-lg"
+                  unifiedCard
+                  cardBg="bg-kurma-cream"
                 />
               ))}
             </div>
@@ -1454,7 +1453,7 @@ export default function CustomisePage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#FAF8F5] flex items-center justify-center">
+        <div className="min-h-screen bg-kurma-sand flex items-center justify-center">
           <div className="w-8 h-8 border-2 border-[#1C1B18] border-t-transparent rounded-full animate-spin" />
         </div>
       }

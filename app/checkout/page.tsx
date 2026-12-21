@@ -809,7 +809,7 @@ function CheckoutContent() {
   // ORDER CONFIRMED VIEW
   if (orderConfirmed) {
     return (
-      <div className="min-h-screen flex flex-col bg-[#FAF8F5] text-stone-900 selection:bg-[#eed08e] selection:text-[#072515]">
+      <div className="min-h-screen flex flex-col bg-kurma-cream text-stone-900 selection:bg-[#eed08e] selection:text-[#072515]">
         <Navbar cartCount={cartCount} onOpenCart={() => setIsCartOpen(true)} />
 
         <main className="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-12 sm:py-16">
@@ -903,7 +903,7 @@ function CheckoutContent() {
   // EMPTY CHECKOUT VIEW
   if (!loading && checkoutItems.length === 0) {
     return (
-      <div className="min-h-screen flex flex-col bg-[#FAF8F5] text-stone-900 selection:bg-[#eed08e] selection:text-[#072515]">
+      <div className="min-h-screen flex flex-col bg-kurma-cream text-stone-900 selection:bg-[#eed08e] selection:text-[#072515]">
         <Navbar cartCount={cartCount} onOpenCart={() => setIsCartOpen(true)} />
 
         <main className="flex-1 max-w-lg w-full mx-auto px-4 py-16 text-center space-y-6">
@@ -936,7 +936,7 @@ function CheckoutContent() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF8F5] text-stone-900 selection:bg-[#eed08e] selection:text-[#072515]">
+    <div className="min-h-screen flex flex-col bg-kurma-cream text-stone-900 selection:bg-[#eed08e] selection:text-[#072515]">
       <Navbar cartCount={cartCount} onOpenCart={() => setIsCartOpen(true)} />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
@@ -1578,7 +1578,7 @@ export default function CheckoutPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#FAF8F5] flex items-center justify-center">
+        <div className="min-h-screen bg-kurma-cream flex items-center justify-center">
           <div className="text-center space-y-3">
             <div className="size-10 border-2 border-[#072515] border-t-transparent rounded-full animate-spin mx-auto" />
             <p className="text-xs uppercase tracking-widest text-[#072515] font-semibold">

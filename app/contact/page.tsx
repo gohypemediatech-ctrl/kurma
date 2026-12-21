@@ -97,7 +97,7 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF8F5] text-stone-900 selection:bg-[#eed08e] selection:text-[#1C1B18]">
+    <div className="min-h-screen flex flex-col bg-kurma-cream text-stone-900 selection:bg-[#eed08e] selection:text-[#1C1B18]">
       {/* Navigation */}
       <Navbar cartCount={cartCount} onOpenCart={() => setIsCartOpen(true)} />
 
@@ -239,7 +239,7 @@ export default function ContactPage() {
             </div>
 
             {isSubmitted ? (
-              <div className="py-12 text-center space-y-5 bg-[#FAF7F2] border border-[#EAE3D8] rounded-2xl p-8 animate-in fade-in zoom-in-95 duration-200">
+              <div className="py-12 text-center space-y-5 bg-kurma-cream border border-[#EAE3D8] rounded-2xl p-8 animate-in fade-in zoom-in-95 duration-200">
                 <div className="w-16 h-16 rounded-full bg-[#092B20]/10 border border-[#092B20]/20 text-[#092B20] flex items-center justify-center mx-auto shadow-inner">
                   <CheckCircle2 className="w-9 h-9 stroke-[2.2]" />
                 </div>

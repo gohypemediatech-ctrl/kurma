@@ -109,6 +109,7 @@ export interface ProductCardItemProps {
   containerAspect?: string;
   objectFit?: string;
   cardBg?: string;
+  unifiedCard?: boolean;
 }
 
 export function ProductCardItem({
@@ -128,6 +129,7 @@ export function ProductCardItem({
   containerAspect,
   objectFit,
   cardBg,
+  unifiedCard = false,
 }: ProductCardItemProps) {
   const router = useRouter();
   const { isInWishlist, toggleWishlist } = useWishlist();
@@ -182,7 +184,7 @@ export function ProductCardItem({
       onClick={handleCardClick}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => { setIsHovered(false); setActiveImgIdx(0); }}
-      className="group relative flex flex-col cursor-pointer select-none"
+      className={`group relative flex flex-col cursor-pointer select-none ${unifiedCard ? "overflow-hidden rounded-2xl border border-[#092B20]/25 bg-kurma-cream shadow-sm" : ""}`}
       style={{
         opacity: isVisible ? 1 : 0,
         transform: isVisible ? "translateY(0)" : "translateY(40px)",
@@ -191,7 +193,7 @@ export function ProductCardItem({
     >
       {/* Modern Image Canvas */}
       <div
-        className={`relative w-full ${containerAspect || "aspect-[3/4]"} overflow-hidden rounded-xl flex items-center justify-center ${cardBg || (isDark ? "bg-[#E3E5EA] border border-[#28513B]/50 shadow-md" : "bg-[#E3E5EA] border border-[#DDD3C2] shadow-sm hover:shadow-md transition-shadow")
+        className={`relative w-full ${containerAspect || "aspect-[3/4]"} overflow-hidden ${unifiedCard ? "" : "rounded-xl"} flex items-center justify-center ${cardBg || (isDark ? "bg-[#E3E5EA] border border-[#28513B]/50 shadow-md" : "bg-[#E3E5EA] border border-[#DDD3C2] shadow-sm hover:shadow-md transition-shadow")
           }`}
       >
         {/* Primary image */}
@@ -304,9 +306,9 @@ export function ProductCardItem({
       </div>
 
       {/* Minimalist Info Row Directly Beneath Image */}
-      <div className="mt-0 flex items-start justify-between gap-2 px-3.5 py-3 rounded-b-2xl bg-[#FAF7F2] border border-t-0 border-[#E8E2D6] text-[#1C1B18]">
+      <div className={`mt-0 flex flex-1 items-start justify-between gap-2 bg-[#FAF7F2] text-[#1C1B18] ${unifiedCard ? "px-4 py-4 border-t border-[#092B20]/10" : "px-3.5 py-3 rounded-b-2xl border border-t-0 border-[#E8E2D6]"}`}>
         <div className="space-y-0.5 min-w-0 flex-1">
-          <h3 className="font-serif text-xs sm:text-[13px] font-medium tracking-tight leading-snug truncate transition-colors text-[#1C1B18] group-hover:text-[#092B20]">
+          <h3 className={`font-serif text-xs sm:text-[13px] font-medium tracking-tight leading-snug ${unifiedCard ? "line-clamp-2 min-h-[2.75em]" : "truncate"} transition-colors text-[#1C1B18] group-hover:text-[#092B20]`}>
             {cleanTitle}
           </h3>
           <div className="flex items-center gap-1.5 font-sans">

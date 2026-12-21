@@ -56,7 +56,7 @@ function SearchContent() {
   }, [query, selectedCategory]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF8F5] text-stone-900 selection:bg-[#eed08e] selection:text-[#1C1B18]">
+    <div className="min-h-screen flex flex-col bg-kurma-cream text-stone-900 selection:bg-[#eed08e] selection:text-[#1C1B18]">
       <Navbar cartCount={cartCount} onOpenCart={() => setIsCartOpen(true)} />
 
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
@@ -278,7 +278,7 @@ export default function SearchPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center bg-[#FAF8F5]">
+        <div className="min-h-screen flex items-center justify-center bg-kurma-cream">
           <div className="w-8 h-8 rounded-full border-2 border-[#8b5f10] border-t-transparent animate-spin" />
         </div>
       }

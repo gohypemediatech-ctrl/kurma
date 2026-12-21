@@ -1,5 +1,5 @@
 .hero {
-  background: #D6E0DA;
+  background: var(--color-kurma-sand);
   padding: 14px clamp(12px, 3.5vw, 56px) 0;
 }
 

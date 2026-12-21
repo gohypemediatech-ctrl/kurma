@@ -69,14 +69,14 @@ export default function AboutPage() {
   const { cartCount, setIsCartOpen } = useCart();
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF7F2] text-[#1C1B18] selection:bg-[#C5A45B] selection:text-[#092B20] font-serif">
+    <div className="min-h-screen flex flex-col bg-kurma-cream text-[#1C1B18] selection:bg-[#C5A45B] selection:text-[#092B20] font-serif">
       <Navbar cartCount={cartCount} onOpenCart={() => setIsCartOpen(true)} />
 
       <main className="flex-1 w-full overflow-x-hidden">
         {/* ================================================================= */}
         {/* 1. HERO BANNER                                                    */}
         {/* ================================================================= */}
-        <section className="bg-[#EFE8DC] pt-3.5 px-[clamp(12px,3.5vw,56px)]">
+        <section className="bg-kurma-cream pt-3.5 px-[clamp(12px,3.5vw,56px)]">
           <div className="relative max-w-[1800px] mx-auto h-[clamp(420px,46vw,680px)] overflow-hidden rounded-[clamp(22px,2.5vw,38px)] bg-[#382317]">
             <Image
               src="/kurma-images/about-hero-banner-v2-clean.jpg"

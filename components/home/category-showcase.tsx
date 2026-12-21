@@ -50,7 +50,7 @@ export function CategoryShowcase({ onAddToCart }: CategoryShowcaseProps) {
         <div className={styles.container}>
           <div className={styles.header}>
             <div>
-              <h2 id="collections-heading" className={styles.heading}>Featured <span className="text-[#c5a45b]">Products</span></h2>
+              <h2 id="collections-heading" className={styles.heading}>Featured <span className="text-kurma-green">Products</span></h2>
               <p className={styles.description}>Thoughtful gifts, elemental scents, and pieces for your daily rituals.</p>
             </div>
           </div>
@@ -78,7 +78,7 @@ export function CategoryShowcase({ onAddToCart }: CategoryShowcaseProps) {
       <div className={styles.container}>
         <div className={styles.header}>
           <div>
-            <h2 id="collections-heading" className={styles.heading}>Featured <span className="text-[#c5a45b]">Products</span></h2>
+            <h2 id="collections-heading" className={styles.heading}>Featured <span className="text-kurma-green">Products</span></h2>
             <p className={styles.description}>Thoughtful gifts, elemental scents, and pieces for your daily rituals.</p>
           </div>
           <p className={styles.count}>{products.length} products</p>

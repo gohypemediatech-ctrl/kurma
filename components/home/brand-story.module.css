@@ -1,4 +1,4 @@
-.section { padding: 32px clamp(16px, 3.5vw, 56px) clamp(48px, 5vw, 80px); background: #EFE8DC; }
+.section { padding: 32px clamp(16px, 3.5vw, 56px) clamp(48px, 5vw, 80px); background: var(--color-kurma-sand); }
 .story { display: grid; grid-template-columns: 57fr 43fr; max-width: 1360px; min-height: 600px; margin: 0 auto; overflow: hidden; border: 1px solid #143c2c; border-radius: 14px; background: #092b20; }
 .photograph { position: relative; min-height: 600px; background: #193a2b; }
 .image { object-fit: cover; object-position: center 60%; }

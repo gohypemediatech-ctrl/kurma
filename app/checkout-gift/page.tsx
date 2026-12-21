@@ -267,7 +267,7 @@ function CheckoutGiftContent() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#FAF8F5] flex items-center justify-center">
+      <div className="min-h-screen bg-kurma-cream flex items-center justify-center">
         <div className="w-10 h-10 border-3 border-[#1E1E1C] border-t-transparent rounded-full animate-spin" />
       </div>
     );
@@ -276,7 +276,7 @@ function CheckoutGiftContent() {
   // SUCCESS SCREEN
   if (orderPlaced) {
     return (
-      <div className="min-h-screen flex flex-col bg-[#FAF8F5] text-stone-900">
+      <div className="min-h-screen flex flex-col bg-kurma-cream text-stone-900">
         <Navbar cartCount={cartCount} onOpenCart={() => setIsCartOpen(true)} />
         <main className="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-12 sm:py-16">
           <div className="bg-white rounded-3xl border border-stone-200/90 shadow-xl p-6 sm:p-10 text-center space-y-6 animate-in fade-in duration-300">
@@ -342,7 +342,7 @@ function CheckoutGiftContent() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF8F5] text-stone-900 selection:bg-[#eed08e] selection:text-[#1C1B18]">
+    <div className="min-h-screen flex flex-col bg-kurma-cream text-stone-900 selection:bg-[#eed08e] selection:text-[#1C1B18]">
       <Navbar cartCount={cartCount} onOpenCart={() => setIsCartOpen(true)} />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
@@ -817,7 +817,7 @@ export default function CheckoutGiftPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#FAF8F5] flex items-center justify-center">
+        <div className="min-h-screen bg-kurma-cream flex items-center justify-center">
           <div className="w-8 h-8 border-2 border-[#1E1E1C] border-t-transparent rounded-full animate-spin" />
         </div>
       }

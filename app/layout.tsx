@@ -59,7 +59,7 @@ export default function RootLayout({
         "font-sans"
       )}
     >
-      <body className="min-h-screen w-full max-w-full overflow-x-clip relative flex flex-col bg-[#FAF7F2] text-[#1C1B18] selection:bg-[#C5A45B]/20 selection:text-[#092B20]">
+      <body className="min-h-screen w-full max-w-full overflow-x-clip relative flex flex-col bg-kurma-cream text-[#1C1B18] selection:bg-[#C5A45B]/20 selection:text-[#092B20]">
         <Preloader />
         <SmoothScrollProvider>
           <CurrencyProvider>

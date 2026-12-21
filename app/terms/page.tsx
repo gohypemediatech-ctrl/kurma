@@ -9,7 +9,7 @@ export default function TermsPage() {
   const { cartCount, setIsCartOpen } = useCart();
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF7F2] text-[#1C1B18] selection:bg-[#EADBCC] font-sans">
+    <div className="min-h-screen flex flex-col bg-kurma-cream text-[#1C1B18] selection:bg-[#EADBCC] font-sans">
       <Navbar cartCount={cartCount} onOpenCart={() => setIsCartOpen(true)} />
 
       <main className="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-14 md:pt-16 pb-16 sm:pb-28">

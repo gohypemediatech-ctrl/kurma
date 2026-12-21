@@ -234,7 +234,7 @@ function TrackOrderContent() {
   const currentItem = orderItems[activeItemIdx] || orderItems[0];
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF7F2] text-[#1C1B18] selection:bg-[#EADBCC] font-sans">
+    <div className="min-h-screen flex flex-col bg-kurma-cream text-[#1C1B18] selection:bg-[#EADBCC] font-sans">
       <Navbar cartCount={cartCount} onOpenCart={() => setIsCartOpen(true)} />
 
       <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-12 pb-14 sm:pb-20">
@@ -687,7 +687,7 @@ export default function TrackOrderPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#FAF7F2] flex items-center justify-center font-serif text-[#092B20] text-sm">
+        <div className="min-h-screen bg-kurma-cream flex items-center justify-center font-serif text-[#092B20] text-sm">
           Loading live consignment telemetry...
         </div>
       }

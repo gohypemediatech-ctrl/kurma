@@ -1,9 +1,9 @@
-.section { padding: 0 clamp(16px, 3.5vw, 56px) 56px; background: #EFE8DC; color: #092b20; }
+.section { padding: 0 clamp(16px, 3.5vw, 56px) 56px; background: var(--color-kurma-sand); color: #092b20; }
 .header { max-width: 1360px; margin: 0 auto 48px; display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; padding-bottom: 16px; border-bottom: 1px solid rgba(197,164,91,0.25); }
 .heading { margin: 0; font-family: "Playfair Display", Georgia, serif; font-size: clamp(28px, 3.8vw, 48px); line-height: 1.0; font-weight: 400; letter-spacing: -.02em; }
-.headingAccent { color: #c5a45b; }
+.headingAccent { color: var(--color-kurma-green); }
 .header p { margin: 12px 0 0; color: #6b665c; font-size: 14px; line-height: 1.6; letter-spacing: 0.013em; }
-.label { font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; color: #c5a45b; }
+.label { font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-kurma-green); }
 .scrollHint { display: none; }
 
 /* Alternating rows container */
