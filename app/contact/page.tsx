@@ -195,7 +195,7 @@ export default function ContactPage() {
               </h2>
               <div className="flex items-center justify-center lg:justify-start gap-3">
                 <a
-                  href="https://instagram.com"
+                  href="https://www.instagram.com/kurmaluxury/"
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Instagram"
@@ -213,7 +213,7 @@ export default function ContactPage() {
                   <TwitterXIcon className="w-4 h-4" />
                 </a>
                 <a
-                  href="https://facebook.com"
+                  href="https://www.facebook.com/profile.php?id=61597625393009"
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Facebook"

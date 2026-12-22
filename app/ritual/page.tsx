@@ -35,22 +35,22 @@ export default function RitualPage() {
     {
       icon: Leaf,
       title: "100% Charcoal-Free",
-      desc: "Made without industrial charcoal, synthetic binders, or petroleum fixatives. Burns clean with zero black wall soot.",
+      desc: "Crafted without industrial charcoal, our incense offers a cleaner-burning experience, without relying on conventional charcoal-based formulations.",
     },
     {
       icon: Droplets,
-      title: "Pure Temple Resins",
-      desc: "Pure Indian Sandalwood, Agarwood, Loban, Guggul, and flower powders ground fresh in heritage artisanal ateliers.",
+      title: "Precision-Crafted Fragrance",
+      desc: "Each stick is individually hand-dipped in carefully formulated, laboratory-tested fragrance oils, developed for a rich, balanced and consistent aromatic experience.",
     },
     {
       icon: ShieldCheck,
       title: "Solid Cast Brass",
-      desc: "Heavy, heirloom-grade brass burner hand-finished in Moradabad to endure for generations without fading.",
+      desc: "Heavy, heirloom-grade brass burners, hand-finished in Moradabad, designed to endure for generations with timeless elegance.",
     },
     {
       icon: Heart,
       title: "Sustained Longevity",
-      desc: "Each stick burns evenly for 55 to 65 minutes, leaving a lasting delicate scent that lingers harmoniously for hours.",
+      desc: "Each stick burns evenly for 55 to 65 minutes, releasing a delicate, lasting fragrance that lingers harmoniously for hours.",
     },
   ];
 
@@ -103,10 +103,10 @@ export default function RitualPage() {
         <section className="bg-white rounded-3xl border border-stone-200/80 p-5 sm:p-8 md:p-12 lg:p-16 space-y-10">
           <div className="text-center space-y-2.5 max-w-2xl mx-auto">
             <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-medium tracking-tight leading-tight text-stone-900">
-              Our Botanical Purity Oath
+              Our Craft &amp; Quality Promise
             </h2>
             <p className="text-xs sm:text-sm lg:text-base text-stone-500 font-sans font-normal tracking-wide leading-relaxed">
-              Every stick is hand-rolled by master generational artisans using ethical wild-harvested herbs, rare botanical resins, and zero chemical accelerators.
+              Every KURMA incense stick is precision-crafted using a bamboo-free formulation, then individually hand-dipped in carefully developed, laboratory-tested fragrance oils. A thoughtful blend of traditional Indian incense craftsmanship and modern fragrance expertise, created to elevate every ritual.
             </p>
           </div>
 

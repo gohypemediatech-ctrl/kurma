@@ -176,7 +176,7 @@ export function Footer() {
             </h3>
             <div className="flex items-center gap-2.5 sm:gap-3 mb-3 sm:mb-4">
               <a
-                href="https://instagram.com"
+                href="https://www.instagram.com/kurmaluxury/"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram"
@@ -185,7 +185,7 @@ export function Footer() {
                 <InstagramIcon className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
               </a>
               <a
-                href="https://facebook.com"
+                href="https://www.facebook.com/profile.php?id=61597625393009"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Facebook"

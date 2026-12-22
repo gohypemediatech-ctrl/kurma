@@ -91,12 +91,13 @@ export const PRODUCTS: ProductSKU[] = [
     gallery: productImages["marble-gift-box"].gallery,
     badge: "Flagship Suite",
     description:
-      "The definitive Kurma heirloom set. Housed in an emerald-veined green marble trunk with solid brass lock, containing all 5 Element fragrance boxes, the solid brass turtle incense holder, keepsake medallion, premium bookmark, and guide booklet.",
+      "The definitive Kurma heirloom set. Housed in an emerald-veined green marble trunk with solid brass lock, containing all 5 Element fragrance boxes, the solid brass turtle incense holder, keepsake medallion, premium bookmark, Pashmina pocket square, and guide booklet.",
     details: [
       "Includes all 5 Element fragrance boxes (135 total sticks)",
       "Solid cast brass turtle incense stand with single-hole burner",
       "Antiqued brass keepsake medallion engraved with the 5 elements",
       "Textured gold-foil paper bookmark with handmade emerald silk tassel",
+      "Hand-finished Pashmina pocket square",
       "The Kurma Story and elemental fragrance ritual guide",
       "Solid lockable clasp and gold-plated corner brackets",
     ],

@@ -87,7 +87,7 @@ export default function ShopPage() {
         <div className="relative max-w-[1800px] mx-auto">
           <div className="relative w-full aspect-[16/9] max-h-[680px] overflow-hidden rounded-[clamp(22px,2.5vw,38px)] bg-[#382317]">
             <Image
-              src="/images/shop/shop-hero-banner-v2-clean.jpg"
+              src="/images/banner/hero-banner-shop-v3.jpg"
               alt="Kurma Sacred Collection"
               fill
               priority
