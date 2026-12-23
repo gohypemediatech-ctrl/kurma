@@ -204,15 +204,6 @@ export default function ContactPage() {
                   <InstagramIcon className="w-4 h-4" />
                 </a>
                 <a
-                  href="https://x.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Twitter X"
-                  className="w-10 h-10 rounded-full bg-[#F3EDE2] hover:bg-[#E8D9AE] border border-[#DDD3C2] text-[#6B5A3E] hover:text-[#1C1B18] flex items-center justify-center transition-all cursor-pointer shadow-2xs active:scale-95"
-                >
-                  <TwitterXIcon className="w-4 h-4" />
-                </a>
-                <a
                   href="https://www.facebook.com/profile.php?id=61597625393009"
                   target="_blank"
                   rel="noopener noreferrer"
