@@ -20,7 +20,7 @@ interface PresetConfig {
 const PRESET_CONFIG: Record<SmokePreset, PresetConfig> = {
   hero: { x: 831.0, y: 375.0, naturalW: 1344, naturalH: 756, objectPosition: "center" },
   "hero-mobile": { x: 415, y: 398, naturalW: 768, naturalH: 1376, objectPosition: "center" },
-  shop: { x: 352.5, y: 395.0, naturalW: 1344, naturalH: 756, objectPosition: "center", objectPositionY: 0.72 },
+  shop: { x: 363.0, y: 332.0, naturalW: 1344, naturalH: 756, objectPosition: "center", objectPositionY: 0.72 },
   about: { x: 604.0, y: 272.0, naturalW: 1024, naturalH: 576, objectPosition: "center" },
   contact: { x: 894.5, y: 354.5, naturalW: 1376, naturalH: 768, objectPosition: "center" },
 };

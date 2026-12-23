@@ -737,7 +737,7 @@ export default function ProductDetailPage() {
               <div className="space-y-2">
                 <h1 className="text-2xl sm:text-3xl lg:text-[32px] font-serif font-medium text-stone-900 tracking-tight leading-tight">
                   {product.id === "fragrance-earth" || product.id === "fragance-earth"
-                    ? "The Essence of Earth (With Brass Stand)"
+                    ? "Earth Essence (The Essence of Earth)"
                     : product.id === "marble-gift-box"
                       ? "Elements in Harmony Heritage Marble Gift Box"
                       : product.name}

@@ -103,7 +103,7 @@ const BOX_OPTIONS: BoxOption[] = [
     title: "The Heritage Box",
     size: "8 x 8 x 4 cm",
     capacity: 4,
-    price: 650,
+    price: 3069,
     image: "/uploads/product-1796625774305-ks7oriq.png",
     description: "Classic textured heirloom wood finish with antiqued brass clasp.",
   },
