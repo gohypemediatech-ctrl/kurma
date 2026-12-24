@@ -1,3 +1,6 @@
+import { POST as validateDiscount } from "@/app/api/discounts/validate/route";
+import { getProductById } from "@/lib/products";
+import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { INITIAL_ORDERS, computeOrderTrackingTimeline, cleanOrderNumber, AdminOrder } from "@/lib/orders";
@@ -197,6 +200,37 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   try {
     const body = await req.json();
+    if (!Array.isArray(body.items) || !body.items.length) {
+      return NextResponse.json({ error: "Your cart is empty." }, { status: 400 });
+    }
+    for (const item of body.items) {
+      const id = item.productId || item.sku || item.id;
+      const product = await prisma.product.findUnique({ where: { id } }) || getProductById(id);
+      if (!product || !Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 100 || ("inStock" in product && !product.inStock) || (product.stock !== undefined && item.quantity > product.stock)) {
+        return NextResponse.json({ error: "An item is unavailable or has an invalid quantity." }, { status: 400 });
+      }
+      let customizationTotal = 0;
+      for (const field of getProductById(id)?.customizationFields || []) {
+        const selected = field.options?.find(option => option.label === item.customizations?.[field.id]);
+        customizationTotal += selected?.priceDelta || 0;
+      }
+      item.price = product.price + customizationTotal;
+      item.name = product.name;
+    }
+    const subtotal = body.items.reduce((sum: number, item: { price: number; quantity: number }) => sum + item.price * item.quantity, 0);
+    let discountAmount = 0;
+    if (body.couponCode || body.discountCode) {
+      const result = await validateDiscount(new Request("http://localhost/api/discounts/validate", {
+        method: "POST", body: JSON.stringify({ code: body.couponCode || body.discountCode, items: body.items, subtotal }),
+      }));
+      const discount = await result.json();
+      if (!result.ok) return NextResponse.json({ error: discount.error }, { status: 400 });
+      discountAmount = discount.discountAmount;
+    }
+    body.totalAmount = Math.max(0, subtotal - discountAmount);
+    body.paymentStatus = "Pending";
+    body.fulfillmentStatus = body.paymentMethod === "Cash on Delivery" ? "Confirmed" : "Unfulfilled";
+    body.orderNumber = `KURMA-${randomUUID()}`;
     const {
       orderNumber: requestedOrderNumber,
       customerName,
@@ -233,7 +267,7 @@ export async function POST(req: Request) {
 
     const randomSuffix = Math.floor(10000 + Math.random() * 90000);
     const finalOrderNumber = requestedOrderNumber || `KURMA-${randomSuffix}`;
-    const awb = trackingNumber || `BD-${Math.floor(10000000 + Math.random() * 90000000)}`;
+    const awb = null;
     const now = new Date();
     const dateFormatted = `${now.getDate().toString().padStart(2, "0")}/${(now.getMonth() + 1).toString().padStart(2, "0")}/${now.getFullYear()}`;
 
@@ -251,7 +285,7 @@ export async function POST(req: Request) {
         boxImage: boxImage || items?.[0]?.image || "/uploads/product-1796625730918-ex50rwp.png",
         totalAmount: Number(totalAmount) || 0,
         paymentMethod: paymentMethod || "Online Payment",
-        paymentStatus: paymentStatus || "Paid",
+        paymentStatus: "Pending",
         fulfillmentStatus: fulfillmentStatus || "Processing",
         channel: channel || "Kurma Sanctuary",
         status: "CONFIRMED",

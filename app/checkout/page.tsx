@@ -1,15 +1,15 @@
 "use client";
 
-import React, { useState, useEffect, useMemo, useRef, Suspense, useCallback } from "react";
+import React, { useState, useEffect, useMemo, Suspense, useCallback } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { loadRazorpay, type RazorpayPayment } from "@/lib/razorpay-client";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { useCart } from "@/lib/cart-context";
 import { useProducts } from "@/lib/products-context";
 import {
-  ProductSKU,
   getProductById,
   createCartItemId,
 } from "@/lib/products";
@@ -30,42 +30,7 @@ import {
   Loader2,
   X,
   ChevronDown,
-  Calendar,
 } from "lucide-react";
-
-const INDIAN_STATES = [
-  "Andhra Pradesh",
-  "Arunachal Pradesh",
-  "Assam",
-  "Bihar",
-  "Chandigarh",
-  "Chhattisgarh",
-  "Delhi",
-  "Goa",
-  "Gujarat",
-  "Haryana",
-  "Himachal Pradesh",
-  "Jammu and Kashmir",
-  "Jharkhand",
-  "Karnataka",
-  "Kerala",
-  "Madhya Pradesh",
-  "Maharashtra",
-  "Manipur",
-  "Meghalaya",
-  "Mizoram",
-  "Nagaland",
-  "Odisha",
-  "Punjab",
-  "Rajasthan",
-  "Sikkim",
-  "Tamil Nadu",
-  "Telangana",
-  "Tripura",
-  "Uttar Pradesh",
-  "Uttarakhand",
-  "West Bengal",
-];
 
 interface CheckoutItem {
   id: string;
@@ -113,7 +78,6 @@ function getStoredCartItems(): CheckoutItem[] {
 }
 
 function CheckoutContent() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const { cartItems, cartCount, setIsCartOpen, clearCart, updateQuantity, removeItem } = useCart();
   const { products, getProduct } = useProducts();
@@ -139,13 +103,6 @@ function CheckoutContent() {
     notes: "",
   });
 
-  // Card information fields for card payment visualization
-  const [cardInfo, setCardInfo] = useState({
-    number: "",
-    expiry: "",
-    cvv: "",
-  });
-
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [paymentMethod, setPaymentMethod] = useState<"card" | "cod">("card");
   const [couponCode, setCouponCode] = useState("");
@@ -160,22 +117,7 @@ function CheckoutContent() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [orderConfirmed, setOrderConfirmed] = useState<any | null>(null);
 
-  // OTP Verification Modal State
-  const [isOtpModalOpen, setIsOtpModalOpen] = useState(false);
-  const [otpDigits, setOtpDigits] = useState<string[]>(["", "", "", "", "", ""]);
-  const [otpError, setOtpError] = useState<string | null>(null);
-  const [isVerifyingOtp, setIsVerifyingOtp] = useState(false);
-  const [resendCountdown, setResendCountdown] = useState(30);
-  const otpInputRefs = useRef<(HTMLInputElement | null)[]>([]);
-
-  // Timer countdown for resending OTP
-  useEffect(() => {
-    let timer: NodeJS.Timeout;
-    if (isOtpModalOpen && resendCountdown > 0) {
-      timer = setTimeout(() => setResendCountdown((prev) => prev - 1), 1000);
-    }
-    return () => clearTimeout(timer);
-  }, [isOtpModalOpen, resendCountdown]);
+  const [paymentError, setPaymentError] = useState<string | null>(null);
 
   // Initialize selected product(s) dynamically
   useEffect(() => {
@@ -497,9 +439,49 @@ function CheckoutContent() {
         }),
       });
 
-      const data = await res.json();
+      let data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.error || "Could not save order.");
+      if (paymentMethod !== "cod") {
+        await loadRazorpay();
+        const gatewayResponse = await fetch("/api/razorpay/order", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ orderId: data.order.id }),
+        });
+        const gateway = await gatewayResponse.json();
+        if (!gatewayResponse.ok) throw new Error(gateway.error || "Could not start payment.");
+        const paymentResult = await new Promise<{ success: boolean; order: { orderNumber: string; totalAmount: number } } | null>((resolve, reject) => {
+          let verifyingPayment = false;
+          const checkout = new window.Razorpay({
+            key: gateway.keyId, order_id: gateway.order.id,
+            amount: gateway.order.amount, currency: "INR", name: "Kurma Luxury",
+            prefill: { name: formData.fullName, email: formData.email, contact: formData.phone },
+            theme: { color: "#28513B" },
+            modal: { ondismiss: () => {
+              if (!verifyingPayment) resolve(null);
+            } },
+            handler: async (payment: RazorpayPayment) => {
+              verifyingPayment = true;
+              try {
+                const response = await fetch("/api/razorpay/verify", {
+                  method: "POST", headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify(payment),
+                });
+                const verified = await response.json();
+                if (!response.ok) throw new Error(verified.error || "Payment verification failed. Please contact support before paying again.");
+                resolve(verified);
+              } catch (error) { reject(error); }
+            },
+          });
+          checkout.open();
+        });
+        if (paymentResult === null) {
+          setPaymentError("Payment cancelled. Your cart has been kept. You can try again when ready.");
+          return;
+        }
+        data = paymentResult;
+      }
 
-      if (res.ok && data.success) {
+      if (data.success) {
         setCouponDiscount(data.discountAmount || 0);
         setAppliedCoupon(data.code);
         setCouponMessage({
@@ -612,7 +594,7 @@ function CheckoutContent() {
     return Object.keys(errs).length === 0;
   };
 
-  // Step 1: Initiate Order Placement & Trigger OTP Popup
+  // Validate delivery details before starting checkout
   const handleInitiateOrder = (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -629,86 +611,13 @@ function CheckoutContent() {
       return;
     }
 
-    // Form is valid: open OTP verification popup
-    setOtpDigits(["", "", "", "", "", ""]);
-    setOtpError(null);
-    setResendCountdown(30);
-    setIsOtpModalOpen(true);
-
-    setTimeout(() => {
-      otpInputRefs.current[0]?.focus();
-    }, 120);
-  };
-
-  // OTP Input & Paste Handlers
-  const handleOtpPaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
-    e.preventDefault();
-    const pasted = e.clipboardData.getData("text") || "";
-    const clean = pasted.replace(/[^0-9]/g, "");
-    if (!clean) return;
-
-    const digits = clean.slice(0, 6).split("");
-    const next = ["", "", "", "", "", ""];
-    for (let i = 0; i < digits.length; i++) {
-      next[i] = digits[i];
-    }
-    setOtpDigits(next);
-    setOtpError(null);
-
-    const nextFocus = Math.min(digits.length, 5);
-    otpInputRefs.current[nextFocus]?.focus();
-  };
-
-  const handleOtpChange = (index: number, val: string) => {
-    const clean = val.replace(/[^0-9]/g, "");
-
-    if (clean.length > 1) {
-      const digits = clean.slice(0, 6).split("");
-      const next = ["", "", "", "", "", ""];
-      for (let i = 0; i < digits.length; i++) {
-        next[i] = digits[i];
-      }
-      setOtpDigits(next);
-      setOtpError(null);
-      const nextFocus = Math.min(digits.length, 5);
-      otpInputRefs.current[nextFocus]?.focus();
-      return;
-    }
-
-    const next = [...otpDigits];
-    next[index] = clean ? clean.slice(-1) : "";
-    setOtpDigits(next);
-    setOtpError(null);
-
-    if (clean && index < 5) {
-      otpInputRefs.current[index + 1]?.focus();
-    }
-  };
-
-  const handleOtpKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Backspace" && !otpDigits[index] && index > 0) {
-      otpInputRefs.current[index - 1]?.focus();
-    } else if (e.key === "ArrowLeft" && index > 0) {
-      otpInputRefs.current[index - 1]?.focus();
-    } else if (e.key === "ArrowRight" && index < 5) {
-      otpInputRefs.current[index + 1]?.focus();
-    } else if (e.key === "Enter") {
-      e.preventDefault();
-      handleVerifyOtpAndPlaceOrder();
-    }
-  };
-
-  // Step 2: Verify OTP & Finalize Order (validation removed: accept any entered OTP)
-  const handleVerifyOtpAndPlaceOrder = async () => {
-    setIsVerifyingOtp(true);
-    setOtpError(null);
-
-    await executeFinalizeOrder();
+    if (!isSubmitting) void executeFinalizeOrder();
   };
 
   // Step 3: Save order to backend & database
   const executeFinalizeOrder = async () => {
     setIsSubmitting(true);
+    setPaymentError(null);
 
     const randomSuffix = Math.floor(10000 + Math.random() * 90000);
     const generatedOrderNumber = `KURMA-${randomSuffix}`;
@@ -732,7 +641,7 @@ function CheckoutContent() {
       couponCode: appliedCoupon || null,
       discountAmount: couponDiscount,
       paymentMethod: paymentMethod === "cod" ? "Cash on Delivery" : "Debit / Credit / UPI",
-      paymentStatus: paymentMethod === "cod" ? "Payment pending" : "Paid",
+      paymentStatus: "Pending",
       fulfillmentStatus: "Processing",
       channel: "Online Storefront",
       carrier: "BlueDart Express",
@@ -765,9 +674,40 @@ function CheckoutContent() {
         body: JSON.stringify(orderPayload),
       });
 
-      const data = await res.json();
+      let data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.error || "Could not save order.");
+      if (paymentMethod !== "cod") {
+        await loadRazorpay();
+        const gatewayResponse = await fetch("/api/razorpay/order", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ orderId: data.order.id }),
+        });
+        const gateway = await gatewayResponse.json();
+        if (!gatewayResponse.ok) throw new Error(gateway.error || "Could not start payment.");
+        data = await new Promise<{ success: boolean; order: { orderNumber: string; totalAmount: number } }>((resolve, reject) => {
+          const checkout = new window.Razorpay({
+            key: gateway.keyId, order_id: gateway.order.id,
+            amount: gateway.order.amount, currency: "INR", name: "Kurma Luxury",
+            prefill: { name: formData.fullName, email: formData.email, contact: formData.phone },
+            theme: { color: "#28513B" },
+            modal: { ondismiss: () => reject(new Error("Payment cancelled. Your cart has been kept.")) },
+            handler: async (payment: RazorpayPayment) => {
+              try {
+                const response = await fetch("/api/razorpay/verify", {
+                  method: "POST", headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify(payment),
+                });
+                const verified = await response.json();
+                if (!response.ok) throw new Error(verified.error || "Payment verification failed. Please contact support before paying again.");
+                resolve(verified);
+              } catch (error) { reject(error); }
+            },
+          });
+          checkout.open();
+        });
+      }
 
-      if (res.ok && data.success) {
+      if (data.success) {
         try {
           localStorage.removeItem("kurma_buy_now_item");
         } catch { }
@@ -783,25 +723,23 @@ function CheckoutContent() {
           sessionStorage.removeItem("kurma_active_abandoned_id");
         } catch { }
 
-        setIsOtpModalOpen(false);
         setOrderConfirmed({
-          orderNumber: generatedOrderNumber,
+          orderNumber: data.order.orderNumber,
           customerName: formData.fullName.trim(),
           customerEmail: formData.email.trim(),
           customerPhone: formData.phone.trim(),
           address: `${completeStreetAddress}, ${formData.city.trim()}, ${formData.state.trim()} - ${formData.pincode.trim()}`,
-          total: grandTotal,
+          total: data.order.totalAmount,
           paymentMethod: paymentMethod === "cod" ? "Cash on Delivery" : "Debit / Credit / UPI",
           items: checkoutItems,
         });
       } else {
-        setOtpError(data.error || "Could not complete order. Please try again.");
+        setPaymentError(data.error || "Could not complete order. Please try again.");
       }
     } catch (err: any) {
       console.error("Error creating order:", err);
-      setOtpError("Network error while submitting order. Please check your connection.");
+      setPaymentError(err instanceof Error ? err.message : "Could not complete checkout. Please try again.");
     } finally {
-      setIsVerifyingOtp(false);
       setIsSubmitting(false);
     }
   };
@@ -1168,7 +1106,7 @@ function CheckoutContent() {
                         }`}
                     >
                       <CreditCard className="size-4 shrink-0" />
-                      <span>Debit / Credit Card</span>
+                      <span>UPI / Card / Net Banking</span>
                     </button>
 
                     <button
@@ -1184,58 +1122,8 @@ function CheckoutContent() {
                     </button>
                   </div>
 
-                  {/* Card Information Sub-Form when Card is selected */}
                   {paymentMethod === "card" && (
-                    <div className="space-y-3.5 pt-2 animate-in fade-in duration-200">
-                      <h3 className="text-xs sm:text-sm font-semibold text-stone-800">
-                        Card Information
-                      </h3>
-
-                      <div>
-                        <label className="block text-xs font-semibold text-stone-700 mb-1.5">
-                          Card Number
-                        </label>
-                        <input
-                          type="text"
-                          placeholder="Input card number"
-                          value={cardInfo.number}
-                          onChange={(e) => setCardInfo({ ...cardInfo, number: e.target.value })}
-                          className="w-full px-4 py-3 rounded-xl border border-stone-200 hover:border-stone-300 text-xs sm:text-sm outline-none bg-white focus:border-[#072515] transition"
-                        />
-                      </div>
-
-                      <div className="grid grid-cols-2 gap-3.5">
-                        <div>
-                          <label className="block text-xs font-semibold text-stone-700 mb-1.5">
-                            Expiration Date
-                          </label>
-                          <div className="relative">
-                            <input
-                              type="text"
-                              placeholder="Select date"
-                              value={cardInfo.expiry}
-                              onChange={(e) => setCardInfo({ ...cardInfo, expiry: e.target.value })}
-                              className="w-full px-4 py-3 rounded-xl border border-stone-200 hover:border-stone-300 text-xs sm:text-sm outline-none bg-white focus:border-[#072515] transition pr-10"
-                            />
-                            <Calendar className="size-4 text-stone-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                          </div>
-                        </div>
-
-                        <div>
-                          <label className="block text-xs font-semibold text-stone-700 mb-1.5">
-                            Security Code (CVV)
-                          </label>
-                          <input
-                            type="password"
-                            maxLength={4}
-                            placeholder="Enter Security Code (CVV)"
-                            value={cardInfo.cvv}
-                            onChange={(e) => setCardInfo({ ...cardInfo, cvv: e.target.value })}
-                            className="w-full px-4 py-3 rounded-xl border border-stone-200 hover:border-stone-300 text-xs sm:text-sm outline-none bg-white focus:border-[#072515] transition"
-                          />
-                        </div>
-                      </div>
-                    </div>
+                    <p className="text-sm text-stone-600">Pay securely with UPI, cards or net banking through Razorpay.</p>
                   )}
 
                   {/* Cash on Delivery Notice when COD is selected */}
@@ -1424,12 +1312,12 @@ function CheckoutContent() {
                 </p>
               </div>
 
+              {paymentError && <p role="alert" className="text-sm text-red-600">{paymentError}</p>}
               {/* PLACE ORDER BUTTON - Color #28513B & White Text */}
               <button
                 type="submit"
                 form="main-checkout-form"
-                onClick={handleInitiateOrder}
-                disabled={isSubmitting || isOtpModalOpen}
+                disabled={isSubmitting}
                 className="w-full py-4 px-6 rounded-xl bg-[#28513B] hover:bg-[#28513B]/90 text-white text-sm sm:text-base font-bold uppercase tracking-wider transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer disabled:opacity-75 mt-2"
               >
                 {isSubmitting ? (
@@ -1448,125 +1336,6 @@ function CheckoutContent() {
           </div>
         </div>
 
-        {/* ==================================================================== */}
-        {/* OTP VERIFICATION POPUP MODAL (Consistent Kurma Luxury Design)        */}
-        {/* ==================================================================== */}
-        {isOtpModalOpen && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-stone-900/65 backdrop-blur-xs animate-in fade-in duration-200">
-            <div className="w-full max-w-md bg-white rounded-3xl border border-[#eed08e]/70 shadow-2xl p-6 sm:p-8 space-y-6 relative animate-in zoom-in-95 duration-200">
-              {/* Close Button */}
-              <button
-                type="button"
-                onClick={() => {
-                  if (!isVerifyingOtp) {
-                    try {
-          sessionStorage.removeItem("kurma_active_abandoned_id");
-        } catch { }
-
-        setIsOtpModalOpen(false);
-                    setOtpError(null);
-                  }
-                }}
-                disabled={isVerifyingOtp}
-                className="absolute top-4 right-4 p-2 rounded-full text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition disabled:opacity-40 cursor-pointer"
-                aria-label="Close OTP popup"
-              >
-                <X className="size-4" />
-              </button>
-
-              {/* Header */}
-              <div className="text-center space-y-1.5 pt-1">
-                <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#072515]">
-                  Order Verification
-                </h3>
-                <p className="text-xs text-stone-600 max-w-xs mx-auto leading-relaxed">
-                  Enter the 6-digit verification code sent to{" "}
-                  <strong className="text-stone-900 font-semibold break-all">
-                    {formData.email || "your email address"}
-                  </strong>
-                </p>
-              </div>
-
-              {/* 6 Digit Input Boxes */}
-              <div className="space-y-3">
-                <div className="grid grid-cols-6 gap-2 sm:gap-2.5">
-                  {otpDigits.map((digit, idx) => (
-                    <input
-                      key={idx}
-                      ref={(el) => {
-                        otpInputRefs.current[idx] = el;
-                      }}
-                      type="text"
-                      inputMode="numeric"
-                      autoComplete="one-time-code"
-                      pattern="[0-9]*"
-                      maxLength={6}
-                      value={digit}
-                      onChange={(e) => handleOtpChange(idx, e.target.value)}
-                      onKeyDown={(e) => handleOtpKeyDown(idx, e)}
-                      onPaste={handleOtpPaste}
-                      disabled={isVerifyingOtp}
-                      className={`h-12 sm:h-14 text-center text-lg sm:text-xl font-bold font-mono rounded-xl border-2 transition-all outline-none ${digit
-                        ? "border-[#072515] bg-white ring-2 ring-[#eed08e]/30 text-[#072515]"
-                        : "border-stone-200 bg-[#FAF8F5] text-stone-800 focus:border-[#072515] focus:bg-white"
-                        } ${otpError ? "border-red-500 focus:border-red-500" : ""}`}
-                    />
-                  ))}
-                </div>
-
-                {/* Error Message */}
-                {otpError && (
-                  <p className="text-[11px] text-red-600 font-medium flex items-center justify-center gap-1.5 animate-in fade-in">
-                    <AlertCircle className="size-3.5 shrink-0" />
-                    <span>{otpError}</span>
-                  </p>
-                )}
-              </div>
-
-              {/* CTA Buttons */}
-              <div className="space-y-2.5">
-                <button
-                  type="button"
-                  onClick={handleVerifyOtpAndPlaceOrder}
-                  disabled={isVerifyingOtp}
-                  className="w-full py-3.5 px-6 rounded-xl bg-[#28513B] hover:bg-[#28513B]/90 text-white text-xs sm:text-sm font-bold uppercase tracking-wider transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer disabled:opacity-75"
-                >
-                  {isVerifyingOtp ? (
-                    <>
-                      <Loader2 className="size-4 animate-spin text-white" />
-                      <span>Verifying Code &amp; Securing Order...</span>
-                    </>
-                  ) : (
-                    <span>Confirm &amp; Place Order • ₹{grandTotal.toLocaleString("en-IN")}</span>
-                  )}
-                </button>
-
-                {/* Resend Code Countdown */}
-                <div className="flex items-center justify-between text-xs text-stone-500 pt-1">
-                  <span>Didn&apos;t receive the code?</span>
-                  {resendCountdown > 0 ? (
-                    <span className="font-mono text-stone-400">
-                      Resend in {resendCountdown}s
-                    </span>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setResendCountdown(30);
-                        setOtpError(null);
-                        setOtpDigits(["", "", "", "", "", ""]);
-                        otpInputRefs.current[0]?.focus();
-                      }}
-                      className="font-semibold text-[#072515] hover:text-[#c0881b] hover:underline cursor-pointer"
-                    >
-                      Resend Code
-                    </button>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
       </main>
 
       <Footer />

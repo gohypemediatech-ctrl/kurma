@@ -1,3 +1,4 @@
+import { prisma } from "@/lib/prisma";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function POST(req: NextRequest) {
@@ -13,15 +14,15 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json();
-    const amount = Math.round(Number(body.amount) * 100); // Razorpay expects paise
-    const currency = body.currency || "INR";
-    const receipt = body.receipt || `kurma_${Date.now()}`;
-
-    if (!amount || amount <= 0) {
-      return NextResponse.json(
-        { success: false, error: "Invalid amount" },
-        { status: 400 }
-      );
+    const savedOrder = typeof body.orderId === "string" ? await prisma.order.findUnique({ where: { id: body.orderId } }) : null;
+    if (!savedOrder || savedOrder.paymentStatus !== "Pending" || savedOrder.paymentMethod === "Cash on Delivery") {
+      return NextResponse.json({ error: "Invalid pending order" }, { status: 400 });
+    }
+    const amount = savedOrder.totalAmount * 100;
+    const currency = "INR";
+    const receipt = savedOrder.id;
+    if (!Number.isSafeInteger(amount) || amount < 100) {
+      return NextResponse.json({ error: "Online payment requires at least ?1." }, { status: 400 });
     }
 
     const auth = Buffer.from(`${keyId}:${keySecret}`).toString("base64");
@@ -31,7 +32,7 @@ export async function POST(req: NextRequest) {
         Authorization: `Basic ${auth}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ amount, currency, receipt }),
+      body: JSON.stringify({ amount, currency, receipt, notes: { localOrderId: savedOrder.id } }),
     });
 
     const data = await response.json();
@@ -47,9 +48,9 @@ export async function POST(req: NextRequest) {
       order: data,
       keyId,
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
-      { success: false, error: error?.message || "Internal server error" },
+      { success: false, error: error instanceof Error ? error.message : "Internal server error" },
       { status: 500 }
     );
   }
