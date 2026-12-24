@@ -716,8 +716,8 @@ export default function OrderDetailsPage({
                       <p>{order.shippingAddress}</p>
                     ) : (
                       <div className="space-y-1">
-                        {order.shippingAddress.name && (
-                          <p className="font-bold text-stone-900 text-sm">{order.shippingAddress.name}</p>
+                        {(order.shippingAddress.fullName || order.shippingAddress.name) && (
+                          <p className="font-bold text-stone-900 text-sm">{order.shippingAddress.fullName || order.shippingAddress.name}</p>
                         )}
                         {order.shippingAddress.street && <p>{order.shippingAddress.street}</p>}
                         <p>

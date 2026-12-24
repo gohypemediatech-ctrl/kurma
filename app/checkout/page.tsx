@@ -98,7 +98,7 @@ function CheckoutContent() {
     streetAddress: "",
     apartment: "",
     city: "",
-    state: "Maharashtra",
+    state: "",
     pincode: "",
     notes: "",
   });
@@ -581,6 +581,9 @@ function CheckoutContent() {
 
     if (!formData.city.trim()) {
       errs.city = "City is required";
+    }
+    if (!formData.state.trim()) {
+      errs.state = "Please enter your state or union territory";
     }
 
     const cleanPin = formData.pincode.replace(/[^0-9]/g, "");
@@ -1087,6 +1090,29 @@ function CheckoutContent() {
                       </div>
                     </div>
                   </div>
+                </div>
+
+                <div>
+                  <label htmlFor="shipping-state" className="block text-xs font-semibold text-stone-700 mb-1.5">
+                    State / Union Territory <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    id="shipping-state"
+                    name="state"
+                    autoComplete="address-level1"
+                    type="text"
+                    required
+                    placeholder="Enter your state or union territory"
+                    value={formData.state}
+                    onChange={(e) => {
+                      setFormData({ ...formData, state: e.target.value });
+                      if (errors.state) setErrors({ ...errors, state: "" });
+                    }}
+                    aria-invalid={Boolean(errors.state)}
+                    aria-describedby={errors.state ? "shipping-state-error" : undefined}
+                    className={`w-full px-4 py-3 rounded-xl border text-xs sm:text-sm outline-none transition bg-white ${errors.state ? "border-red-500" : "border-stone-200 focus:border-[#072515]"}`}
+                  />
+                  {errors.state && <p id="shipping-state-error" className="text-xs text-red-600 mt-1">{errors.state}</p>}
                 </div>
 
                 {/* 3. Payment Method Section */}

@@ -1,3 +1,4 @@
+import { orderDestination } from "@/lib/order-address";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { verifyAdminRequest } from "@/lib/admin-auth";
@@ -12,7 +13,7 @@ function mapDbOrderToAdminOrder(o: any) {
     customerName: o.customerName || "Valued Patron",
     customerEmail: o.customerEmail || "",
     customerPhone: o.customerPhone || "",
-    city: o.city || "Mumbai, MH",
+    city: orderDestination(o.shippingAddress, o.city),
     date: o.dateFormatted || new Date(o.createdAt).toLocaleDateString(),
     boxTitle: o.boxTitle || (o.items?.[0]?.name ? `${o.items[0].name} Suite` : "Bespoke Hamper"),
     boxImage: o.boxImage || o.items?.[0]?.image || "/uploads/product-1796625730918-ex50rwp.png",

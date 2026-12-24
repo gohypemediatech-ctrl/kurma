@@ -1,3 +1,4 @@
+import { orderDestination } from "@/lib/order-address";
 import { POST as validateDiscount } from "@/app/api/discounts/validate/route";
 import { getProductById } from "@/lib/products";
 import { randomUUID } from "node:crypto";
@@ -42,7 +43,8 @@ export async function GET(req: Request) {
           customerName: dbOrder.customerName || "Valued Patron",
           customerEmail: dbOrder.customerEmail || "",
           customerPhone: dbOrder.customerPhone || "",
-          city: dbOrder.city || "Mumbai, MH",
+          city: orderDestination(dbOrder.shippingAddress, dbOrder.city),
+          shippingAddress: dbOrder.shippingAddress,
           date: dbOrder.dateFormatted || new Date(dbOrder.createdAt).toLocaleDateString(),
           boxTitle: dbOrder.boxTitle || (dbOrder.items[0]?.name ? `${dbOrder.items[0].name} Suite` : "Bespoke Hamper"),
           boxImage: dbOrder.boxImage || dbOrder.items[0]?.image || "/uploads/product-1796625730918-ex50rwp.png",
@@ -200,6 +202,11 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   try {
     const body = await req.json();
+    if (body.shippingAddress && typeof body.shippingAddress === "object" &&
+        (typeof body.shippingAddress.state !== "string" || !body.shippingAddress.state.trim())) {
+      return NextResponse.json({ error: "Please enter your delivery state or union territory." }, { status: 400 });
+    }
+
     if (!Array.isArray(body.items) || !body.items.length) {
       return NextResponse.json({ error: "Your cart is empty." }, { status: 400 });
     }
@@ -259,11 +266,9 @@ export async function POST(req: Request) {
     const name = customerName || guestName || shippingAddress?.name || "Valued Patron";
     const email = (customerEmail || guestEmail || "")?.trim().toLowerCase();
     const phone = customerPhone || guestPhone || shippingAddress?.phone || "";
-    const resolvedCity =
-      city ||
-      (shippingAddress?.city
-        ? `${shippingAddress.city}, ${shippingAddress.state || "IN"}`
-        : "Mumbai, MH");
+    const resolvedCity = shippingAddress?.city
+      ? [shippingAddress.city, shippingAddress.state].filter(Boolean).join(", ")
+      : city || "";
 
     const randomSuffix = Math.floor(10000 + Math.random() * 90000);
     const finalOrderNumber = requestedOrderNumber || `KURMA-${randomSuffix}`;
