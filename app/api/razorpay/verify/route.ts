@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
+import { deliverEmail, sendOrderConfirmation } from "@/lib/email";
 import crypto from "crypto";
 
 export async function POST(req: NextRequest) {
@@ -53,10 +54,14 @@ export async function POST(req: NextRequest) {
       payment = await capture.json();
     }
     if (payment.status !== "captured") throw new Error("Payment is not captured yet. Please contact support before paying again.");
-    const confirmed = await prisma.order.update({ where: { id: order.id }, data: {
-      notes: order.paymentStatus === "Paid" ? order.notes : `${order.notes || ""}\nRazorpay order: ${razorpay_order_id}; payment: ${razorpay_payment_id}`,
-      paymentStatus: "Paid", fulfillmentStatus: order.paymentStatus === "Paid" ? order.fulfillmentStatus : "Confirmed",
+    const updated = await prisma.order.updateMany({ where: { id: order.id, paymentStatus: { not: "Paid" } }, data: {
+      notes: `${order.notes || ""}\nRazorpay order: ${razorpay_order_id}; payment: ${razorpay_payment_id}`,
+      paymentStatus: "Paid", fulfillmentStatus: "Confirmed",
     } });
+    const confirmed = await prisma.order.findUniqueOrThrow({ where: { id: order.id }, include: { items: true } });
+    if (updated.count === 1) {
+      after(() => deliverEmail("order", confirmed.id, () => sendOrderConfirmation(confirmed)));
+    }
 
     return NextResponse.json({
       success: true,

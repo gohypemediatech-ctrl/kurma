@@ -2,7 +2,8 @@ import { orderDestination } from "@/lib/order-address";
 import { POST as validateDiscount } from "@/app/api/discounts/validate/route";
 import { getProductById } from "@/lib/products";
 import { randomUUID } from "node:crypto";
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
+import { deliverEmail, isEmail, sendOrderConfirmation } from "@/lib/email";
 import { prisma } from "@/lib/prisma";
 import { INITIAL_ORDERS, computeOrderTrackingTimeline, cleanOrderNumber, AdminOrder } from "@/lib/orders";
 
@@ -202,6 +203,10 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   try {
     const body = await req.json();
+    const suppliedEmail = body.customerEmail || body.guestEmail;
+    if (suppliedEmail && (typeof suppliedEmail !== "string" || !isEmail(suppliedEmail.trim()))) {
+      return NextResponse.json({ error: "Please enter a valid email address." }, { status: 400 });
+    }
     if (body.shippingAddress && typeof body.shippingAddress === "object" &&
         (typeof body.shippingAddress.state !== "string" || !body.shippingAddress.state.trim())) {
       return NextResponse.json({ error: "Please enter your delivery state or union territory." }, { status: 400 });
@@ -316,6 +321,10 @@ export async function POST(req: Request) {
       },
       include: { items: true },
     });
+
+    if (order.paymentMethod === "Cash on Delivery") {
+      after(() => deliverEmail("order", order.id, () => sendOrderConfirmation(order)));
+    }
 
     // If this order completed a previously abandoned checkout session, remove the abandoned record
     const abandonedCheckoutId = body.abandonedCheckoutId;
