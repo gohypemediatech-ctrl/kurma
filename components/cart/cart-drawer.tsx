@@ -15,6 +15,15 @@ import {
 } from "lucide-react";
 import { useCurrency } from "@/lib/currency";
 
+export interface CartHamperItem {
+  productId: string;
+  name: string;
+  price: number;
+  quantity: number;
+  image: string;
+  customizations?: Record<string, any> | null;
+}
+
 export interface CartItem {
   id: string;
   skuId?: string;
@@ -25,6 +34,7 @@ export interface CartItem {
   quantity: number;
   stock?: number;
   customizations?: Record<string, string>;
+  hamperItems?: CartHamperItem[];
 }
 
 interface CartDrawerProps {

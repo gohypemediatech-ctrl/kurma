@@ -311,6 +311,7 @@ export async function PATCH(req: Request) {
           used: used ? Number(used) : 0,
           discountValue: discountValue || "10%",
           minSpend: minSpend ? Number(minSpend) : null,
+          startDate: startDate || null,
           expiryDate: expiryDate || null,
           maxUses: maxUses ? Number(maxUses) : null,
           productIds: Array.isArray(productIds) ? productIds : [],

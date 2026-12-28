@@ -31,6 +31,13 @@ export async function POST(req: Request) {
 
     // Match each cart item against database product records
     const validatedItems = items.filter((it: any) => !isRetiredProduct(it.skuId || it.id)).map((it: any) => {
+      // Never overwrite custom hamper totals with the box-only product price.
+      if (
+        (Array.isArray(it.hamperItems) && it.hamperItems.length > 0) ||
+        (typeof it.id === "string" && it.id.startsWith("custom-hamper-"))
+      ) {
+        return it;
+      }
       const match = dbMap.get(it.skuId || it.id);
       if (match) {
         return {

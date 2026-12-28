@@ -49,6 +49,32 @@ const RANDOM_PROMO_PRESETS = [
   "DIWALI2026",
 ];
 
+function toDateInputValue(value?: string | null): string {
+  if (!value || value === "Ongoing" || value === "Never") return "";
+  const trimmed = value.trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed;
+  const parsed = new Date(trimmed);
+  if (isNaN(parsed.getTime())) return "";
+  const y = parsed.getFullYear();
+  const m = String(parsed.getMonth() + 1).padStart(2, "0");
+  const d = String(parsed.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+function formatDisplayDate(value: string): string {
+  if (!value || value === "Ongoing") return "Ongoing";
+  const isoMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value.trim());
+  const parsed = isoMatch
+    ? new Date(Number(isoMatch[1]), Number(isoMatch[2]) - 1, Number(isoMatch[3]))
+    : new Date(value);
+  if (isNaN(parsed.getTime())) return value;
+  return parsed.toLocaleDateString("en-US", {
+    month: "short",
+    day: "2-digit",
+    year: "numeric",
+  });
+}
+
 function formatINR(val: number) {
   return new Intl.NumberFormat("en-IN", {
     style: "currency",
@@ -182,15 +208,15 @@ function EditDiscountPageInner() {
             setMinSpend("");
           }
 
-          setStartDate(foundDisc.startDate || "Aug 01, 2026");
+          setStartDate(toDateInputValue(foundDisc.startDate || ""));
 
           const discExpiry = foundDisc.expiryDate;
           if (discExpiry && discExpiry !== "Ongoing" && discExpiry !== "Never") {
             setHasExpiry(true);
-            setExpiryDate(discExpiry);
+            setExpiryDate(toDateInputValue(discExpiry));
           } else {
             setHasExpiry(false);
-            setExpiryDate("Ongoing");
+            setExpiryDate("");
           }
 
           setStatus(foundDisc.status || "Active");
@@ -310,8 +336,8 @@ function EditDiscountPageInner() {
       used: usedCount,
       discountValue: cleanVal,
       minSpend: hasMinSpend && minSpend ? Number(minSpend) : undefined,
-      startDate: startDate.trim() || undefined,
-      expiryDate: hasExpiry && expiryDate.trim() ? expiryDate.trim() : "Ongoing",
+      startDate: startDate.trim() ? formatDisplayDate(startDate.trim()) : undefined,
+      expiryDate: hasExpiry && expiryDate.trim() ? formatDisplayDate(expiryDate.trim()) : "Ongoing",
       maxUses: hasMaxUses && maxUses ? Number(maxUses) : undefined,
       productIds: appliesTo === "specific" ? selectedProductIds : [],
     };
@@ -349,7 +375,6 @@ function EditDiscountPageInner() {
     }
 
     // 2. Persist to Neon PostgreSQL Database via Backend API
-    let savedToDatabase = false;
     try {
       const res = await fetch("/api/admin/discounts", {
         method: "PATCH",
@@ -357,27 +382,26 @@ function EditDiscountPageInner() {
         credentials: "include",
         body: JSON.stringify(updatedDiscountData),
       });
-
-      if (res.ok) {
-        const resData = await res.json();
-        if (resData.success) {
-          savedToDatabase = true;
-        }
+      const resData = await res.json().catch(() => ({}));
+      if (!res.ok || !resData.success) {
+        setErrorMessage(resData.error || "Failed to save discount to database.");
+        triggerToast(resData.error || "Failed to save discount.");
+        setIsSaving(false);
+        return;
       }
     } catch (apiErr) {
-      console.warn("Could not reach backend API, changes saved to local cache:", apiErr);
+      console.warn("Could not reach backend API:", apiErr);
+      setErrorMessage("Could not save discount to server. Please try again.");
+      triggerToast("Could not save discount to server.");
+      setIsSaving(false);
+      return;
     }
 
-    triggerToast(
-      savedToDatabase
-        ? `Discount code "${cleanCode}" saved to database successfully!`
-        : `Discount code "${cleanCode}" updated successfully!`
-    );
-
+    triggerToast(`Discount code "${cleanCode}" saved to database successfully!`);
     setTimeout(() => {
       setIsSaving(false);
       router.push("/admin?route=discounts");
-    }, 700);
+    }, 500);
   };
 
   // Delete discount handler
@@ -648,7 +672,7 @@ function EditDiscountPageInner() {
                   {/* Enable / Disable Quick Switch */}
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-semibold text-stone-700">
-                      {status === "Active" ? "Active" : "Disabled"}
+                      {status === "Active" ? "Active" : status === "Scheduled" ? "Scheduled" : "Disabled"}
                     </span>
                     <button
                       type="button"
@@ -761,6 +785,73 @@ function EditDiscountPageInner() {
                         </div>
                       </label>
                     ))}
+                  </div>
+
+                  {/* Start & Expiry Dates (native calendar pickers) */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4">
+                    <div>
+                      <label className="block text-xs font-semibold text-black/80 mb-1.5">
+                        Start Date
+                      </label>
+                      <input
+                        type="date"
+                        value={toDateInputValue(startDate)}
+                        onClick={(e) => {
+                          try {
+                            (e.currentTarget as HTMLInputElement & { showPicker?: () => void }).showPicker?.();
+                          } catch {}
+                        }}
+                        onChange={(e) => setStartDate(e.target.value)}
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-black/15 focus:border-[#28513B] focus:ring-2 focus:ring-[#28513B]/20 text-xs sm:text-sm outline-none bg-[#FAF8F5]/50 focus:bg-white text-black transition cursor-pointer"
+                      />
+                      <p className="text-[11px] text-stone-500 mt-1">
+                        {startDate
+                          ? `Begins on ${formatDisplayDate(startDate)}`
+                          : "Scheduled discounts go live automatically on this date."}
+                      </p>
+                    </div>
+
+                    <div>
+                      <div className="flex items-center justify-between mb-1.5">
+                        <label className="block text-xs font-semibold text-black/80">
+                          Expiry Date
+                        </label>
+                        <label className="inline-flex items-center gap-1.5 text-[11px] text-stone-600 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={!hasExpiry}
+                            onChange={(e) => {
+                              const ongoing = e.target.checked;
+                              setHasExpiry(!ongoing);
+                              if (ongoing) setExpiryDate("");
+                            }}
+                            className="size-3.5 accent-[#28513B]"
+                          />
+                          <span>Ongoing</span>
+                        </label>
+                      </div>
+                      <input
+                        type="date"
+                        value={hasExpiry ? toDateInputValue(expiryDate) : ""}
+                        onClick={(e) => {
+                          if (!hasExpiry) setHasExpiry(true);
+                          try {
+                            (e.currentTarget as HTMLInputElement & { showPicker?: () => void }).showPicker?.();
+                          } catch {}
+                        }}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setExpiryDate(val);
+                          setHasExpiry(Boolean(val));
+                        }}
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-black/15 focus:border-[#28513B] focus:ring-2 focus:ring-[#28513B]/20 text-xs sm:text-sm outline-none bg-[#FAF8F5]/50 focus:bg-white text-black transition cursor-pointer"
+                      />
+                      <p className="text-[11px] text-stone-500 mt-1">
+                        {hasExpiry && expiryDate
+                          ? `Expires on ${formatDisplayDate(expiryDate)}`
+                          : "Ongoing (no expiry) — click to pick a date"}
+                      </p>
+                    </div>
                   </div>
                 </div>
               </section>

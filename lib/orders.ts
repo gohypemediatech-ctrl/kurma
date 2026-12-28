@@ -4,6 +4,7 @@ export interface OrderItem {
   quantity: number;
   price: number;
   image: string;
+  customizations?: Record<string, any> | null;
 }
 
 export type OrderFulfillmentStatus =

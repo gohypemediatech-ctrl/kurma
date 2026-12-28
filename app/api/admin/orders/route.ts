@@ -6,6 +6,14 @@ import { INITIAL_ORDERS } from "@/lib/orders";
 
 export const dynamic = "force-dynamic";
 
+const isCodOrder = (paymentMethod?: string | null) => {
+  const method = (paymentMethod || "").trim().toLowerCase();
+  return method === "cod" || method.includes("cash on delivery");
+};
+
+const isConfirmedOrCodOrder = (ord: { paymentStatus?: string | null; paymentMethod?: string | null }) =>
+  ord.paymentStatus === "Paid" || isCodOrder(ord.paymentMethod);
+
 export async function GET(req: Request) {
   try {
     const auth = await verifyAdminRequest(req);
@@ -55,6 +63,7 @@ export async function GET(req: Request) {
         quantity: it.quantity,
         price: it.price,
         image: it.image || "/images/product/image.png",
+        customizations: (it.customizations as Record<string, any> | null) || null,
       })),
       totalAmount: o.totalAmount,
       paymentMethod: o.paymentMethod as any,
@@ -92,6 +101,11 @@ export async function GET(req: Request) {
     }
 
     let formatted = [...mappedDbOrders, ...filteredSeedOrders];
+
+    // Hide unpaid pending online/UPI orders from standard Orders view; show only paid orders and COD orders.
+    if (subview !== "drafts" && subview !== "abandoned") {
+      formatted = formatted.filter((o) => o.isDraft || o.isAbandoned || isConfirmedOrCodOrder(o));
+    }
 
     if (search) {
       formatted = formatted.filter(

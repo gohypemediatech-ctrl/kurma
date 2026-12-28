@@ -32,6 +32,15 @@ import {
   ChevronDown,
 } from "lucide-react";
 
+interface CheckoutHamperItem {
+  productId: string;
+  name: string;
+  price: number;
+  quantity: number;
+  image: string;
+  customizations?: Record<string, any> | null;
+}
+
 interface CheckoutItem {
   id: string;
   skuId?: string;
@@ -41,6 +50,7 @@ interface CheckoutItem {
   quantity: number;
   customizations?: Record<string, string>;
   category?: string;
+  hamperItems?: CheckoutHamperItem[];
 }
 
 function getStoredCartItems(): CheckoutItem[] {
@@ -113,6 +123,27 @@ function CheckoutContent() {
     text: string;
     isError: boolean;
   } | null>(null);
+  const [availableDiscounts, setAvailableDiscounts] = useState<Array<{
+    id: string;
+    title: string;
+    subtitle: string;
+    method: string;
+    eligibility: string;
+    type: string;
+    discountValue: string;
+    minSpend: number | null;
+    expiryDate: string | null;
+    productIds: string[];
+  }>>([]);
+
+  useEffect(() => {
+    fetch("/api/discounts", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (Array.isArray(d?.discounts)) setAvailableDiscounts(d.discounts);
+      })
+      .catch(() => {});
+  }, []);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [orderConfirmed, setOrderConfirmed] = useState<any | null>(null);
@@ -415,16 +446,16 @@ function CheckoutContent() {
   }, [abandonedCheckoutId, checkoutItems, formData, grandTotal, orderConfirmed]);
 
   // Coupon handling with real backend validation against database
-  const handleApplyCoupon = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const applyCouponCode = async (rawCode: string) => {
     setCouponMessage(null);
-    const code = couponCode.trim().toUpperCase();
+    const code = rawCode.trim().toUpperCase();
 
     if (!code) {
       setCouponMessage({ text: "Please enter a voucher code", isError: true });
       return;
     }
 
+    setCouponCode(code);
     setIsValidatingCoupon(true);
 
     try {
@@ -439,49 +470,8 @@ function CheckoutContent() {
         }),
       });
 
-      let data = await res.json();
-      if (!res.ok || !data.success) throw new Error(data.error || "Could not save order.");
-      if (paymentMethod !== "cod") {
-        await loadRazorpay();
-        const gatewayResponse = await fetch("/api/razorpay/order", {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ orderId: data.order.id }),
-        });
-        const gateway = await gatewayResponse.json();
-        if (!gatewayResponse.ok) throw new Error(gateway.error || "Could not start payment.");
-        const paymentResult = await new Promise<{ success: boolean; order: { orderNumber: string; totalAmount: number } } | null>((resolve, reject) => {
-          let verifyingPayment = false;
-          const checkout = new window.Razorpay({
-            key: gateway.keyId, order_id: gateway.order.id,
-            amount: gateway.order.amount, currency: "INR", name: "Kurma Luxury",
-            prefill: { name: formData.fullName, email: formData.email, contact: formData.phone },
-            theme: { color: "#28513B" },
-            modal: { ondismiss: () => {
-              if (!verifyingPayment) resolve(null);
-            } },
-            handler: async (payment: RazorpayPayment) => {
-              verifyingPayment = true;
-              try {
-                const response = await fetch("/api/razorpay/verify", {
-                  method: "POST", headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify(payment),
-                });
-                const verified = await response.json();
-                if (!response.ok) throw new Error(verified.error || "Payment verification failed. Please contact support before paying again.");
-                resolve(verified);
-              } catch (error) { reject(error); }
-            },
-          });
-          checkout.open();
-        });
-        if (paymentResult === null) {
-          setPaymentError("Payment cancelled. Your cart has been kept. You can try again when ready.");
-          return;
-        }
-        data = paymentResult;
-      }
-
-      if (data.success) {
+      const data = await res.json();
+      if (res.ok && data.success) {
         setCouponDiscount(data.discountAmount || 0);
         setAppliedCoupon(data.code);
         setCouponMessage({
@@ -505,6 +495,11 @@ function CheckoutContent() {
     } finally {
       setIsValidatingCoupon(false);
     }
+  };
+
+  const handleApplyCoupon = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await applyCouponCode(couponCode);
   };
 
   // Automatically revalidate applied coupon if user adjusts quantities or items change
@@ -659,15 +654,30 @@ function CheckoutContent() {
         fullAddress: `${completeStreetAddress}, ${formData.city.trim()}, ${formData.state.trim()} - ${formData.pincode.trim()}`,
       },
       notes: formData.notes.trim() || "Express order",
-      items: checkoutItems.map((item) => ({
-        productId: item.skuId || item.id,
-        sku: item.skuId || item.id,
-        name: item.name,
-        price: item.price,
-        quantity: item.quantity,
-        image: item.image,
-        customizations: item.customizations || null,
-      })),
+      items: checkoutItems.flatMap((item) => {
+        if (Array.isArray(item.hamperItems) && item.hamperItems.length > 0) {
+          return item.hamperItems.map((h) => ({
+            productId: h.productId,
+            sku: h.productId,
+            name: h.name,
+            price: h.price,
+            quantity: h.quantity * item.quantity,
+            image: h.image,
+            customizations: h.customizations || null,
+          }));
+        }
+        return [
+          {
+            productId: item.skuId || item.id,
+            sku: item.skuId || item.id,
+            name: item.name,
+            price: item.price,
+            quantity: item.quantity,
+            image: item.image,
+            customizations: item.customizations || null,
+          },
+        ];
+      }),
     };
 
     try {
@@ -1296,6 +1306,69 @@ function CheckoutContent() {
                     </button>
                   )}
                 </p>
+              )}
+
+              {availableDiscounts.length > 0 && (
+                <div className="pt-3 border-t border-stone-100 space-y-2">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-stone-500 flex items-center gap-1.5">
+                    <Tag className="size-3 text-[#8b5f10]" />
+                    Available Offers ({availableDiscounts.length})
+                  </p>
+                  <div className="space-y-2">
+                    {availableDiscounts.map((offer) => {
+                      const isApplied = appliedCoupon?.toUpperCase() === offer.title.toUpperCase();
+                      const minNeeded = offer.minSpend ? Math.max(0, offer.minSpend - subtotal) : 0;
+                      const isLocked = minNeeded > 0;
+                      return (
+                        <div
+                          key={offer.id}
+                          className={`rounded-xl border p-3 flex items-start justify-between gap-3 transition ${
+                            isApplied
+                              ? "border-emerald-300 bg-emerald-50/70"
+                              : "border-dashed border-stone-300 bg-stone-50/60"
+                          }`}
+                        >
+                          <div className="min-w-0 flex-1 space-y-0.5">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className="font-mono text-xs font-bold text-[#072515] tracking-wide">
+                                {offer.title}
+                              </span>
+                              <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#eed08e]/40 text-[#072515]">
+                                {offer.discountValue || offer.type}
+                              </span>
+                            </div>
+                            <p className="text-[11px] text-stone-600 leading-snug">
+                              {offer.subtitle}
+                            </p>
+                            <p className="text-[10px] text-stone-400">
+                              {offer.minSpend ? `Min order ₹${offer.minSpend.toLocaleString("en-IN")}` : "No minimum order"}
+                              {offer.expiryDate && offer.expiryDate !== "Ongoing" ? ` • Exp ${offer.expiryDate}` : ""}
+                            </p>
+                            {isLocked && (
+                              <p className="text-[10px] font-medium text-amber-700">
+                                Add ₹{minNeeded.toLocaleString("en-IN")} more to unlock
+                              </p>
+                            )}
+                          </div>
+                          <button
+                            type="button"
+                            disabled={isValidatingCoupon || isApplied || isLocked}
+                            onClick={() => applyCouponCode(offer.title)}
+                            className={`shrink-0 px-3 py-1.5 rounded-lg text-[11px] font-semibold transition cursor-pointer disabled:cursor-not-allowed ${
+                              isApplied
+                                ? "bg-emerald-700 text-white"
+                                : isLocked
+                                ? "bg-stone-200 text-stone-500"
+                                : "bg-[#28513B] hover:bg-[#1e3e2d] text-white"
+                            }`}
+                          >
+                            {isApplied ? "Applied" : "Apply"}
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
               )}
             </div>
 

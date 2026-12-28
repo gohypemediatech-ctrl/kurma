@@ -1,4 +1,4 @@
-import { PrismaNeon } from "@prisma/adapter-neon";
+import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@prisma/client";
 
 // Ensure global type declaration for Next.js hot reload in development
@@ -6,8 +6,6 @@ const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
 };
 
-const DEFAULT_DATABASE_URL =
-  "postgresql://neondb_owner:npg_GLv3TOMBhWi0@ep-lively-field-b3vnumrd-pooler.c-4.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require";
 
 function sanitizeDatabaseUrl(raw?: string | null): string | undefined {
   if (!raw) return undefined;
@@ -39,13 +37,14 @@ function resolveConnectionString(): string {
     sanitizeDatabaseUrl(process.env.POSTGRES_URL_NON_POOLING) ||
     sanitizeDatabaseUrl(process.env.NEON_DATABASE_URL);
 
-  return envUrl || DEFAULT_DATABASE_URL;
+  if (!envUrl) throw new Error("Configure DATABASE_URL with a valid PostgreSQL connection string.");
+  return envUrl;
 }
 
 function createPrismaClient(): PrismaClient {
   const connectionString = resolveConnectionString();
 
-  const adapter = new PrismaNeon({ connectionString });
+  const adapter = new PrismaPg({ connectionString, connectionTimeoutMillis: 10000 });
   return new PrismaClient({
     adapter,
     log: process.env.NODE_ENV === "development" ? ["warn", "error"] : ["error"],

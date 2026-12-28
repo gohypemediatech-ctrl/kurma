@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { useCart } from "@/lib/cart-context";
-import { formatPrice } from "@/lib/products";
+import { loadRazorpay, type RazorpayPayment } from "@/lib/razorpay-client";
 import {
   ShieldCheck,
   CheckCircle2,
@@ -64,10 +64,32 @@ function CheckoutGiftContent() {
   const [loading, setLoading] = useState(true);
   const [couponCode, setCouponCode] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null);
+  const [discountAmount, setDiscountAmount] = useState(0);
   const [couponError, setCouponError] = useState("");
+  const [isApplyingCoupon, setIsApplyingCoupon] = useState(false);
+  const [availableDiscounts, setAvailableDiscounts] = useState<Array<{
+    id: string;
+    title: string;
+    subtitle: string;
+    type: string;
+    discountValue: string;
+    minSpend: number | null;
+    expiryDate: string | null;
+  }>>([]);
+
+  useEffect(() => {
+    fetch("/api/discounts", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (Array.isArray(d?.discounts)) setAvailableDiscounts(d.discounts);
+      })
+      .catch(() => {});
+  }, []);
   const [orderPlaced, setOrderPlaced] = useState(false);
   const [orderId, setOrderId] = useState("KRM-GIFT-782914");
   const [paymentMethod, setPaymentMethod] = useState<"upi" | "cod" | "card">("upi");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [orderError, setOrderError] = useState("");
 
   // Shipping details state
   const [shippingDetails, setShippingDetails] = useState({
@@ -107,168 +129,257 @@ function CheckoutGiftContent() {
       console.error(err);
     }
 
-    // Default fallback gift hamper
-    setHamper({
-      box: {
-        id: "celebration",
-        title: "The Celebration Box",
-        size: "8 x 8 x 4 cm",
-        capacity: 4,
-        price: 650,
-        image: "/uploads/product-1796626526892-93fe7oc.jpg",
-        description: "Royal debossed Kurma emblem rigid wooden box with plush velvet lining.",
-      },
-      goodies: [
-        {
-          id: "vanilla-diffuser",
-          name: "Soul & Scents 50ml Vanilla Reed Diffuser",
-          price: 339,
-          image: "/uploads/product-1796633164057-xr9qpp4.jpg",
-          quantity: 1,
-        },
-      ],
-      personalization: {
-        recipientName: "Aditya",
-        senderName: "Dev",
-        giftNote: "May the sacred elements fill your sanctuary with peace, harmony and divine prosperity.",
-      },
-      grandTotal: 989,
-      boxPrice: 650,
-      goodiesPriceTotal: 339,
-    });
+    setHamper(null);
     setLoading(false);
   }, []);
 
   const subtotal = useMemo(() => {
-    if (!hamper) return 989;
-    return hamper.grandTotal;
+    if (!hamper) return 0;
+    const goodiesSum = (hamper.goodies || []).reduce(
+      (sum, g) => sum + (Number(g.price) || 0) * (Number(g.quantity) || 1),
+      0
+    );
+    return (Number(hamper.box.price) || 0) + goodiesSum;
   }, [hamper]);
 
-  const discountAmount = useMemo(() => {
-    if (!appliedCoupon) return 0;
-    const code = appliedCoupon.toUpperCase();
-    if (code === "SOVEREIGN20") return Math.round(subtotal * 0.20);
-    if (code === "DIWALI2026") return Math.round(subtotal * 0.15);
-    if (code === "ATELIERVIP") return Math.round(subtotal * 0.18);
-    if (code === "KURMAWELCOME") return Math.min(subtotal, 300);
-    if (code === "WEDDINGBLESSINGS") return Math.min(subtotal, 1000);
-    if (code === "ROYALSHIP") return 0; // applied to shipping
-    // Default 10% for SACRED10, KURMA10, HERITAGE10, GIFT10, FESTIVEBRASS, VEDICFLORA
-    return Math.round(subtotal * 0.10);
-  }, [appliedCoupon, subtotal]);
+  const isFreeShipping = true;
+  const shippingFee = 0;
+  const finalTotal = Math.max(0, subtotal - discountAmount);
 
-  const isCouponFreeShipping = appliedCoupon === "ROYALSHIP";
-  const isFreeShipping = subtotal >= 499 || isCouponFreeShipping;
-  const shippingFee = isFreeShipping ? 0 : 49;
-  const finalTotal = Math.max(0, subtotal - discountAmount + shippingFee);
-
-  const handleApplyCoupon = (e: React.FormEvent) => {
-    e.preventDefault();
+  const applyCouponCode = async (rawCode: string) => {
     setCouponError("");
-    if (!couponCode.trim()) return;
+    if (!rawCode.trim() || !hamper || isApplyingCoupon) return;
 
-    const clean = couponCode.trim().toUpperCase();
-    const VALID_CODES = [
-      "DIWALI2026",
-      "ROYALSHIP",
-      "KURMAWELCOME",
-      "SOVEREIGN20",
-      "FESTIVEBRASS",
-      "SACRED10",
-      "KURMA10",
-      "HERITAGE10",
-      "WEDDINGBLESSINGS",
-      "VEDICFLORA",
-      "ATELIERVIP",
-      "GIFT10",
-    ];
-
-    let isValid = VALID_CODES.includes(clean);
-
-    if (typeof window !== "undefined") {
-      try {
-        const stored = localStorage.getItem("kurma_admin_discounts");
-        if (stored) {
-          const parsed = JSON.parse(stored);
-          if (Array.isArray(parsed)) {
-            const found = parsed.find(
-              (d: any) =>
-                (d.title?.toUpperCase() === clean || d.id?.toUpperCase() === clean) &&
-                d.status === "Active"
-            );
-            if (found) isValid = true;
-          }
-        }
-      } catch (err) {
-        console.error("Failed to read discounts from storage", err);
-      }
-    }
-
-    if (isValid) {
-      setAppliedCoupon(clean);
-      setCouponCode("");
-    } else {
-      setCouponError("Invalid coupon code. Try 'DIWALI2026' or 'SACRED10'!");
-    }
-  };
-
-  const handlePlaceOrder = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!shippingDetails.recipientName || !shippingDetails.recipientPhone || !shippingDetails.address) {
-      alert("Please provide the recipient's name, phone number, and delivery address.");
-      return;
-    }
-    const newOrderId = `KRM-GIFT-${Math.floor(100000 + Math.random() * 900000)}`;
-    setOrderId(newOrderId);
-    setOrderPlaced(true);
-
-    // Persist order asynchronously to Neon DB
-    if (hamper) {
-      fetch("/api/orders", {
+    const clean = rawCode.trim().toUpperCase();
+    setCouponCode(clean);
+    setIsApplyingCoupon(true);
+    try {
+      const res = await fetch("/api/discounts/validate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          guestName: shippingDetails.recipientName,
-          guestPhone: shippingDetails.recipientPhone,
-          guestEmail: null,
-          totalAmount: finalTotal,
-          shippingAddress: shippingDetails,
-          notes: hamper.personalization?.giftNote || null,
+          code: clean,
+          subtotal,
           items: [
             {
               productId: hamper.box.id,
+              skuId: hamper.box.id,
+              name: hamper.box.title,
+              price: hamper.box.price,
+              quantity: 1,
+            },
+            ...(hamper.goodies || []).map((g) => ({
+              productId: g.id,
+              skuId: g.id,
+              name: g.name,
+              price: g.price,
+              quantity: g.quantity || 1,
+            })),
+          ],
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        setCouponError(data.error || "Invalid coupon code.");
+        return;
+      }
+      setAppliedCoupon(data.code || clean);
+      setDiscountAmount(Number(data.discountAmount) || 0);
+      setCouponCode("");
+    } catch {
+      setCouponError("Could not validate coupon. Please try again.");
+    } finally {
+      setIsApplyingCoupon(false);
+    }
+  };
+
+  const handleApplyCoupon = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await applyCouponCode(couponCode);
+  };
+
+  const handlePlaceOrder = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (isSubmitting) return;
+    setOrderError("");
+
+    if (!hamper) {
+      setOrderError("Your custom hamper is empty. Please build your box first.");
+      return;
+    }
+    if (
+      !shippingDetails.recipientName.trim() ||
+      !shippingDetails.recipientPhone.trim() ||
+      !shippingDetails.address.trim() ||
+      !shippingDetails.city.trim() ||
+      !shippingDetails.state.trim() ||
+      !shippingDetails.pincode.trim()
+    ) {
+      setOrderError("Please fill in recipient name, phone, street address, city, state, and PIN code.");
+      return;
+    }
+
+    const resolvedPaymentMethod =
+      paymentMethod === "cod" ? "Cash on Delivery" : "Debit / Credit / UPI";
+    const fullAddress = `${shippingDetails.address.trim()}, ${shippingDetails.city.trim()}, ${shippingDetails.state.trim()} - ${shippingDetails.pincode.trim()}`;
+
+    setIsSubmitting(true);
+    try {
+      const res = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          customerName: shippingDetails.recipientName.trim(),
+          customerPhone: shippingDetails.recipientPhone.trim(),
+          customerEmail: shippingDetails.senderEmail.trim() || null,
+          city: `${shippingDetails.city.trim()}, ${shippingDetails.state.trim()}`,
+          boxTitle: `Custom Hamper: ${hamper.box.title}`,
+          boxImage: hamper.box.image,
+          paymentMethod: resolvedPaymentMethod,
+          couponCode: appliedCoupon || null,
+          totalAmount: finalTotal,
+          channel: "Custom Hamper Builder",
+          personalization: {
+            recipientName: shippingDetails.recipientName.trim() || hamper.personalization?.recipientName || "",
+            senderName: shippingDetails.senderName.trim() || hamper.personalization?.senderName || "",
+            giftNote: hamper.personalization?.giftNote || "",
+            greetingCard: Boolean(hamper.personalization?.giftNote),
+          },
+          shippingAddress: {
+            fullName: shippingDetails.recipientName.trim(),
+            phone: shippingDetails.recipientPhone.trim(),
+            street: shippingDetails.address.trim(),
+            city: shippingDetails.city.trim(),
+            state: shippingDetails.state.trim(),
+            pincode: shippingDetails.pincode.trim(),
+            country: "India",
+            fullAddress,
+          },
+          notes: hamper.personalization?.giftNote || shippingDetails.giftInstructions || "Custom gift hamper order",
+          items: [
+            {
+              productId: hamper.box.id,
+              sku: hamper.box.id,
               name: hamper.box.title,
               price: hamper.box.price,
               quantity: 1,
               image: hamper.box.image,
-              customizations: hamper.personalization,
+              customizations: {
+                Type: "Gift Box",
+                Recipient: shippingDetails.recipientName.trim() || hamper.personalization?.recipientName || "",
+                Sender: shippingDetails.senderName.trim() || hamper.personalization?.senderName || "",
+                Note: hamper.personalization?.giftNote || "",
+              },
             },
             ...(hamper.goodies || []).map((g) => ({
               productId: g.id,
+              sku: g.id,
               name: g.name,
               price: g.price,
               quantity: g.quantity || 1,
               image: g.image,
+              customizations: {
+                Type: g.category === "Fragrances" ? "Fragrance" : "Keepsake",
+              },
             })),
           ],
         }),
-      }).catch(() => {
-        // Fallback silently if offline
       });
-    }
 
-    try {
-      localStorage.removeItem("kurma_custom_hamper");
-    } catch {
-      // ignore
+      let data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || "Could not place order. Please try again.");
+      }
+
+      if (paymentMethod !== "cod") {
+        await loadRazorpay();
+        const gatewayResponse = await fetch("/api/razorpay/order", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ orderId: data.order.id }),
+        });
+        const gateway = await gatewayResponse.json();
+        if (!gatewayResponse.ok) {
+          throw new Error(gateway.error || "Could not start online payment.");
+        }
+        data = await new Promise<{ success: boolean; order: { orderNumber: string; totalAmount: number } }>((resolve, reject) => {
+          const checkout = new window.Razorpay({
+            key: gateway.keyId,
+            order_id: gateway.order.id,
+            amount: gateway.order.amount,
+            currency: "INR",
+            name: "Kurma Luxury",
+            prefill: {
+              name: shippingDetails.senderName || shippingDetails.recipientName,
+              email: shippingDetails.senderEmail || "",
+              contact: shippingDetails.senderPhone || shippingDetails.recipientPhone,
+            },
+            theme: { color: "#28513B" },
+            modal: {
+              ondismiss: () => reject(new Error("Payment cancelled. Your custom hamper has been kept.")),
+            },
+            handler: async (payment: RazorpayPayment) => {
+              try {
+                const verifyRes = await fetch("/api/razorpay/verify", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify(payment),
+                });
+                const verified = await verifyRes.json();
+                if (!verifyRes.ok) {
+                  throw new Error(verified.error || "Payment verification failed. Please contact support before paying again.");
+                }
+                resolve(verified);
+              } catch (err) {
+                reject(err);
+              }
+            },
+          });
+          checkout.open();
+        });
+      }
+
+      setOrderId(data.order.orderNumber);
+      setOrderPlaced(true);
+
+      try {
+        localStorage.removeItem("kurma_custom_hamper");
+      } catch {
+        // ignore
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (err) {
+      setOrderError(err instanceof Error ? err.message : "Could not complete order. Please try again.");
+    } finally {
+      setIsSubmitting(false);
     }
-    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   if (loading) {
     return (
       <div className="min-h-screen bg-kurma-cream flex items-center justify-center">
         <div className="w-10 h-10 border-3 border-[#1E1E1C] border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
+
+  if (!orderPlaced && !hamper) {
+    return (
+      <div className="min-h-screen flex flex-col bg-kurma-cream text-stone-900">
+        <Navbar cartCount={cartCount} onOpenCart={() => setIsCartOpen(true)} />
+        <main className="flex-1 max-w-xl w-full mx-auto px-4 py-20 text-center space-y-5">
+          <h1 className="font-serif text-3xl text-[#1C1B18]">No Custom Hamper Selected</h1>
+          <p className="text-sm text-stone-600">
+            Build your personalized gift box with five fragrances and keepsakes before checking out.
+          </p>
+          <Link
+            href="/elements"
+            className="inline-flex items-center justify-center px-7 py-3.5 rounded-full bg-[#1E1E1C] hover:bg-[#33312D] text-white text-xs font-bold uppercase tracking-wider transition-all shadow-md"
+          >
+            Customize Your Box
+          </Link>
+        </main>
+        <Footer />
       </div>
     );
   }
@@ -306,6 +417,19 @@ function CheckoutGiftContent() {
                 <span>Gift Box:</span>
                 <strong className="text-stone-900 font-serif">{hamper?.box.title}</strong>
               </div>
+              {hamper && hamper.goodies.length > 0 && (
+                <div className="border-b border-stone-200/60 pb-2 space-y-1.5">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-stone-500 block">
+                    Included Items ({hamper.goodies.reduce((sum, g) => sum + (g.quantity || 1), 0)})
+                  </span>
+                  {hamper.goodies.map((g) => (
+                    <div key={g.id} className="flex items-center justify-between text-xs text-stone-700">
+                      <span>{g.name} × {g.quantity || 1}</span>
+                      <span className="font-medium">₹{(g.price * (g.quantity || 1)).toLocaleString("en-IN")}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
               <div className="flex items-center justify-between text-xs text-stone-600 border-b border-stone-200/60 pb-2">
                 <span>Recipient:</span>
                 <strong className="text-stone-900">{shippingDetails.recipientName || hamper?.personalization.recipientName || "Valued Recipient"}</strong>
@@ -444,10 +568,11 @@ function CheckoutGiftContent() {
 
                     <div>
                       <label className="block text-xs font-semibold text-stone-700 mb-1.5">
-                        State
+                        State *
                       </label>
                       <input
                         type="text"
+                        required
                         value={shippingDetails.state}
                         onChange={(e) => setShippingDetails({ ...shippingDetails, state: e.target.value })}
                         placeholder="e.g. Karnataka"
@@ -743,9 +868,10 @@ function CheckoutGiftContent() {
                     />
                     <button
                       type="submit"
-                      className="px-5 py-2.5 bg-[#1C1B18] hover:bg-[#333] text-white text-sm font-medium rounded-lg cursor-pointer transition-colors"
+                      disabled={isApplyingCoupon}
+                      className="px-5 py-2.5 bg-[#1C1B18] hover:bg-[#333] text-white text-sm font-medium rounded-lg cursor-pointer transition-colors disabled:opacity-60"
                     >
-                      Apply
+                      {isApplyingCoupon ? "..." : "Apply"}
                     </button>
                   </div>
                   {appliedCoupon && (
@@ -755,7 +881,10 @@ function CheckoutGiftContent() {
                       </span>
                       <button
                         type="button"
-                        onClick={() => setAppliedCoupon(null)}
+                        onClick={() => {
+                          setAppliedCoupon(null);
+                          setDiscountAmount(0);
+                        }}
                         className="text-stone-400 hover:text-stone-700 cursor-pointer text-xs ml-2"
                       >
                         ✕
@@ -763,6 +892,63 @@ function CheckoutGiftContent() {
                     </div>
                   )}
                   {couponError && <p className="text-xs text-rose-600">{couponError}</p>}
+
+                  {availableDiscounts.length > 0 && (
+                    <div className="pt-3 border-t border-stone-100 space-y-2">
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-stone-500 flex items-center gap-1.5">
+                        <Tag className="w-3 h-3 text-[#8b5f10]" />
+                        Available Offers ({availableDiscounts.length})
+                      </p>
+                      <div className="space-y-2">
+                        {availableDiscounts.map((offer) => {
+                          const isApplied = appliedCoupon?.toUpperCase() === offer.title.toUpperCase();
+                          const minNeeded = offer.minSpend ? Math.max(0, offer.minSpend - subtotal) : 0;
+                          const isLocked = minNeeded > 0;
+                          return (
+                            <div
+                              key={offer.id}
+                              className={`rounded-xl border p-3 flex items-start justify-between gap-2.5 ${
+                                isApplied
+                                  ? "border-emerald-300 bg-emerald-50/70"
+                                  : "border-dashed border-stone-300 bg-stone-50/60"
+                              }`}
+                            >
+                              <div className="min-w-0 flex-1 space-y-0.5">
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                  <span className="font-mono text-xs font-bold text-[#1C1B18]">
+                                    {offer.title}
+                                  </span>
+                                  <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#eed08e]/40 text-[#1C1B18]">
+                                    {offer.discountValue || offer.type}
+                                  </span>
+                                </div>
+                                <p className="text-[11px] text-stone-600 leading-snug">{offer.subtitle}</p>
+                                {isLocked && (
+                                  <p className="text-[10px] font-medium text-amber-700">
+                                    Add ₹{minNeeded.toLocaleString("en-IN")} more to unlock
+                                  </p>
+                                )}
+                              </div>
+                              <button
+                                type="button"
+                                disabled={isApplyingCoupon || isApplied || isLocked}
+                                onClick={() => applyCouponCode(offer.title)}
+                                className={`shrink-0 px-3 py-1.5 rounded-lg text-[11px] font-semibold transition cursor-pointer disabled:cursor-not-allowed ${
+                                  isApplied
+                                    ? "bg-emerald-700 text-white"
+                                    : isLocked
+                                    ? "bg-stone-200 text-stone-500"
+                                    : "bg-[#1C1B18] hover:bg-[#333] text-white"
+                                }`}
+                              >
+                                {isApplied ? "Applied" : "Apply"}
+                              </button>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
                 </form>
 
                 {/* Totals */}
@@ -789,13 +975,20 @@ function CheckoutGiftContent() {
                   </div>
                 </div>
 
+                {orderError && (
+                  <p className="mt-4 text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">
+                    {orderError}
+                  </p>
+                )}
+
                 {/* Place Order */}
                 <button
                   type="submit"
                   form="checkout-gift-form"
-                  className="w-full mt-5 py-4 bg-[#1C1B18] hover:bg-[#333] text-white text-sm font-semibold uppercase tracking-wider rounded-lg shadow-md transition-colors cursor-pointer active:scale-[0.99]"
+                  disabled={isSubmitting}
+                  className="w-full mt-5 py-4 bg-[#1C1B18] hover:bg-[#333] text-white text-sm font-semibold uppercase tracking-wider rounded-lg shadow-md transition-colors cursor-pointer active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed"
                 >
-                  PLACE ORDER
+                  {isSubmitting ? "PROCESSING..." : "PLACE ORDER"}
                 </button>
 
                 <p className="text-center text-[10px] text-stone-400 mt-3 flex items-center justify-center gap-1.5">

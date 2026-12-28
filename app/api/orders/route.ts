@@ -1,6 +1,7 @@
 import { orderDestination } from "@/lib/order-address";
 import { POST as validateDiscount } from "@/app/api/discounts/validate/route";
 import { getProductById } from "@/lib/products";
+import { CUSTOMIZER_BOXES, CUSTOMIZER_GOODIES } from "@/lib/customizer-catalog";
 import { randomUUID } from "node:crypto";
 import { after, NextResponse } from "next/server";
 import { deliverEmail, isEmail, sendOrderConfirmation } from "@/lib/email";
@@ -56,6 +57,7 @@ export async function GET(req: Request) {
             quantity: it.quantity,
             price: it.price,
             image: it.image || "/images/product/image.png",
+            customizations: (it.customizations as Record<string, any> | null) || null,
           })),
           totalAmount: dbOrder.totalAmount,
           paymentMethod: dbOrder.paymentMethod,
@@ -217,17 +219,42 @@ export async function POST(req: Request) {
     }
     for (const item of body.items) {
       const id = item.productId || item.sku || item.id;
-      const product = await prisma.product.findUnique({ where: { id } }) || getProductById(id);
+      const storedProduct = await prisma.product.findUnique({ where: { id } });
+      const storedBox = storedProduct ? null : await prisma.customBox.findUnique({ where: { id } });
+      const staticProduct = storedProduct || storedBox ? null : getProductById(id);
+      const customizerBox =
+        storedProduct || storedBox || staticProduct
+          ? null
+          : CUSTOMIZER_BOXES.find((b) => b.id === id);
+      const customizerGoody =
+        storedProduct || storedBox || staticProduct || customizerBox
+          ? null
+          : CUSTOMIZER_GOODIES.find((g) => g.id === id);
+      const product =
+        storedProduct ||
+        (storedBox
+          ? { name: storedBox.title, price: storedBox.price, image: storedBox.image, inStock: storedBox.active, stock: 100 }
+          : null) ||
+        staticProduct ||
+        (customizerBox
+          ? { name: customizerBox.title, price: customizerBox.price, image: customizerBox.image, inStock: customizerBox.active, stock: 100 }
+          : null) ||
+        (customizerGoody
+          ? { name: customizerGoody.name, price: customizerGoody.price, image: customizerGoody.image, inStock: customizerGoody.active, stock: customizerGoody.stock }
+          : null);
       if (!product || !Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 100 || ("inStock" in product && !product.inStock) || (product.stock !== undefined && item.quantity > product.stock)) {
         return NextResponse.json({ error: "An item is unavailable or has an invalid quantity." }, { status: 400 });
       }
       let customizationTotal = 0;
-      for (const field of getProductById(id)?.customizationFields || []) {
+      for (const field of staticProduct?.customizationFields || []) {
         const selected = field.options?.find(option => option.label === item.customizations?.[field.id]);
         customizationTotal += selected?.priceDelta || 0;
       }
       item.price = product.price + customizationTotal;
       item.name = product.name;
+      if (!item.image && "image" in product && product.image) {
+        item.image = product.image;
+      }
     }
     const subtotal = body.items.reduce((sum: number, item: { price: number; quantity: number }) => sum + item.price * item.quantity, 0);
     let discountAmount = 0;

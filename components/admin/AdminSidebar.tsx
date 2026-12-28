@@ -105,7 +105,7 @@ export default function AdminSidebar({
       onSelectRoute(route, subView);
     } else {
       if (subView && subView !== "all") {
-        router.push(`/admin?route=${route}&subview=${subView}`);
+        router.push(`/admin?route=${route}&sub=${subView}`);
       } else {
         router.push(`/admin?route=${route}`);
       }

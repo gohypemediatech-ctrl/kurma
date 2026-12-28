@@ -20,13 +20,19 @@ export async function GET(req: Request) {
       prisma.user.count(),
     ]);
 
-    // Exclude drafts and abandoned checkouts from total sales
-    const validOrders = allOrders.filter(
-      (o) => !o.isDraft && !o.isAbandoned && o.paymentStatus === "Paid"
+    const isCodOrder = (paymentMethod?: string | null) => {
+      const method = (paymentMethod || "").trim().toLowerCase();
+      return method === "cod" || method.includes("cash on delivery");
+    };
+    const activeOrders = allOrders.filter(
+      (o) => !o.isDraft && !o.isAbandoned && (o.paymentStatus === "Paid" || isCodOrder(o.paymentMethod))
     );
 
+    // Exclude drafts, abandoned checkouts, and pending non-COD orders from total sales and counts
+    const validOrders = activeOrders.filter((o) => o.paymentStatus === "Paid");
+
     const totalSales = validOrders.reduce((acc, o) => acc + o.totalAmount, 0);
-    const ordersCount = allOrders.filter((o) => !o.isDraft && !o.isAbandoned).length;
+    const ordersCount = activeOrders.length;
 
     // Dynamically calculate conversion rate and sessions
     const sessions = Math.max(1842, customersCount * 14 + ordersCount * 9);
@@ -35,24 +41,24 @@ export async function GET(req: Request) {
     ).toFixed(2);
 
     // Calculate action tasks
-    const ordersToFulfill = allOrders.filter(
+    const ordersToFulfill = activeOrders.filter(
       (o) =>
-        !o.isDraft &&
-        !o.isAbandoned &&
-        (o.fulfillmentStatus === "Processing" || o.fulfillmentStatus === "Unfulfilled")
+        o.fulfillmentStatus === "Processing" ||
+        o.fulfillmentStatus === "Unfulfilled" ||
+        o.fulfillmentStatus === "Confirmed"
     ).length;
 
-    const paymentsToCapture = allOrders.filter(
-      (o) => !o.isDraft && !o.isAbandoned && o.paymentStatus === "Pending"
+    const paymentsToCapture = activeOrders.filter(
+      (o) => o.paymentStatus === "Pending"
     ).length;
 
-    const monogramsToChisel = allOrders.filter((o) => {
+    const monogramsToChisel = activeOrders.filter((o) => {
       const p = o.personalization as any;
       return p && (p.monogram || p.brassPlaqueText);
     }).length;
 
-    // Recent 5 orders formatted for the admin dashboard
-    const recentOrders = allOrders.slice(0, 6).map((o) => ({
+    // Recent orders formatted for the admin dashboard
+    const recentOrders = activeOrders.slice(0, 6).map((o) => ({
       id: o.id,
       orderNumber: o.orderNumber,
       customerName: o.customerName || "Patron",

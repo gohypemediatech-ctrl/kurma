@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { PRODUCTS, ProductSKU } from "@/lib/products";
+import { CUSTOMIZER_GOODIES } from "@/lib/customizer-catalog";
 import { notifyProductUpdated } from "@/lib/products-context";
 import {
   ArrowLeft,
@@ -24,6 +25,7 @@ import {
   Eye,
   GripVertical,
   Menu,
+  Loader2,
 } from "lucide-react";
 import AdminSidebar from "@/components/admin/AdminSidebar";
 
@@ -48,10 +50,14 @@ function ProductEditorInner() {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const productId = searchParams.get("id") || "mdf-gift-box";
+  const fromView = searchParams.get("from");
+  const backHref = fromView === "customise" ? "/admin?route=products&sub=customise" : "/admin?route=products";
+  const backLabel = fromView === "customise" ? "Back to Customise" : "Back to Products";
 
   // Catalog products and inventory
-  const [allProducts, setAllProducts] = useState<ProductSKU[]>(PRODUCTS);
+  const [allProducts, setAllProducts] = useState<ProductSKU[]>([]);
   const [inventoryStock, setInventoryStock] = useState<Record<string, number>>({});
+  const [isLoading, setIsLoading] = useState(true);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
@@ -68,10 +74,10 @@ function ProductEditorInner() {
   const [draggedPresetIndex, setDraggedPresetIndex] = useState<number | null>(null);
   const [dragOverPresetIndex, setDragOverPresetIndex] = useState<number | null>(null);
   const [isThumbnailDragOver, setIsThumbnailDragOver] = useState(false);
-  const [price, setPrice] = useState<number>(2499);
-  const [originalPrice, setOriginalPrice] = useState<number>(2999);
-  const [stock, setStock] = useState<number>(12);
-  const [lowStockThreshold, setLowStockThreshold] = useState<number>(10);
+  const [price, setPrice] = useState<string>("");
+  const [originalPrice, setOriginalPrice] = useState<string>("");
+  const [stock, setStock] = useState<string>("");
+  const [lowStockThreshold, setLowStockThreshold] = useState<string>("10");
   const [image, setImage] = useState<string>("/uploads/product-1796626526892-93fe7oc.jpg");
   const [gallery, setGallery] = useState<string[]>([]);
   const [draggedGalleryIndex, setDraggedGalleryIndex] = useState<number | null>(null);
@@ -97,6 +103,7 @@ function ProductEditorInner() {
   useEffect(() => {
     let isMounted = true;
     async function loadData() {
+      setIsLoading(true);
       try {
         const res = await fetch("/api/admin/products");
         const data = await res.json();
@@ -121,14 +128,29 @@ function ProductEditorInner() {
           setAllProducts(catalog);
           if (data.inventoryStock) setInventoryStock(data.inventoryStock);
 
-          const current = catalog.find((p) => p.id === productId) || catalog[0];
+          const dbMatch = catalog.find((p) => p.id === productId);
+          const customizerGoody = !dbMatch ? CUSTOMIZER_GOODIES.find((g) => g.id === productId) : undefined;
+          const current = dbMatch || (customizerGoody ? {
+            id: customizerGoody.id,
+            name: customizerGoody.name,
+            subtitle: "Handcrafted Luxury • Sacred Kurma Atelier",
+            category: customizerGoody.category === "Fragrances" ? "Fragrances" : "Sacred Accessories",
+            price: customizerGoody.price,
+            originalPrice: Math.round(customizerGoody.price * 1.25),
+            image: customizerGoody.image,
+            gallery: [],
+            description: customizerGoody.description,
+            details: ["Handcrafted Kurma atelier creation"],
+            customizationFields: [],
+          } : catalog[0]);
           if (current) {
             setName(current.name);
             setSubtitle(current.subtitle || "Handcrafted Luxury • Sacred Kurma Atelier");
             setCategory(current.category);
-            setPrice(current.price);
-            setOriginalPrice(current.originalPrice || Math.round(current.price * 1.25));
-            setStock(data.inventoryStock?.[current.id] ?? 12);
+            setPrice(current.price !== undefined && current.price !== null ? String(current.price) : "");
+            setOriginalPrice(current.originalPrice ? String(current.originalPrice) : "");
+            const nextStock = data.inventoryStock?.[current.id] ?? customizerGoody?.stock;
+            setStock(nextStock !== undefined && nextStock !== null ? String(nextStock) : "");
             setImage(current.image || "/images/product/image.png");
             setGallery(Array.isArray(current.gallery) ? current.gallery : []);
             setDescription(current.description || "");
@@ -136,6 +158,7 @@ function ProductEditorInner() {
               setDetails(current.details);
             }
           }
+          setIsLoading(false);
           return;
         }
       } catch (err) {
@@ -184,16 +207,18 @@ function ProductEditorInner() {
           setName(current.name);
           setSubtitle(current.subtitle || "Handcrafted Luxury • Sacred Kurma Atelier");
           setCategory(current.category);
-          setPrice(current.price);
-          setOriginalPrice(current.originalPrice || Math.round(current.price * 1.25));
-          setStock(stockMap[current.id] ?? 12);
+          setPrice(current.price !== undefined && current.price !== null ? String(current.price) : "");
+          setOriginalPrice(current.originalPrice ? String(current.originalPrice) : "");
+          setStock(stockMap[current.id] !== undefined ? String(stockMap[current.id]) : "");
           setImage(current.image || "/images/product/image.png");
           setDescription(current.description || "");
           if (current.details && current.details.length > 0) {
             setDetails(current.details);
           }
         }
-      } catch {}
+      } catch {} finally {
+        if (isMounted) setIsLoading(false);
+      }
     }
 
     loadData();
@@ -452,10 +477,7 @@ function ProductEditorInner() {
           ? `Saved "${name}" successfully to database & synced!`
           : `Saved "${name}" successfully!`
       );
-      setTimeout(() => {
-        setIsSaving(false);
-        router.push("/admin?route=products");
-      }, 700);
+      setIsSaving(false);
     } catch {
       setIsSaving(false);
       triggerToast("Error saving product changes.");
@@ -463,6 +485,27 @@ function ProductEditorInner() {
   };
 
   const currentProduct = allProducts.find((p) => p.id === productId) || allProducts[0];
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-[#F6F5F1] text-stone-900 font-sans flex flex-col lg:flex-row antialiased">
+        <AdminSidebar
+          currentRoute="products"
+          currentSubView={fromView === "customise" ? "customise" : "all"}
+          mobileOpen={mobileSidebarOpen}
+          onCloseMobile={() => setMobileSidebarOpen(false)}
+        />
+        <div className="flex-1 flex items-center justify-center p-8">
+          <div className="text-center space-y-3">
+            <Loader2 className="size-8 animate-spin text-[#28513B] mx-auto" />
+            <p className="font-serif text-sm font-semibold text-[#072515]">
+              Loading product details...
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#F6F5F1] text-stone-900 font-sans selection:bg-[#eed08e] selection:text-[#072515] flex flex-col lg:flex-row antialiased">
@@ -477,6 +520,7 @@ function ProductEditorInner() {
       {/* Admin Dashboard Sidebar Navigation */}
       <AdminSidebar
         currentRoute="products"
+        currentSubView={fromView === "customise" ? "customise" : "all"}
         mobileOpen={mobileSidebarOpen}
         onCloseMobile={() => setMobileSidebarOpen(false)}
       />
@@ -495,13 +539,25 @@ function ProductEditorInner() {
               >
                 <Menu className="size-4" />
               </button>
+
+              <Link
+                href={backHref}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-black/15 bg-white hover:bg-black/5 text-xs font-semibold text-black/80 transition"
+              >
+                <ArrowLeft className="size-3.5" />
+                <span>{backLabel}</span>
+              </Link>
             </div>
 
           <div className="flex items-center gap-2.5 self-end sm:self-auto">
             {/* Switch Product Selector Dropdown */}
             <select
               value={productId}
-              onChange={(e) => router.push(`/admin/products/edit?id=${encodeURIComponent(e.target.value)}`)}
+              onChange={(e) =>
+                router.push(
+                  `/admin/products/edit?id=${encodeURIComponent(e.target.value)}${fromView === "customise" ? "&from=customise" : ""}`
+                )
+              }
               className="px-2.5 py-1.5 rounded-lg border border-black/20 bg-white text-xs outline-none text-black/75 hidden md:block"
             >
               {allProducts.map((prod) => (
@@ -512,7 +568,7 @@ function ProductEditorInner() {
             </select>
 
             <Link
-              href="/admin?route=products"
+              href={backHref}
               className="px-3 py-1.5 rounded-lg border border-black/20 text-xs font-medium hover:bg-black/5 transition"
             >
               Discard
@@ -965,10 +1021,12 @@ function ProductEditorInner() {
                   <span className="absolute left-3 top-2.5 text-xs font-bold text-black/40">₹</span>
                   <input
                     type="number"
+                    min={0}
                     required
                     value={price}
-                    onChange={(e) => setPrice(Number(e.target.value))}
-                    className="w-full pl-7 pr-3 py-2 rounded-xl border border-black/20 text-sm font-bold text-[#072515] outline-none focus:border-[#072515]"
+                    placeholder="Enter selling price"
+                    onChange={(e) => setPrice(e.target.value)}
+                    className="w-full pl-7 pr-3 py-2 rounded-xl border border-black/20 text-sm font-bold text-[#072515] placeholder:font-normal placeholder:text-black/35 outline-none focus:border-[#072515]"
                   />
                 </div>
               </div>
@@ -981,14 +1039,16 @@ function ProductEditorInner() {
                   <span className="absolute left-3 top-2.5 text-xs font-bold text-black/40">₹</span>
                   <input
                     type="number"
+                    min={0}
                     value={originalPrice}
-                    onChange={(e) => setOriginalPrice(Number(e.target.value))}
-                    className="w-full pl-7 pr-3 py-2 rounded-xl border border-black/20 text-xs text-black/70 outline-none focus:border-[#072515]"
+                    placeholder="Enter MRP price"
+                    onChange={(e) => setOriginalPrice(e.target.value)}
+                    className="w-full pl-7 pr-3 py-2 rounded-xl border border-black/20 text-xs text-black/70 placeholder:text-black/35 outline-none focus:border-[#072515]"
                   />
                 </div>
-                {originalPrice > price && (
+                {price !== "" && originalPrice !== "" && Number(originalPrice) > Number(price) && Number(originalPrice) > 0 && (
                   <p className="text-[10px] text-emerald-700 font-medium mt-1">
-                    Customer saves ₹{originalPrice - price} ({Math.round(((originalPrice - price) / originalPrice) * 100)}% off)
+                    Customer saves ₹{Number(originalPrice) - Number(price)} ({Math.round(((Number(originalPrice) - Number(price)) / Number(originalPrice)) * 100)}% off)
                   </p>
                 )}
               </div>
@@ -1007,22 +1067,24 @@ function ProductEditorInner() {
                 <div className="flex items-center gap-2">
                   <input
                     type="number"
+                    min={0}
                     required
                     value={stock}
-                    onChange={(e) => setStock(Number(e.target.value))}
-                    className="w-full px-3 py-2 rounded-xl border border-black/20 text-sm font-bold text-[#072515] outline-none focus:border-[#072515]"
+                    placeholder="Enter stock count"
+                    onChange={(e) => setStock(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-black/20 text-sm font-bold text-[#072515] placeholder:font-normal placeholder:text-black/35 outline-none focus:border-[#072515]"
                   />
                   <div className="flex items-center gap-1 shrink-0">
                     <button
                       type="button"
-                      onClick={() => setStock(Math.max(0, stock - 1))}
+                      onClick={() => setStock(String(Math.max(0, (Number(stock) || 0) - 1)))}
                       className="size-8 rounded-lg border border-black/15 hover:bg-black/5 font-bold flex items-center justify-center text-xs"
                     >
                       -
                     </button>
                     <button
                       type="button"
-                      onClick={() => setStock(stock + 1)}
+                      onClick={() => setStock(String((Number(stock) || 0) + 1))}
                       className="size-8 rounded-lg border border-black/15 hover:bg-black/5 font-bold flex items-center justify-center text-xs"
                     >
                       +
@@ -1037,12 +1099,14 @@ function ProductEditorInner() {
                 </label>
                 <input
                   type="number"
+                  min={0}
                   value={lowStockThreshold}
-                  onChange={(e) => setLowStockThreshold(Number(e.target.value))}
-                  className="w-full px-3 py-2 rounded-xl border border-black/20 text-xs outline-none focus:border-[#072515]"
+                  placeholder="e.g. 10"
+                  onChange={(e) => setLowStockThreshold(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl border border-black/20 text-xs placeholder:text-black/35 outline-none focus:border-[#072515]"
                 />
                 <p className="text-[10px] text-black/50 mt-1">
-                  Alert badge appears when stock drops below {lowStockThreshold} units.
+                  Alert badge appears when stock drops below {lowStockThreshold || 0} units.
                 </p>
               </div>
 

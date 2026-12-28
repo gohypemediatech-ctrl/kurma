@@ -1,5 +1,7 @@
 "use client";
 
+import { CUSTOMIZER_BOXES, CUSTOMIZER_GOODIES, CUSTOMIZER_IMAGE_PRESETS, normalizeCustomizerBoxes, getCustomizerGoodies } from "@/lib/customizer-catalog";
+
 import React, { useState, useEffect, Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -46,7 +48,7 @@ export interface AdminBoxOption {
 export interface AdminGoodyOption {
   id: string;
   name: string;
-  category: "Candle" | "Incense" | "Brassware" | "Wellness" | "Keepsake";
+  category: "Fragrances" | "Accessories";
   price: number;
   image: string;
   description: string;
@@ -54,223 +56,11 @@ export interface AdminGoodyOption {
   active: boolean;
 }
 
-const INITIAL_BOX_OPTIONS: AdminBoxOption[] = [
-  {
-    id: "celebration",
-    title: "The Celebration Box",
-    size: "8 x 8 x 4 cm",
-    capacity: 4,
-    price: 650,
-    image: "/uploads/product-1796626526892-93fe7oc.jpg",
-    description: "Royal debossed Kurma emblem rigid wooden box with plush velvet lining.",
-    active: true,
-  },
-  {
-    id: "heritage",
-    title: "The Heritage Box",
-    size: "8 x 8 x 4 cm",
-    capacity: 4,
-    price: 650,
-    image: "/images/product/image.png",
-    description: "Classic textured heirloom wood finish with antiqued brass clasp.",
-    active: true,
-  },
-  {
-    id: "wood-small",
-    title: "Premium Wooden Storage Box (Small)",
-    size: "9 x 7 x 2.5 cm",
-    capacity: 3,
-    price: 550,
-    image: "/uploads/product-1796625730918-ex50rwp.png",
-    description: "Solid natural pine wood keepsake box with brass hinged lid.",
-    active: true,
-  },
-  {
-    id: "wood-large",
-    title: "Premium Wooden Storage Box (Large)",
-    size: "12 x 10 x 4 cm",
-    capacity: 7,
-    price: 750,
-    image: "/uploads/product-1796625801794-x573mb8.png",
-    description: "Expansive luxury teakwood storage trunk for grand gift ensembles.",
-    active: true,
-  },
-  {
-    id: "rustic-basket",
-    title: "Premium Rustic Weave Basket",
-    size: "10.5 x 8.5 x 5.5 cm",
-    capacity: 9,
-    price: 1500,
-    image: "/images/product/image9.png",
-    description: "Handcrafted natural wicker weave tokri with dual bamboo handles.",
-    active: true,
-  },
-  {
-    id: "jute-natural",
-    title: "Natural Colour Jute Basket",
-    size: "12 x 12 x 3 cm",
-    capacity: 4,
-    price: 650,
-    image: "/uploads/product-1796625801794-x573mb8.png",
-    description: "Eco-elegant hand-braided jute round basket with cotton liner.",
-    active: true,
-  },
-  {
-    id: "jute-cross",
-    title: "Natural Beige Cross Pattern Basket",
-    size: "13 x 7 x 3 cm",
-    capacity: 5,
-    price: 950,
-    image: "/uploads/product-1796633164057-xr9qpp4.jpg",
-    description: "Artisan cross-weave jute & burlap tokri with satin ribbon trim.",
-    active: true,
-  },
-  {
-    id: "jute-yellow",
-    title: "Butter Yellow Jute Tray",
-    size: "15 x 11.5 x 3.25 cm",
-    capacity: 7,
-    price: 850,
-    image: "/images/product/image7.png",
-    description: "Vibrant yellow dye handwoven jute platter tray.",
-    active: true,
-  },
-  {
-    id: "jute-premium",
-    title: "Premium Jute Tray",
-    size: "15 x 11.5 x 3.25 cm",
-    capacity: 7,
-    price: 850,
-    image: "/images/product/image8.png",
-    description: "Sturdy braided jute vanity gift tray with golden handles.",
-    active: true,
-  },
-  {
-    id: "pink-small",
-    title: "Pink Striped Mailer Box (Small)",
-    size: "8 x 6 x 2 cm",
-    capacity: 4,
-    price: 350,
-    image: "/images/product/image7.png",
-    description: "Chic festive striped gift mailer with gold foil branding.",
-    active: true,
-  },
-  {
-    id: "pink-large",
-    title: "Pink Striped Mailer Box (Large)",
-    size: "12 x 9 x 3 cm",
-    capacity: 6,
-    price: 450,
-    image: "/images/product/image8.png",
-    description: "Spacious festive mailer crafted for curated multi-item gifting.",
-    active: true,
-  },
-  {
-    id: "cardboard-printed",
-    title: "Premium Cardboard Printed Box",
-    size: "10.25 x 8.25 x 3.25 cm",
-    capacity: 6,
-    price: 450,
-    image: "/images/product/image.png",
-    description: "Heavyweight rigid board wrapped in gold mandala motif paper.",
-    active: true,
-  },
-];
+const INITIAL_BOX_OPTIONS: AdminBoxOption[] = CUSTOMIZER_BOXES;
 
-const BOX_IMAGE_PRESETS = [
-  { label: "Celebration", url: "/uploads/product-1796626526892-93fe7oc.jpg" },
-  { label: "Heritage", url: "/images/product/image.png" },
-  { label: "Wood Small", url: "/uploads/product-1796625730918-ex50rwp.png" },
-  { label: "Wood Large", url: "/uploads/product-1796625801794-x573mb8.png" },
-  { label: "Rustic Basket", url: "/images/product/image9.png" },
-  { label: "Jute Round", url: "/uploads/product-1796625801794-x573mb8.png" },
-  { label: "Cross Pattern", url: "/uploads/product-1796633164057-xr9qpp4.jpg" },
-  { label: "Yellow Tray", url: "/images/product/image7.png" },
-  { label: "Jute Tray", url: "/images/product/image8.png" },
-];
+const BOX_IMAGE_PRESETS = CUSTOMIZER_IMAGE_PRESETS;
 
-const INITIAL_GOODIES_OPTIONS: AdminGoodyOption[] = [
-  {
-    id: "summer-breeze",
-    name: "Summer Breeze Soy Candle Refill",
-    category: "Candle",
-    price: 599,
-    image: "/uploads/product-1796624817091-hufpa6m.jpg",
-    description: "Fresh ocean air and citrus notes with pure natural soy wax.",
-    stock: 24,
-    active: true,
-  },
-  {
-    id: "tropical-island",
-    name: "Tropical Island Candle Refill",
-    category: "Candle",
-    price: 599,
-    image: "/uploads/product-1796625590279-lxg18z0.jpg",
-    description: "Escape with toasted coconut & warm vanilla orchid blooms.",
-    stock: 18,
-    active: true,
-  },
-  {
-    id: "memory-chamber",
-    name: "Memory Chamber Sandalwood Candle",
-    category: "Candle",
-    price: 599,
-    image: "/uploads/product-1796624894941-ekaafdi.jpg",
-    description: "Warm soothing Mysore sandalwood scent for tranquil meditation.",
-    stock: 32,
-    active: true,
-  },
-  {
-    id: "brass-turtle-holder",
-    name: "Solid Brass Turtle Burner",
-    category: "Brassware",
-    price: 899,
-    image: "/uploads/product-1796633164057-xr9qpp4.jpg",
-    description: "Handcrafted Moradabad solid brass sacred incense holder.",
-    stock: 45,
-    active: true,
-  },
-  {
-    id: "brass-medallion",
-    name: "Five Elements Brass Medallion",
-    category: "Keepsake",
-    price: 699,
-    image: "/uploads/product-1796633164057-xr9qpp4.jpg",
-    description: "Solid dual-tone antique brass coin engraved with 5 cosmic elements.",
-    stock: 28,
-    active: true,
-  },
-  {
-    id: "pashmina-square",
-    name: "Pashmina Pocket Square (Gold Zari)",
-    category: "Wellness",
-    price: 1199,
-    image: "/images/product/pashmina-clean.png",
-    description: "Forest green fine cashmere silk blend with embroidered Kurma turtle.",
-    stock: 15,
-    active: true,
-  },
-  {
-    id: "phool-incense",
-    name: "Phool Natural Temple Flora Incense",
-    category: "Incense",
-    price: 245,
-    image: "/uploads/product-1796625241333-ty6qxfv.jpg",
-    description: "Charcoal-free temple flower sticks rolled with organic resins.",
-    stock: 60,
-    active: true,
-  },
-  {
-    id: "bili-hu-coffee",
-    name: "Bili Hu Artisanal Estate Coffee",
-    category: "Wellness",
-    price: 749,
-    image: "/images/product/image8.png",
-    description: "Specialty-grade single-origin estate coffee beans from Chikmagalur.",
-    stock: 20,
-    active: true,
-  },
-];
+const INITIAL_GOODIES_OPTIONS: AdminGoodyOption[] = CUSTOMIZER_GOODIES;
 
 function CustomiseAdminInner() {
   const router = useRouter();
@@ -304,8 +94,8 @@ function CustomiseAdminInner() {
   const [simStep, setSimStep] = useState<1 | 2 | 3 | 4>(1);
   const [simSelectedBox, setSimSelectedBox] = useState<AdminBoxOption>(INITIAL_BOX_OPTIONS[0]);
   const [simSelectedGoodies, setSimSelectedGoodies] = useState<Record<string, number>>({
-    "summer-breeze": 1,
-    "brass-turtle-holder": 1,
+    "fragrance-earth": 1,
+    "fragrance-water": 1,
   });
   const [simPersonalization, setSimPersonalization] = useState({
     recipientName: "Aditya & Priya",
@@ -336,8 +126,8 @@ function CustomiseAdminInner() {
       if (storedBoxes) {
         const parsed = JSON.parse(storedBoxes);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          setBoxes(parsed);
-          setSimSelectedBox(parsed[0]);
+          setBoxes(normalizeCustomizerBoxes(parsed));
+          setSimSelectedBox(normalizeCustomizerBoxes(parsed)[0]);
         }
       } else {
         localStorage.setItem("kurma_custom_boxes", JSON.stringify(INITIAL_BOX_OPTIONS));
@@ -347,12 +137,37 @@ function CustomiseAdminInner() {
       if (storedGoodies) {
         const parsed = JSON.parse(storedGoodies);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          setGoodies(parsed);
+          setGoodies(getCustomizerGoodies([], parsed));
         }
       } else {
         localStorage.setItem("kurma_custom_goodies", JSON.stringify(INITIAL_GOODIES_OPTIONS));
       }
     } catch {}
+
+    // Hydrate live boxes & product prices from backend API
+    Promise.allSettled([
+      fetch("/api/admin/custom-boxes", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)),
+      fetch("/api/products", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)),
+    ]).then(([boxesRes, productsRes]) => {
+      if (boxesRes.status === "fulfilled" && Array.isArray(boxesRes.value?.customBoxes) && boxesRes.value.customBoxes.length > 0) {
+        const normalized = normalizeCustomizerBoxes(boxesRes.value.customBoxes);
+        setBoxes(normalized);
+        setSimSelectedBox(normalized[0]);
+        try {
+          localStorage.setItem("kurma_custom_boxes", JSON.stringify(normalized));
+        } catch {}
+      }
+      if (productsRes.status === "fulfilled" && Array.isArray(productsRes.value?.products)) {
+        const savedGoodies = (() => {
+          try {
+            return JSON.parse(localStorage.getItem("kurma_custom_goodies") || "[]");
+          } catch {
+            return [];
+          }
+        })();
+        setGoodies(getCustomizerGoodies(productsRes.value.products, savedGoodies));
+      }
+    });
   }, []);
 
   // Handle Box Image File Upload
@@ -372,15 +187,45 @@ function CustomiseAdminInner() {
   };
 
   // Toggle Box Active Status
-  const toggleBoxActive = (id: string) => {
-    const updated = boxes.map((b) => (b.id === id ? { ...b, active: !b.active } : b));
+  const toggleBoxActive = async (id: string) => {
+    const target = boxes.find((b) => b.id === id);
+    const nextActive = target ? !target.active : false;
+    const updated = boxes.map((b) => (b.id === id ? { ...b, active: nextActive } : b));
     setBoxes(updated);
     try {
       localStorage.setItem("kurma_custom_boxes", JSON.stringify(updated));
       window.dispatchEvent(new Event("storage"));
       window.dispatchEvent(new CustomEvent("kurma_custom_boxes_updated"));
+      await fetch("/api/admin/custom-boxes", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, active: nextActive }),
+      });
     } catch {}
     triggerToast("Box visibility updated on storefront customizer!");
+  };
+
+  // Delete Box
+  const handleDeleteBox = async (id: string, title: string) => {
+    if (!confirm(`Are you sure you want to delete bespoke box "${title}"?`)) return;
+    try {
+      const res = await fetch(`/api/admin/custom-boxes?id=${encodeURIComponent(id)}`, { method: "DELETE" });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        triggerToast(data.error || `Failed to delete "${title}".`);
+        return;
+      }
+      const updated = boxes.filter((b) => b.id !== id);
+      setBoxes(updated);
+      try {
+        localStorage.setItem("kurma_custom_boxes", JSON.stringify(updated));
+        window.dispatchEvent(new Event("storage"));
+        window.dispatchEvent(new CustomEvent("kurma_custom_boxes_updated"));
+      } catch {}
+      triggerToast(`Bespoke box "${title}" deleted.`);
+    } catch {
+      triggerToast(`Failed to delete "${title}". Please try again.`);
+    }
   };
 
   // Toggle Goody Active Status
@@ -499,8 +344,6 @@ function CustomiseAdminInner() {
                   <div className="flex items-center gap-2 mt-0.5 text-[11px] text-black/60">
                     <span>{editingBox.size}</span>
                     <span>•</span>
-                    <span className="font-semibold text-emerald-800">{editingBox.capacity} items max</span>
-                    <span>•</span>
                     <span className="font-bold text-[#072515]">₹{editingBox.price}</span>
                   </div>
                 </div>
@@ -517,24 +360,13 @@ function CustomiseAdminInner() {
                 />
               </div>
 
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block font-semibold text-black/80 mb-1">Dimensions</label>
                   <input
                     type="text"
                     value={editingBox.size}
                     onChange={(e) => setEditingBox({ ...editingBox, size: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg border border-black/20 outline-none focus:border-[#072515]"
-                  />
-                </div>
-                <div>
-                  <label className="block font-semibold text-black/80 mb-1">Slot Capacity</label>
-                  <input
-                    type="number"
-                    min={1}
-                    max={15}
-                    value={editingBox.capacity}
-                    onChange={(e) => setEditingBox({ ...editingBox, capacity: Number(e.target.value) })}
                     className="w-full px-3 py-2 rounded-lg border border-black/20 outline-none focus:border-[#072515]"
                   />
                 </div>
@@ -676,7 +508,7 @@ function CustomiseAdminInner() {
                 />
               </div>
 
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block font-semibold text-black/80 mb-1">Dimensions</label>
                   <input
@@ -684,17 +516,6 @@ function CustomiseAdminInner() {
                     placeholder="12 x 10 x 4 cm"
                     value={newBoxData.size}
                     onChange={(e) => setNewBoxData({ ...newBoxData, size: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg border border-black/20 outline-none focus:border-[#072515]"
-                  />
-                </div>
-                <div>
-                  <label className="block font-semibold text-black/80 mb-1">Capacity (Slots)</label>
-                  <input
-                    type="number"
-                    min={1}
-                    max={15}
-                    value={newBoxData.capacity}
-                    onChange={(e) => setNewBoxData({ ...newBoxData, capacity: Number(e.target.value) })}
                     className="w-full px-3 py-2 rounded-lg border border-black/20 outline-none focus:border-[#072515]"
                   />
                 </div>
@@ -882,10 +703,10 @@ function CustomiseAdminInner() {
             <div className="mt-1 flex items-baseline justify-between">
               <span className="text-xl font-serif font-bold text-[#072515]">{goodies.length} Items</span>
               <span className="text-[10px] text-emerald-700 font-semibold bg-emerald-50 px-1.5 py-0.5 rounded">
-                5 Categories
+                2 Categories
               </span>
             </div>
-            <p className="text-[11px] text-black/55 mt-1">Candles, brassware, flora &amp; silk</p>
+            <p className="text-[11px] text-black/55 mt-1">Five fragrances &amp; optional keepsakes</p>
           </div>
 
           <div className="p-4 rounded-2xl bg-white border border-black/10 shadow-xs">
@@ -994,7 +815,6 @@ function CustomiseAdminInner() {
                   <tr>
                     <th className="px-4 py-3">Trunk / Box</th>
                     <th className="px-3 py-3">Dimensions</th>
-                    <th className="px-3 py-3">Slot Capacity</th>
                     <th className="px-3 py-3">Base Price</th>
                     <th className="px-3 py-3">Status</th>
                     <th className="px-3 py-3 text-center">Actions</th>
@@ -1015,11 +835,6 @@ function CustomiseAdminInner() {
                         </div>
                       </td>
                       <td className="px-3 py-3 text-black/70 font-mono text-[11px]">{box.size}</td>
-                      <td className="px-3 py-3">
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#072515]/10 text-[#072515]">
-                          {box.capacity} Items
-                        </span>
-                      </td>
                       <td className="px-3 py-3 font-bold text-[#072515]">{formatINR(box.price)}</td>
                       <td className="px-3 py-3">
                         <button
@@ -1051,6 +866,15 @@ function CustomiseAdminInner() {
                             title="Open Dedicated Edit Box Page"
                           >
                             <ExternalLink className="size-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteBox(box.id, box.title)}
+                            className="p-1.5 rounded-lg text-black/45 hover:text-red-600 hover:bg-red-50 transition cursor-pointer"
+                            title={`Delete ${box.title}`}
+                            aria-label={`Delete ${box.title}`}
+                          >
+                            <Trash2 className="size-3.5" />
                           </button>
                         </div>
                       </td>
@@ -1123,7 +947,7 @@ function CustomiseAdminInner() {
             <div className="lg:col-span-8 space-y-6">
               <section className="bg-white rounded-2xl border border-black/10 p-5 sm:p-6 space-y-5">
                 <h3 className="font-serif font-bold text-sm text-[#072515] border-b border-black/5 pb-2">
-                  Brass Plaque Monogram Engraving Settings
+                  Gift Personalization Engraving Settings
                 </h3>
 
                 <div className="space-y-4 text-xs">
@@ -1244,7 +1068,7 @@ function CustomiseAdminInner() {
                           <Image src={box.image} alt={box.title} fill className="object-cover" unoptimized />
                         </div>
                         <h5 className="font-bold text-xs text-[#072515]">{box.title}</h5>
-                        <p className="text-[10px] text-black/50">{box.size} • {box.capacity} Slots</p>
+                        <p className="text-[10px] text-black/50">{box.size}</p>
                         <span className="font-bold text-xs text-[#072515] block mt-2">{formatINR(box.price)}</span>
                       </div>
                     ))}
@@ -1261,7 +1085,7 @@ function CustomiseAdminInner() {
                         Step 2: Pack Goodies into &quot;{simSelectedBox?.title}&quot;
                       </h4>
                       <p className="text-xs text-black/50">
-                        Capacity: {simTotalFilledSlots} of {simSelectedBox?.capacity} slots filled
+                        Selected items: {simTotalFilledSlots}
                       </p>
                     </div>
                     <button
@@ -1303,14 +1127,10 @@ function CustomiseAdminInner() {
                             <button
                               type="button"
                               onClick={() => {
-                                if (simTotalFilledSlots < simSelectedBox.capacity) {
-                                  setSimSelectedGoodies({
-                                    ...simSelectedGoodies,
-                                    [goody.id]: count + 1,
-                                  });
-                                } else {
-                                  triggerToast("Box capacity reached! Remove an item or upgrade box.");
-                                }
+                                setSimSelectedGoodies({
+                                  ...simSelectedGoodies,
+                                  [goody.id]: count + 1,
+                                });
                               }}
                               className="size-7 rounded-lg border border-black/20 bg-white flex items-center justify-center font-bold text-xs"
                             >
