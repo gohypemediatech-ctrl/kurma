@@ -24,6 +24,7 @@ function mapDbOrderToAdminOrder(o: any) {
       quantity: it.quantity || 1,
       price: it.price || 0,
       image: it.image || "/images/product/image.png",
+      customizations: (it.customizations as Record<string, any> | null) || null,
     })),
     totalAmount: o.totalAmount,
     paymentMethod: o.paymentMethod || "UPI",

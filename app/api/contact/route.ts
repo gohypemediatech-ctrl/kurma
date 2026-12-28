@@ -1,4 +1,5 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
+import { deliverEmail, isEmail, sendContactInquiry } from "@/lib/email";
 import { prisma } from "@/lib/prisma";
 
 export async function POST(req: Request) {
@@ -6,11 +7,16 @@ export async function POST(req: Request) {
     const body = await req.json();
     const { name, email, phone, company, message, type } = body;
 
-    if (!name || !email || !message || !phone) {
+    if (![name, email, message, phone].every((value) => typeof value === "string" && value.trim()) ||
+        (company !== undefined && typeof company !== "string")) {
       return NextResponse.json(
         { error: "Name, email, phone number, and message are required" },
         { status: 400 }
       );
+    }
+
+    if (!isEmail(email.trim()) || name.length > 200 || message.length > 10000 || phone.length > 50 || (company && company.length > 200)) {
+      return NextResponse.json({ error: "Enter a valid email and keep your message under 10,000 characters." }, { status: 400 });
     }
 
     const cleanedPhone = phone.trim().replace(/[\s\-\(\)]/g, "");
@@ -32,15 +38,17 @@ export async function POST(req: Request) {
       },
     });
 
+    after(() => deliverEmail("contact", inquiry.id, () => sendContactInquiry(inquiry)));
+
     return NextResponse.json({
       success: true,
-      message: "Concierge inquiry recorded in database",
+      message: "Your inquiry has been received",
       inquiryId: inquiry.id,
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Error in /api/contact:", error);
     return NextResponse.json(
-      { error: error?.message || "Failed to submit inquiry" },
+      { error: "Failed to submit inquiry. Please try again." },
       { status: 500 }
     );
   }

@@ -625,6 +625,20 @@ export default function OrderDetailsPage({
                           <p className="text-[11px] text-stone-500 mt-0.5">
                             SKU: {item.sku} • Qty: <strong className="text-stone-800">{item.quantity}</strong> × {formatINR(item.price)}
                           </p>
+                          {item.customizations && typeof item.customizations === "object" && (
+                            <div className="mt-1.5 flex flex-wrap gap-1.5">
+                              {Object.entries(item.customizations)
+                                .filter(([, value]) => value !== null && value !== undefined && String(value).trim() !== "")
+                                .map(([key, value]) => (
+                                  <span
+                                    key={key}
+                                    className="inline-block text-[10px] px-2 py-0.5 rounded bg-[#FAF8F5] border border-black/10 text-stone-700"
+                                  >
+                                    <strong className="text-stone-900">{key}:</strong> {String(value)}
+                                  </span>
+                                ))}
+                            </div>
+                          )}
                         </div>
                       </div>
                       <span className="font-bold text-sm text-[#072515] whitespace-nowrap">
@@ -633,6 +647,38 @@ export default function OrderDetailsPage({
                     </div>
                   ))}
                 </div>
+
+                {/* Gift Personalization Note */}
+                {order.personalization &&
+                  (order.personalization.giftNote ||
+                    order.personalization.recipientName ||
+                    order.personalization.senderName) && (
+                    <div className="rounded-xl border border-[#c89e43]/30 bg-[#FAF8F5] p-4 text-xs space-y-1">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-[#8b5f10]">
+                        Gift Personalization
+                      </p>
+                      {(order.personalization.recipientName || order.personalization.senderName) && (
+                        <p className="text-stone-700">
+                          {order.personalization.recipientName && (
+                            <span>
+                              To: <strong className="text-stone-900">{order.personalization.recipientName}</strong>
+                            </span>
+                          )}
+                          {order.personalization.recipientName && order.personalization.senderName && " • "}
+                          {order.personalization.senderName && (
+                            <span>
+                              From: <strong className="text-stone-900">{order.personalization.senderName}</strong>
+                            </span>
+                          )}
+                        </p>
+                      )}
+                      {order.personalization.giftNote && (
+                        <p className="italic text-stone-600">
+                          &ldquo;{order.personalization.giftNote}&rdquo;
+                        </p>
+                      )}
+                    </div>
+                  )}
 
                 {/* Subtotal & Breakdown */}
                 <div className="pt-2 border-t border-black/10 space-y-2 text-xs">

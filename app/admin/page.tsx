@@ -1,5 +1,7 @@
 "use client";
 
+import { CUSTOMIZER_BOXES, CUSTOMIZER_GOODIES, CUSTOMIZER_IMAGE_PRESETS, normalizeCustomizerBoxes, getCustomizerGoodies } from "@/lib/customizer-catalog";
+
 import React, { useState, useMemo, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -53,7 +55,7 @@ import {
 import { PRODUCTS, ProductSKU } from "@/lib/products";
 import { notifyProductUpdated } from "@/lib/products-context";
 import AdminAnalyticsDashboard from "@/components/admin/AdminAnalyticsDashboard";
-import AdminDiscountsSection, { CURATED_MASTER_DISCOUNTS } from "@/components/admin/AdminDiscountsSection";
+import AdminDiscountsSection from "@/components/admin/AdminDiscountsSection";
 import { useAdminAuth } from "@/components/admin/AdminAuthGuard";
 import {
   CartesianGrid,
@@ -75,6 +77,7 @@ export interface OrderItem {
   quantity: number;
   price: number;
   image: string;
+  customizations?: Record<string, any> | null;
 }
 
 export interface AdminOrder {
@@ -508,7 +511,7 @@ const INITIAL_CUSTOMERS: AdminCustomer[] = [
   },
 ];
 
-const INITIAL_DISCOUNTS: AdminDiscount[] = CURATED_MASTER_DISCOUNTS;
+const INITIAL_DISCOUNTS: AdminDiscount[] = [];
 
 const INITIAL_CATEGORIES: AdminCategory[] = [
   {
@@ -633,140 +636,9 @@ export interface AdminCustomBox {
   active: boolean;
 }
 
-const INITIAL_CUSTOM_BOXES: AdminCustomBox[] = [
-  {
-    id: "celebration",
-    title: "The Celebration Box",
-    size: "8 x 8 x 4 cm",
-    capacity: 4,
-    price: 650,
-    image: "/uploads/product-1796626526892-93fe7oc.jpg",
-    description: "Royal debossed Kurma emblem rigid wooden box with plush velvet lining.",
-    active: true,
-  },
-  {
-    id: "heritage",
-    title: "The Heritage Box",
-    size: "8 x 8 x 4 cm",
-    capacity: 4,
-    price: 650,
-    image: "/images/product/image.png",
-    description: "Classic textured heirloom wood finish with antiqued brass clasp.",
-    active: true,
-  },
-  {
-    id: "wood-small",
-    title: "Premium Wooden Storage Box (Small)",
-    size: "9 x 7 x 2.5 cm",
-    capacity: 3,
-    price: 550,
-    image: "/uploads/product-1796625730918-ex50rwp.png",
-    description: "Solid natural pine wood keepsake box with brass hinged lid.",
-    active: true,
-  },
-  {
-    id: "wood-large",
-    title: "Premium Wooden Storage Box (Large)",
-    size: "12 x 10 x 4 cm",
-    capacity: 7,
-    price: 750,
-    image: "/uploads/product-1796625801794-x573mb8.png",
-    description: "Expansive luxury teakwood storage trunk for grand gift ensembles.",
-    active: true,
-  },
-  {
-    id: "rustic-basket",
-    title: "Premium Rustic Weave Basket",
-    size: "10.5 x 8.5 x 5.5 cm",
-    capacity: 9,
-    price: 1500,
-    image: "/images/product/image9.png",
-    description: "Handcrafted natural wicker weave tokri with dual bamboo handles.",
-    active: true,
-  },
-  {
-    id: "jute-natural",
-    title: "Natural Colour Jute Basket",
-    size: "12 x 12 x 3 cm",
-    capacity: 4,
-    price: 650,
-    image: "/uploads/product-1796625801794-x573mb8.png",
-    description: "Eco-elegant hand-braided jute round basket with cotton liner.",
-    active: true,
-  },
-  {
-    id: "jute-cross",
-    title: "Natural Beige Cross Pattern Basket",
-    size: "13 x 7 x 3 cm",
-    capacity: 5,
-    price: 950,
-    image: "/uploads/product-1796633164057-xr9qpp4.jpg",
-    description: "Artisan cross-weave jute & burlap tokri with satin ribbon trim.",
-    active: true,
-  },
-  {
-    id: "cardboard-printed",
-    title: "Premium Cardboard Printed Box",
-    size: "10.25 x 8.25 x 3.25 cm",
-    capacity: 6,
-    price: 450,
-    image: "/images/product/image.png",
-    description: "Heavyweight rigid board wrapped in gold mandala motif paper.",
-    active: true,
-  },
-  {
-    id: "jute-yellow",
-    title: "Butter Yellow Jute Tray",
-    size: "15 x 11.5 x 3.25 cm",
-    capacity: 7,
-    price: 850,
-    image: "/images/product/image7.png",
-    description: "Vibrant yellow dye handwoven jute platter tray.",
-    active: true,
-  },
-  {
-    id: "jute-premium",
-    title: "Premium Jute Tray",
-    size: "15 x 11.5 x 3.25 cm",
-    capacity: 7,
-    price: 850,
-    image: "/images/product/image8.png",
-    description: "Sturdy braided jute vanity gift tray with golden handles.",
-    active: true,
-  },
-  {
-    id: "pink-small",
-    title: "Pink Striped Mailer Box (Small)",
-    size: "8 x 6 x 2 cm",
-    capacity: 4,
-    price: 350,
-    image: "/images/product/image7.png",
-    description: "Chic festive striped gift mailer with gold foil branding.",
-    active: true,
-  },
-  {
-    id: "pink-large",
-    title: "Pink Striped Mailer Box (Large)",
-    size: "12 x 9 x 3 cm",
-    capacity: 6,
-    price: 450,
-    image: "/images/product/image8.png",
-    description: "Spacious festive mailer crafted for curated multi-item gifting.",
-    active: true,
-  },
-];
+const INITIAL_CUSTOM_BOXES: AdminCustomBox[] = CUSTOMIZER_BOXES;
 
-const BOX_IMAGE_PRESETS = [
-  { label: "Celebration", url: "/uploads/product-1796626526892-93fe7oc.jpg" },
-  { label: "Heritage", url: "/images/product/image.png" },
-  { label: "Wood Small", url: "/uploads/product-1796625730918-ex50rwp.png" },
-  { label: "Wood Large", url: "/uploads/product-1796625801794-x573mb8.png" },
-  { label: "Rustic Basket", url: "/images/product/image9.png" },
-  { label: "Jute Round", url: "/uploads/product-1796625801794-x573mb8.png" },
-  { label: "Cross Pattern", url: "/uploads/product-1796633164057-xr9qpp4.jpg" },
-  { label: "Yellow Tray", url: "/images/product/image7.png" },
-  { label: "Jute Tray", url: "/images/product/image8.png" },
-];
+const BOX_IMAGE_PRESETS = CUSTOMIZER_IMAGE_PRESETS;
 
 // Sparkline SVG coordinates for Overview metric cards (from admin-panel/components/AdminOverview.tsx)
 const MINI_GRAPH_POINTS: Record<string, string> = {
@@ -806,6 +678,7 @@ export default function AdminDashboardPage() {
   const [ordersSubView, setOrdersSubView] = useState<"all" | "tracking" | "drafts" | "abandoned">("all");
   const [productsSubView, setProductsSubView] = useState<"all" | "customise" | "inventory" | "categories">("all");
   const [analyticsSubView, setAnalyticsSubView] = useState<"overview" | "reports">("overview");
+  const [urlReady, setUrlReady] = useState(false);
 
   // Collapsible sidebar accordion states
   const [ordersExpanded, setOrdersExpanded] = useState(true);
@@ -925,6 +798,7 @@ export default function AdminDashboardPage() {
             originalPrice: p.originalPrice || Math.round(p.price * 1.25),
             image: p.image || "/images/product/image.png",
             description: p.description || "",
+            stock: typeof p.stock === "number" ? p.stock : undefined,
             details: p.details || [
               "Ethically sourced sacred ingredients",
               "Hand-finished sacred artisan craftsmanship",
@@ -962,9 +836,9 @@ export default function AdminDashboardPage() {
       if (boxesRes.status === "fulfilled" && boxesRes.value.ok) {
         const data = await boxesRes.value.json();
         if (Array.isArray(data.customBoxes) && data.customBoxes.length > 0) {
-          setCustomBoxes(data.customBoxes);
+          setCustomBoxes(normalizeCustomizerBoxes(data.customBoxes));
           try {
-            localStorage.setItem("kurma_custom_boxes", JSON.stringify(data.customBoxes));
+            localStorage.setItem("kurma_custom_boxes", JSON.stringify(normalizeCustomizerBoxes(data.customBoxes)));
           } catch { }
           hasSuccess = true;
         }
@@ -1030,7 +904,7 @@ export default function AdminDashboardPage() {
       const storedBoxes = localStorage.getItem("kurma_custom_boxes");
       if (storedBoxes) {
         const parsed = JSON.parse(storedBoxes);
-        if (Array.isArray(parsed) && parsed.length > 0) setCustomBoxes(parsed);
+        if (Array.isArray(parsed) && parsed.length > 0) setCustomBoxes(normalizeCustomizerBoxes(parsed));
       }
 
       const storedDiscounts = localStorage.getItem("kurma_admin_discounts");
@@ -1043,7 +917,7 @@ export default function AdminDashboardPage() {
         if (e.key === "kurma_custom_boxes" && e.newValue) {
           try {
             const parsed = JSON.parse(e.newValue);
-            if (Array.isArray(parsed) && parsed.length > 0) setCustomBoxes(parsed);
+            if (Array.isArray(parsed) && parsed.length > 0) setCustomBoxes(normalizeCustomizerBoxes(parsed));
           } catch { }
         }
         if (e.key === "kurma_admin_discounts" && e.newValue) {
@@ -1059,7 +933,7 @@ export default function AdminDashboardPage() {
           const storedB = localStorage.getItem("kurma_custom_boxes");
           if (storedB) {
             const parsed = JSON.parse(storedB);
-            if (Array.isArray(parsed) && parsed.length > 0) setCustomBoxes(parsed);
+            if (Array.isArray(parsed) && parsed.length > 0) setCustomBoxes(normalizeCustomizerBoxes(parsed));
           }
         } catch { }
       };
@@ -1079,18 +953,27 @@ export default function AdminDashboardPage() {
       if (typeof window !== "undefined") {
         const params = new URLSearchParams(window.location.search);
         const r = params.get("route");
-        const sub = params.get("sub");
+        const sub = params.get("sub") || params.get("subview");
         if (r === "products") {
           setActiveRoute("products");
           if (sub === "customise" || sub === "inventory" || sub === "categories") {
             setProductsSubView(sub as any);
+          } else {
+            setProductsSubView("all");
           }
         } else if (r && ["home", "orders", "customers", "discounts", "analytics"].includes(r)) {
           setActiveRoute(r as any);
-          if (r === "orders" && sub && ["all", "tracking", "drafts", "abandoned"].includes(sub)) {
-            setOrdersSubView(sub as any);
+          if (r === "orders") {
+            if (sub && ["all", "tracking", "drafts", "abandoned"].includes(sub)) {
+              setOrdersSubView(sub as any);
+            } else {
+              setOrdersSubView("all");
+            }
           }
+        } else {
+          setActiveRoute("home");
         }
+        setUrlReady(true);
       }
     } catch {
       // ignore
@@ -1108,6 +991,57 @@ export default function AdminDashboardPage() {
 
     // Initiate real-time data fetch from Neon
     fetchAdminData();
+  }, []);
+
+  // Keep URL query params synced with the active admin tab/subview so Back returns to the last view
+  useEffect(() => {
+    if (!urlReady || typeof window === "undefined") return;
+    const params = new URLSearchParams();
+    if (activeRoute !== "home") {
+      params.set("route", activeRoute);
+      if (activeRoute === "orders" && ordersSubView !== "all") {
+        params.set("sub", ordersSubView);
+      } else if (activeRoute === "products" && productsSubView !== "all") {
+        params.set("sub", productsSubView);
+      }
+    }
+    const qs = params.toString();
+    const nextUrl = qs ? `/admin?${qs}` : "/admin";
+    const currentUrl = window.location.pathname + window.location.search;
+    if (currentUrl !== nextUrl) {
+      window.history.replaceState(null, "", nextUrl);
+    }
+  }, [urlReady, activeRoute, ordersSubView, productsSubView]);
+
+  // Restore active admin tab/subview on browser back/forward navigation
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const handlePopState = () => {
+      const params = new URLSearchParams(window.location.search);
+      const r = params.get("route");
+      const sub = params.get("sub") || params.get("subview");
+      if (r === "products") {
+        setActiveRoute("products");
+        setProductsSubView(
+          sub === "customise" || sub === "inventory" || sub === "categories"
+            ? (sub as any)
+            : "all"
+        );
+      } else if (r && ["home", "orders", "customers", "discounts", "analytics"].includes(r)) {
+        setActiveRoute(r as any);
+        if (r === "orders") {
+          setOrdersSubView(
+            sub && ["all", "tracking", "drafts", "abandoned"].includes(sub)
+              ? (sub as any)
+              : "all"
+          );
+        }
+      } else {
+        setActiveRoute("home");
+      }
+    };
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
   }, []);
 
   // Automatically refresh orders when navigating to the Orders section
@@ -1305,14 +1239,27 @@ export default function AdminDashboardPage() {
   const greetingText =
     currentHour < 12 ? "Good Morning" : currentHour < 17 ? "Good Afternoon" : "Good Evening";
 
+  // Helper: only show completed (Paid) orders or Cash on Delivery (COD) orders in main Orders/Tracking views
+  const isCodOrder = (paymentMethod?: string | null) => {
+    const method = (paymentMethod || "").trim().toLowerCase();
+    return method === "cod" || method.includes("cash on delivery");
+  };
+  const isConfirmedOrCodOrder = (ord: { paymentStatus?: string | null; paymentMethod?: string | null }) =>
+    ord.paymentStatus === "Paid" || isCodOrder(ord.paymentMethod);
+
+  const visibleOrders = useMemo(
+    () => orders.filter((ord) => !ord.isDraft && !ord.isAbandoned && isConfirmedOrCodOrder(ord)),
+    [orders]
+  );
+
   // Filtered Orders List
   const filteredOrders = useMemo(() => {
     return orders.filter((ord) => {
       // Sub-view filtering
       if (ordersSubView === "drafts" && !ord.isDraft) return false;
       if (ordersSubView === "abandoned" && !ord.isAbandoned) return false;
-      if (ordersSubView === "tracking" && (ord.isDraft || ord.isAbandoned)) return false;
-      if (ordersSubView === "all" && (ord.isDraft || ord.isAbandoned)) return false;
+      if (ordersSubView === "tracking" && (ord.isDraft || ord.isAbandoned || !isConfirmedOrCodOrder(ord))) return false;
+      if (ordersSubView === "all" && (ord.isDraft || ord.isAbandoned || !isConfirmedOrCodOrder(ord))) return false;
 
       // Status filtering
       if (orderStatusFilter !== "All") {
@@ -1447,21 +1394,35 @@ export default function AdminDashboardPage() {
 
   // Delete Order
   const deleteOrder = async (orderId: string) => {
-    if (!confirm("Are you sure you want to remove this order from records?")) return;
-    setOrders((prev) => prev.filter((o) => o.id !== orderId));
+    if (!confirm("Are you sure you want to delete this order from records?")) return;
     try {
-      await fetch(`/api/admin/orders?id=${encodeURIComponent(orderId)}`, { method: "DELETE" });
+      if (!orderId.startsWith("ord-")) {
+        const res = await fetch(`/api/admin/orders?id=${encodeURIComponent(orderId)}`, { method: "DELETE" });
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          triggerNotification(data.error || "Failed to delete order. Please try again.");
+          return;
+        }
+      }
+      setOrders((prev) => {
+        const updated = prev.filter((o) => o.id !== orderId);
+        try {
+          localStorage.setItem("kurma_admin_orders", JSON.stringify(updated));
+        } catch { }
+        return updated;
+      });
+      if (inspectOrder?.id === orderId) setInspectOrder(null);
       fetch("/api/admin/overview")
         .then((r) => r.json())
         .then((d) => {
           if (d.metrics) setOverviewData(d);
         })
         .catch(() => { });
+      triggerNotification("Order deleted from records.");
     } catch (err) {
       console.warn("Failed to delete order on server", err);
+      triggerNotification("Failed to delete order. Please try again.");
     }
-    if (inspectOrder?.id === orderId) setInspectOrder(null);
-    triggerNotification("Order removed from records.");
   };
 
   // Handle Create Order (Synced to Neon DB)
@@ -1821,18 +1782,26 @@ export default function AdminDashboardPage() {
 
   // Delete Custom Box
   const handleDeleteCustomBox = async (boxId: string, title: string) => {
-    if (!confirm(`Are you sure you want to remove bespoke box "${title}"?`)) return;
-    const updated = customBoxes.filter((b) => b.id !== boxId);
-    setCustomBoxes(updated);
+    if (!confirm(`Are you sure you want to delete bespoke box "${title}"?`)) return;
     try {
-      localStorage.setItem("kurma_custom_boxes", JSON.stringify(updated));
-      window.dispatchEvent(new Event("storage"));
-      window.dispatchEvent(new CustomEvent("kurma_custom_boxes_updated"));
-      await fetch(`/api/admin/custom-boxes?id=${encodeURIComponent(boxId)}`, { method: "DELETE" });
+      const res = await fetch(`/api/admin/custom-boxes?id=${encodeURIComponent(boxId)}`, { method: "DELETE" });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        triggerNotification(data.error || `Failed to delete "${title}".`);
+        return;
+      }
+      const updated = customBoxes.filter((b) => b.id !== boxId);
+      setCustomBoxes(updated);
+      try {
+        localStorage.setItem("kurma_custom_boxes", JSON.stringify(updated));
+        window.dispatchEvent(new Event("storage"));
+        window.dispatchEvent(new CustomEvent("kurma_custom_boxes_updated"));
+      } catch { }
+      triggerNotification(`Bespoke box "${title}" deleted.`);
     } catch (err) {
       console.warn("Failed to delete custom box in Neon DB", err);
+      triggerNotification(`Failed to delete "${title}". Please try again.`);
     }
-    triggerNotification(`Bespoke box "${title}" removed.`);
   };
 
   return (
@@ -2496,7 +2465,7 @@ export default function AdminDashboardPage() {
                   <span aria-hidden>▱</span>{" "}
                   <span>
                     {overviewData?.tasks?.paymentsToCapture ??
-                      orders.filter((o) => o.paymentStatus === "Pending").length}{" "}
+                      visibleOrders.filter((o) => o.paymentStatus === "Pending").length}{" "}
                     payment to capture
                   </span>
                 </button>
@@ -2941,6 +2910,15 @@ export default function AdminDashboardPage() {
                                     >
                                       <ExternalLink className="size-3.5" />
                                     </Link>
+                                    <button
+                                      type="button"
+                                      onClick={() => deleteOrder(ord.id)}
+                                      className="p-1 rounded text-black/45 hover:text-red-600 hover:bg-red-50 transition cursor-pointer"
+                                      title={`Delete ${ord.orderNumber}`}
+                                      aria-label={`Delete ${ord.orderNumber}`}
+                                    >
+                                      <Trash2 className="size-3.5" />
+                                    </button>
                                   </div>
                                 </td>
                               </tr>
@@ -2961,11 +2939,11 @@ export default function AdminDashboardPage() {
                         <CalendarDays className="size-4 text-black/65" /> Today
                       </div>
                       {[
-                        ["Orders", String(orders.length)],
-                        ["Items ordered", String(orders.reduce((acc, o) => acc + (o.itemsCount || 1), 0))],
+                        ["Orders", String(visibleOrders.length)],
+                        ["Items ordered", String(visibleOrders.reduce((acc, o) => acc + (o.itemsCount || 1), 0))],
                         ["Returns", "₹0"],
-                        ["Orders fulfilled", String(orders.filter((o) => o.fulfillmentStatus === "Shipped" || o.fulfillmentStatus === "Delivered").length)],
-                        ["Orders delivered", String(orders.filter((o) => o.fulfillmentStatus === "Delivered").length)],
+                        ["Orders fulfilled", String(visibleOrders.filter((o) => o.fulfillmentStatus === "Shipped" || o.fulfillmentStatus === "Delivered").length)],
+                        ["Orders delivered", String(visibleOrders.filter((o) => o.fulfillmentStatus === "Delivered").length)],
                         ["Order to fulfillment time", "1.4 days"],
                       ].map(([label, val]) => (
                         <div key={label} className="px-4 py-3">
@@ -3026,12 +3004,13 @@ export default function AdminDashboardPage() {
                             <th className="border-b border-black/10 px-3 py-2.5 font-medium whitespace-nowrap">Payment status</th>
                             <th className="border-b border-black/10 px-3 py-2.5 font-medium whitespace-nowrap">Fulfillment status</th>
                             <th className="border-b border-black/10 px-3 py-2.5 font-medium">Items</th>
+                            <th className="border-b border-black/10 px-3 py-2.5 font-medium text-right whitespace-nowrap">Actions</th>
                           </tr>
                         </thead>
                         <tbody>
                           {filteredOrders.length === 0 ? (
                             <tr>
-                              <td colSpan={8} className="px-4 py-12 text-center text-black/50">
+                              <td colSpan={9} className="px-4 py-12 text-center text-black/50">
                                 No orders found matching the criteria.
                               </td>
                             </tr>
@@ -3063,6 +3042,9 @@ export default function AdminDashboardPage() {
                                   >
                                     {ord.paymentStatus === "Paid" ? "Paid" : "Payment pending"}
                                   </span>
+                                  {ord.paymentMethod && (
+                                    <div className="text-[10px] text-black/45 mt-0.5">{ord.paymentMethod}</div>
+                                  )}
                                 </td>
                                 <td className="border-b border-black/10 px-3 py-2.5 whitespace-nowrap">
                                   <span
@@ -3077,6 +3059,17 @@ export default function AdminDashboardPage() {
                                   </span>
                                 </td>
                                 <td className="border-b border-black/10 px-3 py-2.5 text-black/70">{ord.itemsCount || 1} items</td>
+                                <td className="border-b border-black/10 px-3 py-2.5 text-right whitespace-nowrap">
+                                  <button
+                                    type="button"
+                                    onClick={() => deleteOrder(ord.id)}
+                                    className="inline-flex items-center justify-center p-1.5 rounded-md text-black/45 hover:text-red-600 hover:bg-red-50 transition cursor-pointer"
+                                    title={`Delete ${ord.orderNumber}`}
+                                    aria-label={`Delete ${ord.orderNumber}`}
+                                  >
+                                    <Trash2 className="size-3.5" />
+                                  </button>
+                                </td>
                               </tr>
                             ))
                           )}
@@ -3351,7 +3344,7 @@ export default function AdminDashboardPage() {
                         Customise Gift Studio &amp; Keepsake Packaging
                       </h2>
                       <p className="text-xs text-black/60 max-w-xl">
-                        Only administrators can edit packaging boxes, adjust slot capacities, update base prices, and manage storefront catalog visibility.
+                        Only administrators can edit packaging boxes, update base prices, and manage storefront catalog visibility.
                       </p>
                     </div>
 
@@ -3400,13 +3393,13 @@ export default function AdminDashboardPage() {
                       <p className="text-xs font-medium text-black/65 underline decoration-dotted underline-offset-4">
                         Curated Goodies Library
                       </p>
-                      <p className="mt-1 text-sm font-semibold text-black">14 Items</p>
+                      <p className="mt-1 text-sm font-semibold text-black">{CUSTOMIZER_GOODIES.length} Items</p>
                       <div className="mt-2 h-0.5 w-11 bg-[#55c5f7]" />
                     </div>
 
                     <div className="p-4 rounded-xl bg-white border border-black/10 shadow-sm">
                       <p className="text-xs font-medium text-black/65 underline decoration-dotted underline-offset-4">
-                        Brass Plaque Monogram
+                        Gift Personalization
                       </p>
                       <p className="mt-1 text-sm font-semibold text-black">Active (+₹350)</p>
                       <div className="mt-2 h-0.5 w-11 bg-[#55c5f7]" />
@@ -3429,7 +3422,7 @@ export default function AdminDashboardPage() {
                           Customise Gift Trunks &amp; Packaging ({filteredCustomBoxes.length})
                         </h3>
                         <p className="text-[11px] text-black/55 mt-0.5">
-                          Click &quot;Edit Box&quot; to change prices, slot capacities, title, dimensions, or upload images.
+                          Click &quot;Edit Box&quot; to change prices, title, dimensions, or upload images.
                         </p>
                       </div>
 
@@ -3461,7 +3454,6 @@ export default function AdminDashboardPage() {
                           <tr>
                             <th className="px-4 py-2.5 font-medium">Trunk / Box</th>
                             <th className="px-3 py-2.5 font-medium">Dimensions</th>
-                            <th className="px-3 py-2.5 font-medium">Slot Capacity</th>
                             <th className="px-3 py-2.5 font-medium">Base Price</th>
                             <th className="px-3 py-2.5 font-medium">Store Visibility</th>
                             <th className="px-3 py-2.5 font-medium text-center">Action</th>
@@ -3482,11 +3474,6 @@ export default function AdminDashboardPage() {
                                 </div>
                               </td>
                               <td className="px-3 py-3 text-black/60 font-mono text-[11px] whitespace-nowrap">{b.size}</td>
-                              <td className="px-3 py-3 whitespace-nowrap">
-                                <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-black/5 text-black">
-                                  {b.capacity} Slots
-                                </span>
-                              </td>
                               <td className="px-3 py-3 font-medium text-black whitespace-nowrap">{formatINR(b.price)}</td>
                               <td className="px-3 py-3 whitespace-nowrap">
                                 <button
@@ -3521,10 +3508,92 @@ export default function AdminDashboardPage() {
                                   >
                                     <ExternalLink className="size-3.5" />
                                   </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleDeleteCustomBox(b.id, b.title)}
+                                    className="p-1.5 rounded-md text-black/45 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                                    title={`Delete ${b.title}`}
+                                    aria-label={`Delete ${b.title}`}
+                                  >
+                                    <Trash2 className="size-3.5" />
+                                  </button>
                                 </div>
                               </td>
                             </tr>
                           ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  {/* Curated Goodies & Fragrances Library (live DB prices) */}
+                  <div className="overflow-hidden rounded-xl border border-black/10 bg-white shadow-sm">
+                    <div className="p-4 border-b border-black/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                      <div>
+                        <h3 className="text-xs font-semibold text-black">
+                          Curated Goodies &amp; Fragrances Library ({CUSTOMIZER_GOODIES.length})
+                        </h3>
+                        <p className="text-[11px] text-black/55 mt-0.5">
+                          Live prices synced with the catalog and shown to patrons in Step 2 of /elements.
+                        </p>
+                      </div>
+                    </div>
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left text-xs border-collapse">
+                        <thead className="bg-black/[0.025] text-black/65 border-b border-black/10">
+                          <tr>
+                            <th className="px-4 py-2.5 font-medium">Item</th>
+                            <th className="px-3 py-2.5 font-medium">Category</th>
+                            <th className="px-3 py-2.5 font-medium">SKU / ID</th>
+                            <th className="px-3 py-2.5 font-medium text-right">Live Price</th>
+                            <th className="px-3 py-2.5 font-medium text-right">Stock</th>
+                            <th className="px-3 py-2.5 font-medium text-center">Action</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-black/5">
+                          {getCustomizerGoodies(productsList).map((g) => {
+                            const liveStock = inventoryStock[g.id] ?? g.stock;
+                            return (
+                              <tr key={g.id} className="hover:bg-black/[0.02] transition-colors">
+                                <td className="px-4 py-2.5">
+                                  <div className="flex items-center gap-3">
+                                    <div className="relative size-10 rounded-lg overflow-hidden border border-black/10 bg-[#FAF8F5] shrink-0">
+                                      <Image src={g.image} alt={g.name} fill className="object-contain p-0.5" unoptimized />
+                                    </div>
+                                    <div className="min-w-0 max-w-xs">
+                                      <span className="font-medium text-black block truncate">{g.name}</span>
+                                      <span className="text-[11px] text-black/50 line-clamp-1 block">{g.description}</span>
+                                    </div>
+                                  </div>
+                                </td>
+                                <td className="px-3 py-2.5 whitespace-nowrap">
+                                  <span
+                                    className={`px-2 py-0.5 rounded-full text-[10px] font-medium ${
+                                      g.category === "Fragrances"
+                                        ? "bg-amber-100 text-amber-900"
+                                        : "bg-black/5 text-black/75"
+                                    }`}
+                                  >
+                                    {g.category}
+                                  </span>
+                                </td>
+                                <td className="px-3 py-2.5 text-black/55 font-mono text-[11px] whitespace-nowrap">{g.id}</td>
+                                <td className="px-3 py-2.5 text-right font-medium text-black whitespace-nowrap">{formatINR(g.price)}</td>
+                                <td className="px-3 py-2.5 text-right text-black/70 whitespace-nowrap">{liveStock}</td>
+                                <td className="px-3 py-2.5 text-center whitespace-nowrap">
+                                  <button
+                                    type="button"
+                                    onClick={() => router.push(`/admin/products/edit?id=${encodeURIComponent(g.id)}&from=customise`)}
+                                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-black/5 hover:bg-black/10 text-black text-xs font-medium transition-colors cursor-pointer"
+                                    title={`Edit ${g.name} in Products`}
+                                  >
+                                    <Pencil className="size-3" />
+                                    <span>Edit Product</span>
+                                  </button>
+                                </td>
+                              </tr>
+                            );
+                          })}
                         </tbody>
                       </table>
                     </div>
@@ -4744,8 +4813,6 @@ export default function AdminDashboardPage() {
                   <div className="flex items-center gap-2 mt-0.5 text-[11px] text-black/60">
                     <span>Size: {editingCustomBox.size}</span>
                     <span>•</span>
-                    <span className="font-semibold text-emerald-800">{editingCustomBox.capacity} items max</span>
-                    <span>•</span>
                     <span className="font-bold text-[#072515]">{formatINR(editingCustomBox.price)}</span>
                   </div>
                 </div>
@@ -4762,7 +4829,7 @@ export default function AdminDashboardPage() {
                 />
               </div>
 
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block font-semibold text-black/80 mb-1">Dimensions</label>
                   <input
@@ -4771,18 +4838,6 @@ export default function AdminDashboardPage() {
                     onChange={(e) => setEditingCustomBox({ ...editingCustomBox, size: e.target.value })}
                     className="w-full px-3 py-2 rounded-lg border border-black/20 outline-none focus:border-[#072515]"
                   />
-                </div>
-                <div>
-                  <label className="block font-semibold text-black/80 mb-1">Slot Capacity</label>
-                  <input
-                    type="number"
-                    min={1}
-                    max={15}
-                    value={editingCustomBox.capacity}
-                    onChange={(e) => setEditingCustomBox({ ...editingCustomBox, capacity: Number(e.target.value) })}
-                    className="w-full px-3 py-2 rounded-lg border border-black/20 outline-none focus:border-[#072515]"
-                  />
-                  <span className="text-[10px] text-black/45 mt-0.5 block">Max goodies allowed</span>
                 </div>
                 <div>
                   <label className="block font-semibold text-black/80 mb-1">Base Price (₹)</label>
@@ -4923,7 +4978,7 @@ export default function AdminDashboardPage() {
                 />
               </div>
 
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block font-semibold text-black/80 mb-1">Dimensions</label>
                   <input
@@ -4931,17 +4986,6 @@ export default function AdminDashboardPage() {
                     placeholder="12 x 10 x 4 cm"
                     value={newCustomBox.size}
                     onChange={(e) => setNewCustomBox({ ...newCustomBox, size: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg border border-black/20 outline-none focus:border-[#072515]"
-                  />
-                </div>
-                <div>
-                  <label className="block font-semibold text-black/80 mb-1">Slot Capacity</label>
-                  <input
-                    type="number"
-                    min={1}
-                    max={15}
-                    value={newCustomBox.capacity}
-                    onChange={(e) => setNewCustomBox({ ...newCustomBox, capacity: Number(e.target.value) })}
                     className="w-full px-3 py-2 rounded-lg border border-black/20 outline-none focus:border-[#072515]"
                   />
                 </div>

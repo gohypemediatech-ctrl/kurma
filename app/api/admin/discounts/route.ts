@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { verifyAdminRequest } from "@/lib/admin-auth";
-import { CURATED_MASTER_DISCOUNTS } from "@/components/admin/AdminDiscountsSection";
+
 
 export const dynamic = "force-dynamic";
 
@@ -28,52 +28,12 @@ export async function GET(req: Request) {
         return NextResponse.json({ success: true, discount: disc });
       }
 
-      // Check fallback curated presets
-      const preset = CURATED_MASTER_DISCOUNTS.find(
-        (p) =>
-          p.id.toLowerCase() === cleanId.toLowerCase() ||
-          p.title.toUpperCase() === cleanId.toUpperCase()
-      );
-
-      if (preset) {
-        return NextResponse.json({ success: true, discount: preset });
-      }
-
       return NextResponse.json({ error: "Discount not found" }, { status: 404 });
     }
 
-    let discounts = await prisma.discount.findMany({
+    const discounts = await prisma.discount.findMany({
       orderBy: { createdAt: "desc" },
     });
-
-    // Auto-seed presets into DB if table is completely empty
-    if (discounts.length === 0) {
-      try {
-        const seeded = [];
-        for (const preset of CURATED_MASTER_DISCOUNTS) {
-          const created = await prisma.discount.create({
-            data: {
-              id: preset.id,
-              title: preset.title.trim().toUpperCase(),
-              subtitle: preset.subtitle || "Promotional coupon",
-              status: preset.status || "Active",
-              method: preset.method || "Code",
-              eligibility: preset.eligibility || "All customers",
-              type: preset.type || "Amount off order",
-              used: preset.used || 0,
-              discountValue: preset.discountValue || "10%",
-              minSpend: preset.minSpend ? Number(preset.minSpend) : null,
-              expiryDate: preset.expiryDate || null,
-              productIds: Array.isArray(preset.productIds) ? preset.productIds : [],
-            },
-          });
-          seeded.push(created);
-        }
-        discounts = seeded;
-      } catch (seedErr) {
-        console.warn("Could not auto-seed presets to DB:", seedErr);
-      }
-    }
 
     return NextResponse.json({ success: true, discounts });
   } catch (error: any) {
@@ -91,55 +51,6 @@ export async function POST(req: Request) {
     if (!auth.authorized) return auth.response;
 
     const body = await req.json();
-
-    // Action: Restore Curated Presets Bulk Sync
-    if (body.action === "restore" || body.action === "bulk") {
-      const presetsToRestore =
-        Array.isArray(body.discounts) && body.discounts.length > 0
-          ? body.discounts
-          : CURATED_MASTER_DISCOUNTS;
-
-      const restoredDiscounts = [];
-      for (const preset of presetsToRestore) {
-        const cleanTitle = preset.title.trim().toUpperCase();
-        const disc = await prisma.discount.upsert({
-          where: { id: preset.id },
-          update: {
-            title: cleanTitle,
-            subtitle: preset.subtitle || "Promotional coupon",
-            status: preset.status || "Active",
-            method: preset.method || "Code",
-            eligibility: preset.eligibility || "All customers",
-            type: preset.type || "Amount off order",
-            discountValue: preset.discountValue || "10%",
-            minSpend: preset.minSpend ? Number(preset.minSpend) : null,
-            expiryDate: preset.expiryDate || null,
-            productIds: Array.isArray(preset.productIds) ? preset.productIds : [],
-          },
-          create: {
-            id: preset.id,
-            title: cleanTitle,
-            subtitle: preset.subtitle || "Promotional coupon",
-            status: preset.status || "Active",
-            method: preset.method || "Code",
-            eligibility: preset.eligibility || "All customers",
-            type: preset.type || "Amount off order",
-            used: preset.used || 0,
-            discountValue: preset.discountValue || "10%",
-            minSpend: preset.minSpend ? Number(preset.minSpend) : null,
-            expiryDate: preset.expiryDate || null,
-            productIds: Array.isArray(preset.productIds) ? preset.productIds : [],
-          },
-        });
-        restoredDiscounts.push(disc);
-      }
-
-      return NextResponse.json({
-        success: true,
-        message: "Presets restored and saved to backend database",
-        discounts: restoredDiscounts,
-      });
-    }
 
     const {
       id,
@@ -311,6 +222,7 @@ export async function PATCH(req: Request) {
           used: used ? Number(used) : 0,
           discountValue: discountValue || "10%",
           minSpend: minSpend ? Number(minSpend) : null,
+          startDate: startDate || null,
           expiryDate: expiryDate || null,
           maxUses: maxUses ? Number(maxUses) : null,
           productIds: Array.isArray(productIds) ? productIds : [],

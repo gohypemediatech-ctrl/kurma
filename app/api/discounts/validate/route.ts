@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { PRODUCTS } from "@/lib/products";
+import { checkDiscountAvailability } from "@/lib/discount-status";
 
 export const dynamic = "force-dynamic";
 
@@ -35,28 +36,10 @@ export async function POST(req: Request) {
       );
     }
 
-    if (discount.status !== "Active") {
+    const availability = checkDiscountAvailability(discount);
+    if (!availability.available) {
       return NextResponse.json(
-        { success: false, error: `Coupon "${discount.title}" is no longer active.` },
-        { status: 400 }
-      );
-    }
-
-    // Expiry check if valid date provided and not "Ongoing"
-    if (discount.expiryDate && discount.expiryDate !== "Ongoing") {
-      const parsedExpiry = new Date(discount.expiryDate);
-      if (!isNaN(parsedExpiry.getTime()) && parsedExpiry < new Date()) {
-        return NextResponse.json(
-          { success: false, error: `Coupon "${discount.title}" has expired.` },
-          { status: 400 }
-        );
-      }
-    }
-
-    // Max uses check
-    if (discount.maxUses && discount.used >= discount.maxUses) {
-      return NextResponse.json(
-        { success: false, error: `Coupon "${discount.title}" has reached its maximum usage limit.` },
+        { success: false, error: `Coupon "${discount.title}" ${availability.reason}` },
         { status: 400 }
       );
     }

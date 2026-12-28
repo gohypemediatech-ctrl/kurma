@@ -33,156 +33,6 @@ import {
 import { AdminDiscount } from "@/app/admin/page";
 import { PRODUCTS } from "@/lib/products";
 
-// ============================================================================
-// CURATED MASTER DISCOUNTS & FESTIVE COUPONS
-// ============================================================================
-
-export const CURATED_MASTER_DISCOUNTS: AdminDiscount[] = [
-  {
-    id: "disc-diwali",
-    title: "DIWALI2026",
-    subtitle: "15% off festive gift trunks • Minimum spend ₹3,000",
-    status: "Active",
-    method: "Code",
-    eligibility: "All customers",
-    type: "Amount off product",
-    used: 42,
-    discountValue: "15%",
-    minSpend: 3000,
-    expiryDate: "Nov 15, 2026",
-  },
-  {
-    id: "disc-royalship",
-    title: "ROYALSHIP",
-    subtitle: "Free Pan-India Air Express Delivery on orders above ₹2,500",
-    status: "Active",
-    method: "Automatic",
-    eligibility: "All customers",
-    type: "Free shipping",
-    used: 112,
-    discountValue: "Free Air Shipping",
-    minSpend: 2500,
-    expiryDate: "Dec 31, 2026",
-  },
-  {
-    id: "disc-welcome",
-    title: "KURMAWELCOME",
-    subtitle: "Flat ₹300 off on your maiden sanctuary order above ₹1,999",
-    status: "Active",
-    method: "Code",
-    eligibility: "First-time patrons",
-    type: "Amount off order",
-    used: 68,
-    discountValue: "₹300 OFF",
-    minSpend: 1999,
-    expiryDate: "Ongoing",
-  },
-  {
-    id: "disc-sovereign",
-    title: "SOVEREIGN20",
-    subtitle: "Exclusive 20% off high-value keepsake trunks for Sovereign VIP patrons",
-    status: "Active",
-    method: "Code",
-    eligibility: "VIP Tier",
-    type: "Amount off order",
-    used: 24,
-    discountValue: "20%",
-    minSpend: 5000,
-    expiryDate: "Dec 31, 2026",
-  },
-  {
-    id: "disc-brass",
-    title: "FESTIVEBRASS",
-    subtitle: "Buy 2 Elements Boxes, get 1 Brass Turtle Holder at 50% off",
-    status: "Active",
-    method: "Automatic",
-    eligibility: "All customers",
-    type: "Buy X get Y",
-    used: 19,
-    discountValue: "50% Off Accessory",
-    minSpend: 1500,
-    expiryDate: "Nov 30, 2026",
-  },
-  {
-    id: "disc-sacred10",
-    title: "SACRED10",
-    subtitle: "Instant 10% privilege discount on all handcrafted artisan creations",
-    status: "Active",
-    method: "Code",
-    eligibility: "All customers",
-    type: "Amount off order",
-    used: 89,
-    discountValue: "10%",
-    minSpend: 1000,
-    expiryDate: "Ongoing",
-  },
-  {
-    id: "disc-heritage",
-    title: "HERITAGE10",
-    subtitle: "10% off entire pooja sanctuary suite for returning patrons",
-    status: "Active",
-    method: "Code",
-    eligibility: "Specific patrons",
-    type: "Amount off order",
-    used: 16,
-    discountValue: "10%",
-    minSpend: 2000,
-    expiryDate: "Dec 31, 2026",
-  },
-  {
-    id: "disc-wedding",
-    title: "WEDDINGBLESSINGS",
-    subtitle: "Flat ₹1,000 off curated bulk wedding celebration hampers above ₹8,000",
-    status: "Active",
-    method: "Code",
-    eligibility: "Specific patrons",
-    type: "Amount off order",
-    used: 11,
-    discountValue: "₹1,000 OFF",
-    minSpend: 8000,
-    expiryDate: "Dec 15, 2026",
-  },
-  {
-    id: "disc-flora",
-    title: "VEDICFLORA",
-    subtitle: "Complimentary Phool Natural Temple Flora Incense on orders above ₹1,500",
-    status: "Active",
-    method: "Automatic",
-    eligibility: "All customers",
-    type: "Buy X get Y",
-    used: 37,
-    discountValue: "Free Incense Box",
-    minSpend: 1500,
-    expiryDate: "Nov 20, 2026",
-  },
-  {
-    id: "disc-cheti",
-    title: "CHETI2026",
-    subtitle: "Auspicious New Moon seasonal blessing: ₹250 off any handcrafted brass burner",
-    status: "Scheduled",
-    method: "Code",
-    eligibility: "All customers",
-    type: "Amount off product",
-    used: 0,
-    discountValue: "₹250 OFF",
-    minSpend: 1200,
-    expiryDate: "Starts Nov 01, 2026",
-  },
-  {
-    id: "disc-summer",
-    title: "SUMMERSANCTUARY",
-    subtitle: "Early summer season 12% voucher on cooling herbal dhoop cones",
-    status: "Expired",
-    method: "Code",
-    eligibility: "All customers",
-    type: "Amount off order",
-    used: 53,
-    discountValue: "12%",
-    minSpend: 1800,
-    expiryDate: "Expired Jun 30, 2026",
-  },
-];
-
 // Helper to format Indian Rupee currency
 function formatINR(val: number): string {
   return new Intl.NumberFormat("en-IN", {
@@ -250,29 +100,15 @@ export default function AdminDiscountsSection({
     let isMounted = true;
     async function loadDiscounts() {
       try {
-        const res = await fetch("/api/admin/discounts");
+        const res = await fetch("/api/admin/discounts", { cache: "no-store" });
         const data = await res.json();
-        if (data.success && Array.isArray(data.discounts) && data.discounts.length > 0 && isMounted) {
+        if (res.ok && data.success && Array.isArray(data.discounts) && isMounted) {
           setDiscounts(data.discounts);
           localStorage.setItem("kurma_admin_discounts", JSON.stringify(data.discounts));
-          return;
         }
       } catch (err) {
-        console.warn("Could not fetch discounts from API, falling back to localStorage", err);
+        console.warn("Could not fetch discounts from API:", err);
       }
-
-      try {
-        const stored = localStorage.getItem("kurma_admin_discounts");
-        if (stored && isMounted) {
-          const parsed = JSON.parse(stored);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            setDiscounts(parsed);
-            return;
-          }
-        }
-        localStorage.setItem("kurma_admin_discounts", JSON.stringify(CURATED_MASTER_DISCOUNTS));
-        if (isMounted) setDiscounts(CURATED_MASTER_DISCOUNTS);
-      } catch { }
     }
     loadDiscounts();
     return () => {
@@ -575,28 +411,6 @@ export default function AdminDiscountsSection({
     }
   };
 
-  // Load All Curated Coupons Preset
-  const handleLoadCuratedMasterCoupons = async () => {
-    persistDiscounts(CURATED_MASTER_DISCOUNTS);
-    try {
-      const res = await fetch("/api/admin/discounts", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "restore",
-          discounts: CURATED_MASTER_DISCOUNTS,
-        }),
-      });
-      const data = await res.json();
-      if (data.success && Array.isArray(data.discounts)) {
-        persistDiscounts(data.discounts);
-      }
-    } catch (err) {
-      console.warn("Failed to sync restored presets to database", err);
-    }
-    triggerNotification("Loaded curated festive coupons and saved to database!");
-  };
-
   // Filtered List
   const filteredDiscounts = useMemo(() => {
     return discounts.filter((d) => {
@@ -623,10 +437,11 @@ export default function AdminDiscountsSection({
     });
   }, [discounts, searchQuery, statusFilter, methodFilter]);
 
-  // Executive Statistics
+  // Live Statistics
   const totalActive = discounts.filter((d) => d.status === "Active").length;
+  const totalScheduled = discounts.filter((d) => d.status === "Scheduled").length;
+  const totalExpired = discounts.filter((d) => d.status === "Expired").length;
   const totalUses = discounts.reduce((sum, d) => sum + (d.used || 0), 0);
-  const estimatedSavings = totalUses * 442; // Avg ~₹442 saved per voucher
 
   return (
     <main className="min-h-full flex-1 bg-[#f5f5f5] p-4 text-black sm:p-5 space-y-4">
@@ -640,16 +455,6 @@ export default function AdminDiscountsSection({
         </h1>
 
         <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={handleLoadCuratedMasterCoupons}
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-black/[0.06] px-3 text-xs font-medium hover:bg-black/10 text-black transition"
-            title="Reload curated festive vouchers"
-          >
-            <RefreshCw className="size-3.5" />
-            Restore presets
-          </button>
-
           <button
             type="button"
             onClick={handleExportCSV}
@@ -690,27 +495,27 @@ export default function AdminDiscountsSection({
             Total redemptions
           </p>
           <p className="mt-1 text-base sm:text-lg font-semibold text-black">
-            {totalUses} <span className="text-xs font-normal text-emerald-700">+26.4%</span>
+            {totalUses}
           </p>
           <div className="mt-2 h-0.5 w-11 bg-[#55c5f7]" />
         </div>
 
         <div className="rounded-xl border border-black/10 bg-white p-4 shadow-sm">
           <p className="w-fit border-b border-dotted border-black/55 text-xs font-medium text-black/75">
-            Patron savings granted
+            Scheduled
           </p>
           <p className="mt-1 text-base sm:text-lg font-semibold text-black">
-            {formatINR(estimatedSavings)}
+            {totalScheduled}
           </p>
           <div className="mt-2 h-0.5 w-11 bg-[#55c5f7]" />
         </div>
 
         <div className="rounded-xl border border-black/10 bg-white p-4 shadow-sm">
           <p className="w-fit border-b border-dotted border-black/55 text-xs font-medium text-black/75">
-            Average concession
+            Expired / disabled
           </p>
           <p className="mt-1 text-base sm:text-lg font-semibold text-black">
-            ~14.8% <span className="text-xs font-normal text-black/45">per order</span>
+            {totalExpired}
           </p>
           <div className="mt-2 h-0.5 w-11 bg-[#55c5f7]" />
         </div>

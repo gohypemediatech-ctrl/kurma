@@ -1,3 +1,4 @@
+import { CUSTOMIZER_BOXES, normalizeCustomizerBoxes } from "@/lib/customizer-catalog";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { verifyAdminRequest } from "@/lib/admin-auth";
@@ -13,7 +14,10 @@ export async function GET(req: Request) {
       orderBy: { createdAt: "asc" },
     });
 
-    return NextResponse.json({ success: true, customBoxes: boxes });
+    return NextResponse.json({
+      success: true,
+      customBoxes: boxes.length > 0 ? normalizeCustomizerBoxes(boxes) : CUSTOMIZER_BOXES,
+    });
   } catch (error: any) {
     console.error("Error in GET /api/admin/custom-boxes:", error);
     return NextResponse.json(
@@ -86,10 +90,26 @@ export async function PATCH(req: Request) {
     if (description !== undefined) updateData.description = description;
     if (active !== undefined) updateData.active = Boolean(active);
 
-    const updated = await prisma.customBox.update({
-      where: { id },
-      data: updateData,
-    });
+    const fallback = CUSTOMIZER_BOXES.find((b) => b.id === id);
+    const updated = fallback
+      ? await prisma.customBox.upsert({
+          where: { id },
+          update: updateData,
+          create: {
+            id: fallback.id,
+            title: title ? title.trim() : fallback.title,
+            size: size || fallback.size,
+            capacity: capacity !== undefined ? Number(capacity) : fallback.capacity,
+            price: price !== undefined ? Number(price) : fallback.price,
+            image: image || fallback.image,
+            description: description !== undefined ? description : fallback.description,
+            active: active !== undefined ? Boolean(active) : fallback.active,
+          },
+        })
+      : await prisma.customBox.update({
+          where: { id },
+          data: updateData,
+        });
 
     return NextResponse.json({
       success: true,
@@ -117,7 +137,7 @@ export async function DELETE(req: Request) {
       return NextResponse.json({ error: "Custom Box ID is required" }, { status: 400 });
     }
 
-    await prisma.customBox.delete({
+    await prisma.customBox.deleteMany({
       where: { id },
     });
 

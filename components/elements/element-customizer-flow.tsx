@@ -244,61 +244,32 @@ export function ElementCustomizerFlow({
     );
   };
 
-  const handleApplyCoupon = (e: React.FormEvent) => {
+  const handleApplyCoupon = async (e: React.FormEvent) => {
     e.preventDefault();
     setCouponError("");
     if (!couponCode.trim()) return;
 
     const clean = couponCode.trim().toUpperCase();
-    const VALID_CODES = [
-      "DIWALI2026",
-      "ROYALSHIP",
-      "KURMAWELCOME",
-      "SOVEREIGN20",
-      "FESTIVEBRASS",
-      "SACRED10",
-      "KURMA10",
-      "HERITAGE10",
-      "WEDDINGBLESSINGS",
-      "VEDICFLORA",
-      "ATELIERVIP",
-    ];
-
-    let isValid = VALID_CODES.includes(clean);
-
-    if (typeof window !== "undefined") {
-      try {
-        const stored = localStorage.getItem("kurma_admin_discounts");
-        if (stored) {
-          const parsed = JSON.parse(stored);
-          if (Array.isArray(parsed)) {
-            const found = parsed.find(
-              (d: any) =>
-                (d.title?.toUpperCase() === clean || d.id?.toUpperCase() === clean) &&
-                d.status === "Active"
-            );
-            if (found) isValid = true;
-          }
-        }
-      } catch (err) {
-        console.error("Failed to parse discounts from storage", err);
+    try {
+      const res = await fetch("/api/discounts/validate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          code: clean,
+          subtotal,
+          items: [],
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        setCouponError(data.error || "Invalid voucher code.");
+        return;
       }
-    }
-
-    if (isValid) {
-      let disc = Math.round(subtotal * 0.10);
-      if (clean === "SOVEREIGN20") disc = Math.round(subtotal * 0.20);
-      else if (clean === "DIWALI2026") disc = Math.round(subtotal * 0.15);
-      else if (clean === "ATELIERVIP") disc = Math.round(subtotal * 0.18);
-      else if (clean === "KURMAWELCOME") disc = Math.min(subtotal, 300);
-      else if (clean === "WEDDINGBLESSINGS") disc = Math.min(subtotal, 1000);
-      else if (clean === "ROYALSHIP") disc = 0; // standard free express shipping
-      
-      setAppliedDiscount(disc);
-      setAppliedCouponCode(clean);
+      setAppliedDiscount(Number(data.discountAmount) || 0);
+      setAppliedCouponCode(data.code || clean);
       setCouponCode("");
-    } else {
-      setCouponError("Invalid voucher code. Try 'DIWALI2026' or 'SACRED10'!");
+    } catch {
+      setCouponError("Could not validate voucher code. Please try again.");
     }
   };
 
@@ -1015,21 +986,8 @@ export function ElementCustomizerFlow({
                       <span className="flex items-center gap-1.5">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
                         <span>
-                          Code <strong>{appliedCouponCode}</strong> Applied (
-                          {appliedCouponCode === "DIWALI2026"
-                            ? "15% Festive Privilege"
-                            : appliedCouponCode === "SOVEREIGN20"
-                            ? "20% Royal Patron Concession"
-                            : appliedCouponCode === "ATELIERVIP"
-                            ? "18% Private Atelier Tier"
-                            : appliedCouponCode === "KURMAWELCOME"
-                            ? "₹300 First Purchase Gift"
-                            : appliedCouponCode === "WEDDINGBLESSINGS"
-                            ? "₹1,000 Wedding Concession"
-                            : appliedCouponCode === "ROYALSHIP"
-                            ? "Free Express Delivery"
-                            : "10% Sacred Blessing"}
-                          )
+                          Code <strong>{appliedCouponCode}</strong> applied
+                          {appliedDiscount > 0 ? ` (−₹${appliedDiscount.toLocaleString("en-IN")})` : ""}
                         </span>
                       </span>
                       <button

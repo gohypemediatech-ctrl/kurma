@@ -1,5 +1,7 @@
 "use client";
 
+import { CUSTOMIZER_BOXES, CUSTOMIZER_GOODIES, normalizeCustomizerBoxes, getCustomizerGoodies } from "@/lib/customizer-catalog";
+
 import { FeaturedProductCard } from "@/components/home/featured-product-card";
 
 import { useState, useMemo, useEffect, useRef, Suspense } from "react";
@@ -82,133 +84,11 @@ const PRODUCT_TO_BOX_MAP: Record<string, string> = {
   "golden-lotus-saffron-leatherette-suite": "jute-yellow",
 };
 
-const LEGACY_BOX_IMAGES: Record<string, string> = {
-  "celebration": "/uploads/product-1796626526892-93fe7oc.jpg",
-  "heritage": "/images/product/image.png",
-  "pink-small": "/images/product/image7.png",
-  "pink-large": "/images/product/image8.png",
-  "wood-small": "/uploads/product-1796625730918-ex50rwp.png",
-  "rustic-basket": "/images/product/image9.png",
-  "wood-large": "/uploads/product-1796625801794-x573mb8.png",
-  "jute-natural": "/uploads/product-1796625801794-x573mb8.png",
-  "jute-cross": "/uploads/product-1796633164057-xr9qpp4.jpg",
-  "cardboard-printed": "/images/product/image.png",
-  "jute-yellow": "/images/product/image7.png",
-  "jute-premium": "/images/product/image8.png"
-};
 
-const BOX_OPTIONS: BoxOption[] = [
-  {
-    id: "heritage",
-    title: "The Heritage Box",
-    size: "8 x 8 x 4 cm",
-    capacity: 4,
-    price: 3069,
-    image: "/uploads/product-1796625774305-ks7oriq.png",
-    description: "Classic textured heirloom wood finish with antiqued brass clasp.",
-  },
-  {
-    id: "kurma-case-small",
-    title: "Kurma Leather Case (Small)",
-    size: "8 x 6 x 2 cm",
-    capacity: 4,
-    price: 350,
-    image: "/products/other-products-white-background/case/dsc09736-dsEBnZ.webp",
-    description: "Premium green leather case with gold-embossed Kurma turtle emblem and brass clasp.",
-  },
-  {
-    id: "kurma-gift-bag",
-    title: "Kurma Gift Bag",
-    size: "30 x 20 x 10 cm",
-    capacity: 5,
-    price: 150,
-    image: "/products/other-products-white-background/bag/aa4145be-9dca-48c7-9061-19b158d9f652-YnOwzK.webp",
-    description: "Premium green paper gift bag with gold Kurma turtle emblem and braided rope handles.",
-  },
-];
 
-const GOODIES_OPTIONS: GoodyOption[] = [
-  {
-    id: "fragrance-earth",
-    name: "Earth Incense",
-    category: "Fragrances",
-    price: 399,
-    image: "/products/kurma-earth/white-background/dsc09471-FWETZ4.webp",
-    description: "A warm and woody blend that connects you to nature's stability.",
-  },
-  {
-    id: "fragrance-water",
-    name: "Water Incense",
-    category: "Fragrances",
-    price: 399,
-    image: "/products/kurma-water/white-background/dsc09481-BskYA7.webp",
-    description: "Cool aquatic notes that flow, purify and renew your space.",
-  },
-  {
-    id: "fragrance-fire",
-    name: "Fire Incense",
-    category: "Fragrances",
-    price: 399,
-    image: "/products/kurma-fire/white-background/dsc09490-89QPn0.webp",
-    description: "Bold smoky warmth to energise, transform and inspire.",
-  },
-  {
-    id: "fragrance-air",
-    name: "Air Incense",
-    category: "Fragrances",
-    price: 399,
-    image: "/products/kurma-air/white-background/dsc09506-FhkRCL.webp",
-    description: "Light floral top notes for clarity and uplift.",
-  },
-  {
-    id: "fragrance-space",
-    name: "Space Incense",
-    category: "Fragrances",
-    price: 399,
-    image: "/products/kurma-space/white-background/dsc09499-Rym0JD.webp",
-    description: "Rare oudh and resin blend to expand and transcend.",
-  },
-  {
-    id: "medallion",
-    name: "Keepsake Brass Medallion",
-    category: "Accessories",
-    price: 649,
-    image: "/products/other-products-white-background/medal/1d1a5410-f205-449e-a5fc-e7b41b31b6ff-e7j4IX.webp",
-    description: "The five sacred elements embodied in a collectible brass coin.",
-  },
-  {
-    id: "bookmark",
-    name: "Silk Tassel Bookmark",
-    category: "Accessories",
-    price: 249,
-    image: "/products/other-products-white-background/book-mark/dsc09818-P1PClU.webp",
-    description: "Premium textured paper bookmark with silk tassel.",
-  },
-  {
-    id: "kurma-leather-case",
-    name: "Kurma Leather Case",
-    category: "Accessories",
-    price: 350,
-    image: "/products/other-products-white-background/case/dsc09736-dsEBnZ.webp",
-    description: "Premium green leather case with gold-embossed Kurma turtle emblem and brass clasp.",
-  },
-  {
-    id: "kurma-clothe",
-    name: "Kurma Signature Cloth",
-    category: "Accessories",
-    price: 299,
-    image: "/products/other-products-white-background/clothe/dsc09726-H1ujcR.webp",
-    description: "Branded cloth wrap with the Kurma emblem.",
-  },
-  {
-    id: "thank-you-card",
-    name: "Thank You Card",
-    category: "Accessories",
-    price: 49,
-    image: "/products/other-products-white-background/thank-you-card/dsc09714-uyaAA0.webp",
-    description: "Handcrafted thank you card with Kurma branding.",
-  },
-];
+const BOX_OPTIONS: BoxOption[] = CUSTOMIZER_BOXES;
+
+const GOODIES_OPTIONS: GoodyOption[] = CUSTOMIZER_GOODIES;
 
 function CustomiseContent() {
   const router = useRouter();
@@ -226,89 +106,35 @@ function CustomiseContent() {
 
   // Dynamic Boxes & Goodies (syncing with admin customize configurations)
   const [boxes, setBoxes] = useState<BoxOption[]>(BOX_OPTIONS);
-  const dynamicGoodies = useMemo<GoodyOption[]>(() => {
-    const fromStore: GoodyOption[] = allProducts
-      .filter((p) => p.category !== "Gift Boxes" && p.id !== "gift-bag")
-      .map((p) => ({
-        id: p.id,
-        name: p.name,
-        category: (p.category === "Fragrances" ? "Fragrances" : "Accessories") as GoodyOption["category"],
-        price: p.price,
-        image: p.image,
-        description: p.description,
-      }));
-    return fromStore.length > 0 ? fromStore : GOODIES_OPTIONS;
-  }, [allProducts]);
   const [goodiesList, setGoodiesList] = useState<GoodyOption[]>(GOODIES_OPTIONS);
-  const fragranceOptions = HAMPER_FRAGRANCE_IDS.map((id) =>
-    goodiesList.find((item) => item.id === id) || GOODIES_OPTIONS.find((item) => item.id === id)!
-  );
-  const accessoryOptions = goodiesList.filter((item) =>
-    item.category !== "Fragrances" && item.category !== "Incense" && !isHamperFragrance(item.id) && !isRetiredProduct(item.id)
-  );
+  const fragranceOptions = goodiesList.filter(item => isHamperFragrance(item.id));
+  const accessoryOptions = goodiesList.filter(item => !isHamperFragrance(item.id));
 
   useEffect(() => {
-    if (dynamicGoodies.length > 0) {
-      setGoodiesList(dynamicGoodies);
-    }
-  }, [dynamicGoodies]);
-
-  // Hydrate from kurma_custom_boxes and kurma_custom_goodies (administered exclusively by admin)
-  useEffect(() => {
-    const loadAdminConfigurations = () => {
+    const loadConfigurations = () => {
       try {
-        const storedBoxes = localStorage.getItem("kurma_custom_boxes");
-        if (storedBoxes) {
-          const parsed = JSON.parse(storedBoxes);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            const activeOnly = parsed
-              .filter((b: BoxOption) => b.active !== false)
-              .map((b: BoxOption) => {
-                const updated = BOX_OPTIONS.find((option) => option.id === b.id);
-                const isOldImage = b.image === LEGACY_BOX_IMAGES[b.id] ||
-                  (b.id === "celebration" && [
-                    "/uploads/product-1796623800829-tc6yznl.jpg",
-                    "/images/customizer/boxes/celebration.webp",
-                  ].includes(b.image));
-                return updated && isOldImage ? { ...b, image: updated.image } : b;
-              });
-            if (activeOnly.length > 0) {
-              const hasBag = parsed.some((b: BoxOption) => b.id === "kurma-gift-bag");
-              const bagOption = BOX_OPTIONS.find((option) => option.id === "kurma-gift-bag");
-              setBoxes(!hasBag && bagOption ? [...activeOnly, bagOption] : activeOnly);
-            }
-          }
-        }
-
-        const storedGoodies = localStorage.getItem("kurma_custom_goodies");
-        if (storedGoodies) {
-          const parsed = JSON.parse(storedGoodies);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            const activeOnly = parsed.filter((g: GoodyOption & { active?: boolean }) => g.active !== false);
-            if (activeOnly.length > 0) {
-              setGoodiesList(activeOnly);
-            }
-          }
-        }
-      } catch { }
-    };
-
-    loadAdminConfigurations();
-
-    const handleStorageChange = (e: StorageEvent) => {
-      if (e.key === "kurma_custom_boxes" || e.key === "kurma_custom_goodies") {
-        loadAdminConfigurations();
+        const savedBoxes = JSON.parse(localStorage.getItem("kurma_custom_boxes") || "null");
+        const savedGoodies = JSON.parse(localStorage.getItem("kurma_custom_goodies") || "null");
+        setBoxes(normalizeCustomizerBoxes(savedBoxes).filter(box => box.active));
+        setGoodiesList(getCustomizerGoodies(allProducts, savedGoodies).filter(item => item.active));
+      } catch {
+        setBoxes(CUSTOMIZER_BOXES);
+        setGoodiesList(getCustomizerGoodies(allProducts).filter(item => item.active));
       }
     };
-
-    window.addEventListener("storage", handleStorageChange);
-    window.addEventListener("kurma_custom_boxes_updated", loadAdminConfigurations);
-
+    loadConfigurations();
+    fetch("/api/customizer").then(response => response.ok ? response.json() : null).then(data => {
+      if (data?.customBoxes) setBoxes(normalizeCustomizerBoxes(data.customBoxes).filter(box => box.active));
+    }).catch(() => {});
+    window.addEventListener("storage", loadConfigurations);
+    window.addEventListener("kurma_custom_boxes_updated", loadConfigurations);
+    window.addEventListener("kurma_custom_goodies_updated", loadConfigurations);
     return () => {
-      window.removeEventListener("storage", handleStorageChange);
-      window.removeEventListener("kurma_custom_boxes_updated", loadAdminConfigurations);
+      window.removeEventListener("storage", loadConfigurations);
+      window.removeEventListener("kurma_custom_boxes_updated", loadConfigurations);
+      window.removeEventListener("kurma_custom_goodies_updated", loadConfigurations);
     };
-  }, []);
+  }, [allProducts]);
 
   // Step 1: Selected Box (null by default, or auto-selected from URL searchParams)
   const [selectedBox, setSelectedBox] = useState<BoxOption | null>(null);
@@ -514,7 +340,7 @@ function CustomiseContent() {
         const item = getGoodyById(goodyId);
         return item && qty > 0 ? { ...item, quantity: qty } : null;
       })
-      .filter(Boolean);
+      .filter((item): item is NonNullable<typeof item> => item !== null);
 
     const goodiesSummaryList = selectedItems
       .map((item) => (item ? `${item.quantity}x ${item.name}` : ""))
@@ -551,6 +377,31 @@ function CustomiseContent() {
         Recipient: personalization.recipientName || "Valued Recipient",
         Note: personalization.giftNote || "Best Wishes",
       },
+      hamperItems: [
+        {
+          productId: selectedBox.id,
+          name: selectedBox.title,
+          price: selectedBox.price,
+          quantity: 1,
+          image: selectedBox.image,
+          customizations: {
+            Type: "Gift Box",
+            Recipient: personalization.recipientName || "",
+            Sender: personalization.senderName || "",
+            Note: personalization.giftNote || "",
+          },
+        },
+        ...selectedItems.map((item) => ({
+          productId: item.id,
+          name: item.name,
+          price: item.price,
+          quantity: item.quantity,
+          image: item.image,
+          customizations: {
+            Type: item.category === "Fragrances" ? "Fragrance" : "Keepsake",
+          },
+        })),
+      ],
     });
 
     setAddedToCartSuccess(true);

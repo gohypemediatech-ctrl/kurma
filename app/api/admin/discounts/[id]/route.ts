@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { verifyAdminRequest } from "@/lib/admin-auth";
-import { CURATED_MASTER_DISCOUNTS } from "@/components/admin/AdminDiscountsSection";
+
 
 export const dynamic = "force-dynamic";
 
@@ -43,17 +43,6 @@ export async function GET(
 
     if (disc) {
       return NextResponse.json({ success: true, discount: disc });
-    }
-
-    // 2. Fallback to curated preset discounts
-    const preset = CURATED_MASTER_DISCOUNTS.find(
-      (p) =>
-        p.id.toLowerCase() === id.toLowerCase() ||
-        p.title.toUpperCase() === id.toUpperCase()
-    );
-
-    if (preset) {
-      return NextResponse.json({ success: true, discount: preset });
     }
 
     return NextResponse.json({ error: "Discount not found" }, { status: 404 });

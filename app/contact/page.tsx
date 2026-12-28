@@ -50,6 +50,7 @@ export default function ContactPage() {
   });
 
   const [phoneError, setPhoneError] = useState("");
+  const [submitError, setSubmitError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
 
@@ -64,6 +65,7 @@ export default function ContactPage() {
     }
     setPhoneError("");
     setIsSubmitting(true);
+    setSubmitError("");
 
     try {
       const res = await fetch("/api/contact", {
@@ -85,12 +87,12 @@ export default function ContactPage() {
           setIsSubmitting(false);
           return;
         }
+        throw new Error(data.error || "Unable to submit your inquiry. Please try again.");
       }
 
       setIsSubmitted(true);
-    } catch {
-      // Graceful fallback
-      setIsSubmitted(true);
+    } catch (error) {
+      setSubmitError(error instanceof Error ? error.message : "Unable to submit your inquiry. Please try again.");
     } finally {
       setIsSubmitting(false);
     }
@@ -326,6 +328,7 @@ export default function ContactPage() {
                 </div>
 
                 {/* Submit Button */}
+                {submitError && <p role="alert" className="text-sm text-red-600">{submitError}</p>}
                 <button
                   type="submit"
                   disabled={isSubmitting}

@@ -15,12 +15,25 @@ export async function GET(req: Request) {
         include: { items: true },
       }),
       prisma.product.findMany(),
-      prisma.user.findMany(),
+      prisma.user.findMany({ select: { id: true, email: true } }),
     ]);
 
-    const totalRevenue = orders.reduce((sum, o) => sum + o.totalAmount, 0);
+    const paidOrders = orders.filter((o) => o.paymentStatus === "Paid");
+    const totalRevenue = paidOrders.reduce((sum, o) => sum + o.totalAmount, 0);
     const totalOrders = orders.length;
-    const avgOrderValue = totalOrders > 0 ? Math.round(totalRevenue / totalOrders) : 0;
+    const avgOrderValue = paidOrders.length > 0 ? Math.round(totalRevenue / paidOrders.length) : 0;
+
+    // Real returning customer rate based on email/phone/name appearing in > 1 order
+    const customerCounts = new Map<string, number>();
+    for (const order of orders) {
+      const key = (order.customerEmail || order.customerPhone || order.customerName || "").trim().toLowerCase();
+      if (!key) continue;
+      customerCounts.set(key, (customerCounts.get(key) || 0) + 1);
+    }
+    const uniqueCustomers = customerCounts.size;
+    const returningCustomers = Array.from(customerCounts.values()).filter((c) => c > 1).length;
+    const returnCustomerRate =
+      uniqueCustomers > 0 ? `${Math.round((returningCustomers / uniqueCustomers) * 100)}%` : "0%";
 
     return NextResponse.json({
       success: true,
@@ -30,8 +43,8 @@ export async function GET(req: Request) {
         avgOrderValue,
         totalProducts: products.length,
         totalPatrons: users.length,
-        growthPercentage: 22.4,
-        returnCustomerRate: "68%",
+        growthPercentage: null,
+        returnCustomerRate,
       },
     });
   } catch (error: any) {
@@ -42,4 +55,3 @@ export async function GET(req: Request) {
     );
   }
 }
-
