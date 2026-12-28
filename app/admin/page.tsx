@@ -55,7 +55,7 @@ import {
 import { PRODUCTS, ProductSKU } from "@/lib/products";
 import { notifyProductUpdated } from "@/lib/products-context";
 import AdminAnalyticsDashboard from "@/components/admin/AdminAnalyticsDashboard";
-import AdminDiscountsSection, { CURATED_MASTER_DISCOUNTS } from "@/components/admin/AdminDiscountsSection";
+import AdminDiscountsSection from "@/components/admin/AdminDiscountsSection";
 import { useAdminAuth } from "@/components/admin/AdminAuthGuard";
 import {
   CartesianGrid,
@@ -511,7 +511,7 @@ const INITIAL_CUSTOMERS: AdminCustomer[] = [
   },
 ];
 
-const INITIAL_DISCOUNTS: AdminDiscount[] = CURATED_MASTER_DISCOUNTS;
+const INITIAL_DISCOUNTS: AdminDiscount[] = [];
 
 const INITIAL_CATEGORIES: AdminCategory[] = [
   {

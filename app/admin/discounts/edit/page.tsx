@@ -32,7 +32,7 @@ import {
   Menu,
 } from "lucide-react";
 import { PRODUCTS, ProductSKU } from "@/lib/products";
-import { CURATED_MASTER_DISCOUNTS } from "@/components/admin/AdminDiscountsSection";
+
 import { AdminDiscount } from "@/app/admin/page";
 import AdminSidebar from "@/components/admin/AdminSidebar";
 
@@ -178,15 +178,6 @@ function EditDiscountPageInner() {
             }
           }
         } catch { }
-      }
-
-      // 3. Try finding in Curated Master Discounts fallback
-      if (!foundDisc) {
-        foundDisc = CURATED_MASTER_DISCOUNTS.find(
-          (d) =>
-            d.id.toLowerCase() === discountId.toLowerCase() ||
-            d.title.toUpperCase() === discountId.toUpperCase()
-        );
       }
 
       if (isMounted) {
@@ -577,7 +568,7 @@ function EditDiscountPageInner() {
                       onChange={(e) =>
                         setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9_-]/g, ""))
                       }
-                      placeholder="e.g. ROYALSHIP"
+                      placeholder="Enter discount code"
                       className="w-full px-3.5 py-2.5 rounded-xl border border-black/15 focus:border-[#28513B] focus:ring-2 focus:ring-[#28513B]/20 text-sm outline-none bg-[#FAF8F5]/50 focus:bg-white text-black font-mono font-bold tracking-wider transition uppercase pr-10"
                     />
                     <button
