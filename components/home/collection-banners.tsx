@@ -26,7 +26,7 @@ interface CollectionSlide {
 const SLIDES: CollectionSlide[] = [
   {
     id: "complete-collection",
-    src: "/images/banners/collection-banner-1.jpg",
+    src: "/images/banners/collection-banner-1-v2.jpg",
     alt: "Kurma Five Elements complete gift box collection including Earth, Water, Fire, Air, and Space incense boxes, emerald marble box, leatherette suite, and signature gift bag",
     eyebrow: "The Complete Collection",
     title: "All Five Elements, One Ritual",
@@ -37,7 +37,7 @@ const SLIDES: CollectionSlide[] = [
   },
   {
     id: "brass-accessories",
-    src: "/images/banners/collection-banner-2.jpg",
+    src: "/images/banners/collection-banner-2-v2.jpg",
     alt: "Kurma solid brass turtle incense burner, square engraved brass holder, medallion, Five Elements bookmark with emerald tassel, and woven pashmina cloth",
     eyebrow: "Brassware & Keepsakes",
     title: "Heirlooms Crafted to Endure",
