@@ -1,4 +1,4 @@
-import { PrismaPg } from "@prisma/adapter-pg";
+import { PrismaNeon } from "@prisma/adapter-neon";
 import { PrismaClient } from "@prisma/client";
 
 // Ensure global type declaration for Next.js hot reload in development
@@ -44,7 +44,7 @@ function resolveConnectionString(): string {
 function createPrismaClient(): PrismaClient {
   const connectionString = resolveConnectionString();
 
-  const adapter = new PrismaPg({ connectionString, connectionTimeoutMillis: 10000 });
+  const adapter = new PrismaNeon({ connectionString });
   return new PrismaClient({
     adapter,
     log: process.env.NODE_ENV === "development" ? ["warn", "error"] : ["error"],
