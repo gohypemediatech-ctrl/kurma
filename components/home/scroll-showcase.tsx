@@ -21,8 +21,8 @@ const LUXURY_EASE = [0.22, 1, 0.36, 1] as const;
 const productCutouts: Record<string, string> = cutoutImages;
 const elementImages: Record<string, string> = {
   "fragrance-earth": "/images/elements/earth.jpg",
-  "fragrance-water": "/images/elements/water.jpg",
-  "fragrance-fire": "/images/elements/fire.jpg",
+  "fragrance-water": "/images/showcase/water-showcase.jpg",
+  "fragrance-fire": "/images/showcase/fire-showcase-v3.jpg",
   "fragrance-air": "/images/elements/air.jpg",
   "fragrance-space": "/images/elements/space.jpg",
 };
@@ -82,7 +82,15 @@ export function ScrollShowcase() {
                     alt={product.name}
                     fill
                     className={styles.productImg}
-                    style={product.id === "fragrance-air" ? { objectPosition: "50% 72%" } : undefined}
+                    style={
+                      product.id === "fragrance-air"
+                        ? { objectPosition: "50% 72%" }
+                        : product.id === "fragrance-water"
+                          ? { objectPosition: "50% 62%" }
+                          : product.id === "fragrance-fire"
+                            ? { objectPosition: "50% 56%" }
+                            : undefined
+                    }
                     sizes="(max-width: 900px) 100vw, (max-width: 1472px) 47vw, 680px"
                   />
                 </div>
