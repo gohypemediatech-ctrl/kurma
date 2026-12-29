@@ -1187,6 +1187,7 @@ export default function AdminDashboardPage() {
       category: "Gift Boxes",
       price: 1899,
       originalPrice: 2499,
+      priceCurrency: "INR" as "INR" | "USD",
       stock: 25,
       image: "/images/product/image.png",
       description: "",
