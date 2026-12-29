@@ -44,6 +44,11 @@ function NewProductPageInner() {
   const [discountPercentage, setDiscountPercentage] = useState<number | "">("");
   const [discountType, setDiscountType] = useState("Percentage Discount");
 
+  // USD Pricing State
+  const [usdBasePrice, setUsdBasePrice] = useState<number | "">("");
+  const [usdDiscountPercentage, setUsdDiscountPercentage] = useState<number | "">("");
+  const [usdDiscountType, setUsdDiscountType] = useState("Percentage Discount");
+
   // Inventory State
   const [quantity, setQuantity] = useState<number | "">("");
 
@@ -75,6 +80,13 @@ function NewProductPageInner() {
   // Compute final selling price from base price & discount
   const numBase = typeof basePrice === "number" ? basePrice : 0;
   const numDiscount = typeof discountPercentage === "number" ? discountPercentage : 0;
+
+  const numUsdBase = typeof usdBasePrice === "number" ? usdBasePrice : 0;
+  const numUsdDiscount = typeof usdDiscountPercentage === "number" ? usdDiscountPercentage : 0;
+  const computedUsdSellingPrice =
+    usdDiscountType === "Percentage Discount" && numUsdDiscount > 0
+      ? Math.round(numUsdBase * (1 - numUsdDiscount / 100) * 100) / 100
+      : numUsdBase;
   const computedSellingPrice =
     discountType === "Percentage Discount" && numDiscount > 0
       ? Math.round(numBase * (1 - numDiscount / 100))
@@ -434,6 +446,88 @@ function NewProductPageInner() {
                       ₹{numBase.toLocaleString("en-IN")}
                     </span>{" "}
                     ({numDiscount}% OFF)
+                  </span>
+                </div>
+              )}
+            </section>
+
+            {/* Card 2B: Pricing (USD) */}
+            <section className="bg-white rounded-2xl border border-black/10 shadow-xs p-5 sm:p-6 space-y-4">
+              <h2 className="text-sm sm:text-base font-bold text-[#072515]">
+                Pricing (USD)
+              </h2>
+
+              <div>
+                <label className="block text-xs font-medium text-black/75 mb-1.5">
+                  Base Price
+                </label>
+                <div className="relative">
+                  <span className="absolute left-3.5 top-2.5 text-xs sm:text-sm font-semibold text-black/45">
+                    $
+                  </span>
+                  <input
+                    type="number"
+                    min={0}
+                    step="0.01"
+                    value={usdBasePrice}
+                    onChange={(e) =>
+                      setUsdBasePrice(e.target.value === "" ? "" : Number(e.target.value))
+                    }
+                    placeholder="49"
+                    className="w-full pl-8 pr-3.5 py-2.5 rounded-xl border border-black/15 focus:border-[#072515] focus:ring-1 focus:ring-[#072515] text-xs sm:text-sm outline-none bg-[#FAF8F5]/50 focus:bg-white font-semibold text-black transition"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-medium text-black/75 mb-1.5">
+                    Discount Precentage (%)
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    max={100}
+                    value={usdDiscountPercentage}
+                    onChange={(e) =>
+                      setUsdDiscountPercentage(
+                        e.target.value === "" ? "" : Number(e.target.value)
+                      )
+                    }
+                    placeholder="25%"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-black/15 focus:border-[#072515] focus:ring-1 focus:ring-[#072515] text-xs sm:text-sm outline-none bg-[#FAF8F5]/50 focus:bg-white text-black transition"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-black/75 mb-1.5">
+                    Discount Type
+                  </label>
+                  <div className="relative">
+                    <select
+                      value={usdDiscountType}
+                      onChange={(e) => setUsdDiscountType(e.target.value)}
+                      className="w-full appearance-none px-3.5 py-2.5 pr-8 rounded-xl border border-black/15 focus:border-[#072515] focus:ring-1 focus:ring-[#072515] text-xs sm:text-sm outline-none bg-[#FAF8F5]/50 focus:bg-white text-black transition cursor-pointer"
+                    >
+                      <option value="Percentage Discount">Percentage Discount</option>
+                      <option value="Flat Concession">Flat Concession</option>
+                      <option value="Seasonal Promo">Seasonal Promo</option>
+                      <option value="No Discount">No Discount</option>
+                    </select>
+                    <ChevronDown className="absolute right-3 top-3 size-4 text-black/45 pointer-events-none" />
+                  </div>
+                </div>
+              </div>
+
+              {numUsdDiscount > 0 && numUsdBase > 0 && (
+                <div className="pt-1 text-xs text-emerald-800 bg-emerald-50/70 p-2.5 rounded-xl border border-emerald-200/60 flex items-center justify-between">
+                  <span>Storefront Selling Price:</span>
+                  <span className="font-bold">
+                    ${computedUsdSellingPrice.toLocaleString("en-US")}{" "}
+                    <span className="line-through text-stone-400 font-normal ml-1">
+                      ${numUsdBase.toLocaleString("en-US")}
+                    </span>{" "}
+                    ({numUsdDiscount}% OFF)
                   </span>
                 </div>
               )}

@@ -72,6 +72,7 @@ function BoxEditorInner() {
   const [size, setSize] = useState("");
   const [capacity, setCapacity] = useState<string>("5");
   const [price, setPrice] = useState<string>("");
+  const [usdPrice, setUsdPrice] = useState<string>("");
   const [image, setImage] = useState<string>("");
   const [description, setDescription] = useState("");
   const [active, setActive] = useState<boolean>(true);
@@ -573,6 +574,29 @@ function BoxEditorInner() {
                     />
                     <span className="text-[10px] text-black/45 mt-1 block">Packaging fee before goodies</span>
                   </div>
+                </div>
+              </div>
+
+              {/* CARD 2B: PRICING (USD) */}
+              <div className="rounded-2xl border border-black/10 bg-white p-5 sm:p-6 shadow-xs space-y-4">
+                <div className="border-b border-black/10 pb-3">
+                  <h2 className="font-serif font-bold text-sm text-[#072515]">Pricing (USD)</h2>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-[#072515] mb-1">
+                    Base Price ($ USD)
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    step="0.01"
+                    value={usdPrice}
+                    placeholder="Enter USD base price"
+                    onChange={(e) => setUsdPrice(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-black/20 outline-none text-xs font-bold placeholder:font-normal placeholder:text-black/35 focus:border-[#072515]"
+                  />
+                  <span className="text-[10px] text-black/45 mt-1 block">Packaging fee before goodies (USD)</span>
                 </div>
               </div>
 

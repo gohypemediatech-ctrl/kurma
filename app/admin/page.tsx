@@ -706,6 +706,7 @@ export default function AdminDashboardPage() {
   const [editingCustomBox, setEditingCustomBox] = useState<AdminCustomBox | null>(null);
   const [isAddCustomBoxOpen, setIsAddCustomBoxOpen] = useState(false);
   const [customBoxSearch, setCustomBoxSearch] = useState("");
+  const [customBoxCurrency, setCustomBoxCurrency] = useState<"INR" | "USD">("INR");
   const [newCustomBox, setNewCustomBox] = useState<Partial<AdminCustomBox>>({
     title: "",
     size: "8 x 8 x 4 cm",
@@ -1097,6 +1098,7 @@ export default function AdminDashboardPage() {
     category: "Gift Boxes",
     price: 1899,
     originalPrice: 2499,
+    priceCurrency: "INR" as "INR" | "USD",
     stock: 25,
     image: "/images/product/image.png",
     description: "",
@@ -1123,13 +1125,17 @@ export default function AdminDashboardPage() {
       newProductData.name.toLowerCase().replace(/[^a-z0-9]+/g, "-") ||
       `sku-${Date.now()}`;
 
+    const rawPrice = Number(newProductData.price) || 1899;
+    const rawOriginal = Number(newProductData.originalPrice) || rawPrice * 1.25;
+    const multiplier = newProductData.priceCurrency === "USD" ? 36 : 1;
+
     const newProduct: ProductSKU = {
       id: newId,
       name: newProductData.name.trim(),
       subtitle: newProductData.subtitle.trim() || "Handcrafted Luxury • Sacred Kurma Atelier",
       category: (newProductData.category as any) || "Gift Boxes",
-      price: Number(newProductData.price) || 1899,
-      originalPrice: Number(newProductData.originalPrice) || Number(newProductData.price) * 1.25,
+      price: Math.round(rawPrice * multiplier),
+      originalPrice: Math.round(rawOriginal * multiplier),
       image: newProductData.image || "/images/product/image.png",
       description:
         newProductData.description.trim() ||
@@ -1721,7 +1727,7 @@ export default function AdminDashboardPage() {
       title: newCustomBox.title,
       size: newCustomBox.size || "10 x 8 x 3 cm",
       capacity: Number(newCustomBox.capacity) || 4,
-      price: Number(newCustomBox.price) || 650,
+      price: customBoxCurrency === "USD" ? Math.round((Number(newCustomBox.price) || 18) * 36) : (Number(newCustomBox.price) || 650),
       image: newCustomBox.image || "/uploads/product-1796626526892-93fe7oc.jpg",
       description: newCustomBox.description || "Handcrafted bespoke Kurma luxury presentation keepsake.",
       active: newCustomBox.active ?? true,
@@ -4377,20 +4383,34 @@ export default function AdminDashboardPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block font-semibold text-black/75 mb-1">Price (₹) *</label>
-                  <input
-                    type="number"
-                    required
-                    value={newProductData.price}
-                    onChange={(e) => setNewProductData({ ...newProductData, price: Number(e.target.value) })}
-                    className="w-full px-3 py-2 rounded-lg border border-black/20 outline-none focus:border-[#072515] text-xs"
-                  />
+                  <label className="block font-semibold text-black/75 mb-1">
+                    Price ({newProductData.priceCurrency === "USD" ? "$" : "₹"}) *
+                  </label>
+                  <div className="flex gap-2">
+                    <select
+                      value={newProductData.priceCurrency}
+                      onChange={(e) => setNewProductData({ ...newProductData, priceCurrency: e.target.value as "INR" | "USD" })}
+                      className="px-2.5 py-2 rounded-lg border border-black/20 outline-none focus:border-[#072515] text-xs bg-white font-medium"
+                    >
+                      <option value="INR">INR (₹)</option>
+                      <option value="USD">USD ($)</option>
+                    </select>
+                    <input
+                      type="number"
+                      required
+                      value={newProductData.price}
+                      onChange={(e) => setNewProductData({ ...newProductData, price: Number(e.target.value) })}
+                      className="w-full px-3 py-2 rounded-lg border border-black/20 outline-none focus:border-[#072515] text-xs"
+                    />
+                  </div>
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-semibold text-black/75 mb-1">Compare-at MRP Price (₹)</label>
+                  <label className="block font-semibold text-black/75 mb-1">
+                    Compare-at MRP Price ({newProductData.priceCurrency === "USD" ? "$" : "₹"})
+                  </label>
                   <input
                     type="number"
                     value={newProductData.originalPrice}
@@ -4990,15 +5010,27 @@ export default function AdminDashboardPage() {
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-black/80 mb-1">Price (₹)</label>
-                  <input
-                    type="number"
-                    min={0}
-                    step={50}
-                    value={newCustomBox.price}
-                    onChange={(e) => setNewCustomBox({ ...newCustomBox, price: Number(e.target.value) })}
-                    className="w-full px-3 py-2 rounded-lg border border-black/20 outline-none focus:border-[#072515]"
-                  />
+                  <label className="block font-semibold text-black/80 mb-1">
+                    Price ({customBoxCurrency === "USD" ? "$" : "₹"})
+                  </label>
+                  <div className="flex gap-2">
+                    <select
+                      value={customBoxCurrency}
+                      onChange={(e) => setCustomBoxCurrency(e.target.value as "INR" | "USD")}
+                      className="px-2.5 py-2 rounded-lg border border-black/20 outline-none focus:border-[#072515] text-xs bg-white font-medium"
+                    >
+                      <option value="INR">INR (₹)</option>
+                      <option value="USD">USD ($)</option>
+                    </select>
+                    <input
+                      type="number"
+                      min={0}
+                      step={customBoxCurrency === "USD" ? 1 : 50}
+                      value={newCustomBox.price}
+                      onChange={(e) => setNewCustomBox({ ...newCustomBox, price: Number(e.target.value) })}
+                      className="w-full px-3 py-2 rounded-lg border border-black/20 outline-none focus:border-[#072515]"
+                    />
+                  </div>
                 </div>
               </div>
 
