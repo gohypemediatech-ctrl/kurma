@@ -217,11 +217,6 @@ export default function ShopPage() {
                     <span className="text-sm sm:text-base font-semibold text-[#E8D9AE]">
                       ₹{product.price.toLocaleString("en-IN")}
                     </span>
-                    {product.originalPrice && product.originalPrice > product.price && (
-                      <span className="text-xs text-[#E8D9AE]/40 line-through">
-                        ₹{product.originalPrice.toLocaleString("en-IN")}
-                      </span>
-                    )}
                   </div>
                   <button
                     onClick={(e) => { e.preventDefault(); handleAddToCart(product); }}

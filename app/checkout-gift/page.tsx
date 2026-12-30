@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState, useEffect, useMemo, Suspense } from "react";
 import Image from "next/image";
@@ -856,100 +856,6 @@ function CheckoutGiftContent() {
                   </div>
                 )}
 
-                {/* Coupon */}
-                <form onSubmit={handleApplyCoupon} className="py-4 border-b border-stone-100 space-y-2">
-                  <div className="flex gap-2">
-                    <input
-                      type="text"
-                      value={couponCode}
-                      onChange={(e) => setCouponCode(e.target.value)}
-                      placeholder="Coupon code"
-                      className="flex-1 text-sm px-4 py-2.5 border border-stone-200 rounded-lg bg-white uppercase tracking-wider placeholder:normal-case placeholder:tracking-normal focus:border-stone-400 focus:outline-hidden"
-                    />
-                    <button
-                      type="submit"
-                      disabled={isApplyingCoupon}
-                      className="px-5 py-2.5 bg-[#1C1B18] hover:bg-[#333] text-white text-sm font-medium rounded-lg cursor-pointer transition-colors disabled:opacity-60"
-                    >
-                      {isApplyingCoupon ? "..." : "Apply"}
-                    </button>
-                  </div>
-                  {appliedCoupon && (
-                    <div className="flex items-center justify-between text-xs text-emerald-700 bg-emerald-50 px-3 py-2 rounded-lg border border-emerald-200">
-                      <span>
-                        <strong>{appliedCoupon}</strong> applied
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setAppliedCoupon(null);
-                          setDiscountAmount(0);
-                        }}
-                        className="text-stone-400 hover:text-stone-700 cursor-pointer text-xs ml-2"
-                      >
-                        ✕
-                      </button>
-                    </div>
-                  )}
-                  {couponError && <p className="text-xs text-rose-600">{couponError}</p>}
-
-                  {availableDiscounts.length > 0 && (
-                    <div className="pt-3 border-t border-stone-100 space-y-2">
-                      <p className="text-[11px] font-semibold uppercase tracking-wider text-stone-500 flex items-center gap-1.5">
-                        <Tag className="w-3 h-3 text-[#8b5f10]" />
-                        Available Offers ({availableDiscounts.length})
-                      </p>
-                      <div className="space-y-2">
-                        {availableDiscounts.map((offer) => {
-                          const isApplied = appliedCoupon?.toUpperCase() === offer.title.toUpperCase();
-                          const minNeeded = offer.minSpend ? Math.max(0, offer.minSpend - subtotal) : 0;
-                          const isLocked = minNeeded > 0;
-                          return (
-                            <div
-                              key={offer.id}
-                              className={`rounded-xl border p-3 flex items-start justify-between gap-2.5 ${
-                                isApplied
-                                  ? "border-emerald-300 bg-emerald-50/70"
-                                  : "border-dashed border-stone-300 bg-stone-50/60"
-                              }`}
-                            >
-                              <div className="min-w-0 flex-1 space-y-0.5">
-                                <div className="flex flex-wrap items-center gap-1.5">
-                                  <span className="font-mono text-xs font-bold text-[#1C1B18]">
-                                    {offer.title}
-                                  </span>
-                                  <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#eed08e]/40 text-[#1C1B18]">
-                                    {offer.discountValue || offer.type}
-                                  </span>
-                                </div>
-                                <p className="text-[11px] text-stone-600 leading-snug">{offer.subtitle}</p>
-                                {isLocked && (
-                                  <p className="text-[10px] font-medium text-amber-700">
-                                    Add ₹{minNeeded.toLocaleString("en-IN")} more to unlock
-                                  </p>
-                                )}
-                              </div>
-                              <button
-                                type="button"
-                                disabled={isApplyingCoupon || isApplied || isLocked}
-                                onClick={() => applyCouponCode(offer.title)}
-                                className={`shrink-0 px-3 py-1.5 rounded-lg text-[11px] font-semibold transition cursor-pointer disabled:cursor-not-allowed ${
-                                  isApplied
-                                    ? "bg-emerald-700 text-white"
-                                    : isLocked
-                                    ? "bg-stone-200 text-stone-500"
-                                    : "bg-[#1C1B18] hover:bg-[#333] text-white"
-                                }`}
-                              >
-                                {isApplied ? "Applied" : "Apply"}
-                              </button>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
-                </form>
 
                 {/* Totals */}
                 <div className="pt-4 space-y-2 text-sm">

@@ -53,7 +53,6 @@ export function FeaturedProductCard({ product, addedId, onAdd }: {
                   <div className={styles.purchaseRow}>
                     <div className={styles.prices}>
                       <span className={styles.price}>{formatPrice(product.price, product.id, product.name)}</span>
-                      {original && original > price ? <del className={styles.original}>{formatAmount(original)}</del> : null}
                     </div>
                     <button type="button" onClick={() => onAdd(product)} className={styles.addButton}
                       disabled={soldOut}

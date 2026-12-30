@@ -335,25 +335,6 @@ export default function AdminSidebar({
             </span>
           </button>
 
-          {/* 5. Discounts (Active for Discount pages) */}
-          <button
-            type="button"
-            onClick={() => handleNav("discounts")}
-            className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg font-medium transition-all ${
-              currentRoute === "discounts"
-                ? "bg-black/[0.08] text-black font-semibold shadow-2xs"
-                : "text-black/70 hover:text-black hover:bg-black/[0.04]"
-            }`}
-          >
-            <BadgePercent
-              className={`size-4 ${currentRoute === "discounts" ? "text-black" : "text-black/55"}`}
-            />
-            <span className="flex-1 text-left">Discounts</span>
-            <span className="px-1.5 py-0.5 rounded text-[10px] bg-black/5 text-black/70 font-medium">
-              {counts.discounts}
-            </span>
-          </button>
-
           {/* 6. Analytics */}
           <button
             type="button"
