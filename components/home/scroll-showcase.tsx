@@ -124,9 +124,6 @@ export function ScrollShowcase() {
                   <span className={styles.price}>
                     {formatPrice(product.price, product.id, product.name)}
                   </span>
-                  {original && original > price ? (
-                    <del>{formatAmount(original)}</del>
-                  ) : null}
                 </motion.div>
 
                 <motion.p
